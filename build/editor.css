@@ -1,4 +1,1 @@
-.sf-anim.sf-anim--editor {
-  outline: 1px dashed rgba(120, 120, 120, 0.35);
-  outline-offset: 6px;
-}
+.sf-anim__toggle-row{margin-bottom:12px}.wp-block[data-sf-anim-preview=true]{outline:1px dashed rgba(0,0,0,.1)}

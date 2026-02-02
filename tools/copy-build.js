@@ -29,7 +29,6 @@ const compileScss = (inFile, outFile) => {
 	});
 
 	fs.writeFileSync(outputPath, result.css);
-	console.log(`SCSS -> ${outFile}`);
 };
 
 const bundleRuntime = async (inFile, outFile) => {
@@ -50,8 +49,6 @@ const bundleRuntime = async (inFile, outFile) => {
 		format: "iife",
 		target: ["es2018"],
 	});
-
-	console.log(`Runtime -> ${outFile}`);
 };
 
 (async () => {
@@ -65,6 +62,4 @@ const bundleRuntime = async (inFile, outFile) => {
 
 	// Frontend runtime
 	await bundleRuntime("src/runtime/index.js", "build/runtime.js");
-
-	console.log("Build assets done.");
 })();

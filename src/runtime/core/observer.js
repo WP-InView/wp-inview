@@ -1,28 +1,38 @@
-import { activateInView, deactivateOutView } from "./states";
+import { enterView, leaveView } from "./states";
 
 /**
- * Create IntersectionObserver for given config
+ * Creates observers grouped by (threshold, rootMargin)
+ * items: Array<{ el, cfg }>
  */
-export const createObserver = (cfg) => {
-	return new IntersectionObserver(
-		(entries, observer) => {
-			entries.forEach((entry) => {
-				const el = entry.target;
+export const initObservers = (items) => {
+	if (!items.length) return;
 
-				if (entry.isIntersecting) {
-					activateInView(el);
+	const groups = new Map();
 
-					if (cfg.once) {
-						observer.unobserve(el);
+	for (const item of items) {
+		const key = `${item.cfg.threshold}|${item.cfg.rootMargin}`;
+		if (!groups.has(key)) groups.set(key, { cfg: item.cfg, items: [] });
+		groups.get(key).items.push(item);
+	}
+
+	for (const { cfg, items: groupItems } of groups.values()) {
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					const el = entry.target;
+					const item = groupItems.find((x) => x.el === el);
+					const c = item ? item.cfg : cfg;
+
+					if (entry.isIntersecting) {
+						enterView(el, c, observer);
+					} else {
+						leaveView(el, c);
 					}
-				} else if (!cfg.once) {
-					deactivateOutView(el);
 				}
-			});
-		},
-		{
-			threshold: cfg.threshold,
-			rootMargin: cfg.rootMargin,
-		},
-	);
+			},
+			{ threshold: cfg.threshold, rootMargin: cfg.rootMargin },
+		);
+
+		for (const { el } of groupItems) observer.observe(el);
+	}
 };

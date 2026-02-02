@@ -35,7 +35,6 @@
 			"type": "boolean"
 		}
 	},
-	"editorScript": "file:../../build/index.js",
 	"script": "sf-anim-runtime",
 	"style": "sf-anim-style",
 	"editorStyle": "sf-anim-editor"

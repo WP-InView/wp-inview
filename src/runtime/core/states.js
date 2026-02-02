@@ -1,33 +1,29 @@
 import { CLASS_READY, CLASS_INVIEW } from "./constants";
 import { applyCssVars } from "./css-vars";
 
-/**
- * Prepare element for animation
- */
 export const prepareElement = (el, cfg) => {
+	// Apply vars first
 	applyCssVars(el, cfg);
 
+	// Reset states
 	el.classList.remove(CLASS_INVIEW);
 	el.classList.remove(CLASS_READY);
 
-	// force reflow to ensure transitions apply
+	// Force browser to paint initial state (prevents skipped delay/transition)
 	void el.offsetHeight;
 
+	// Enable transitions only when ready
 	el.classList.add(CLASS_READY);
 };
 
-/**
- * Activate animation when element enters viewport
- */
-export const activateInView = (el) => {
+export const enterView = (el, cfg, observer) => {
 	requestAnimationFrame(() => {
 		el.classList.add(CLASS_INVIEW);
+		if (cfg.once && observer) observer.unobserve(el);
 	});
 };
 
-/**
- * Reset animation when leaving viewport (if not once)
- */
-export const deactivateOutView = (el) => {
+export const leaveView = (el, cfg) => {
+	if (cfg.once) return;
 	el.classList.remove(CLASS_INVIEW);
 };

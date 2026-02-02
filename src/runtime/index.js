@@ -1,50 +1,33 @@
-import { SELECTOR } from "./core/constants";
-import { resolveConfig } from "./core/config";
-import { prepareElement } from "./core/states";
-import { createObserver } from "./core/observer";
+import { SELECTOR, isBlockedContext, prefersReducedMotion } from "./core/constants.js";
+import { getAnimElements } from "./core/dom.js";
+import { resolveElementConfig } from "./core/config.js";
+import { prepareElement } from "./core/states.js";
+import { initObservers } from "./core/observer.js";
+import { registerPresets } from "./presets/index.js";
 
-/**
- * SF Animation runtime bootstrap
- * Vanilla JS, no dependencies.
- */
-
-const prefersReducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-const init = () => {
+(function boot() {
+	if (isBlockedContext()) return;
 	if (prefersReducedMotion()) return;
 
 	const globals = window.SF_ANIM_GLOBALS || {};
-	const elements = Array.from(document.querySelectorAll(SELECTOR));
+	registerPresets(globals);
 
-	if (!elements.length) return;
+	const elements = getAnimElements(SELECTOR);
 
-	// Group elements by observer options to reuse observers
-	const groups = new Map();
+	const items = [];
+	for (const el of elements) {
+		const ancestor = el.parentElement?.closest?.(SELECTOR);
+		if (ancestor && ancestor !== el) continue;
 
-	elements.forEach((el) => {
-		const cfg = resolveConfig(el, globals);
-		if (!cfg) return;
+		const cfg = resolveElementConfig(el, globals);
+		if (!cfg) continue;
 
-		// add preset modifier (BEM)
+		if (!el.classList.contains("sf-anim")) el.classList.add("sf-anim");
 		el.classList.add(`sf-anim--preset-${cfg.preset}`);
 
 		prepareElement(el, cfg);
+		items.push({ el, cfg });
+	}
 
-		const key = `${cfg.threshold}|${cfg.rootMargin}`;
-		if (!groups.has(key)) {
-			groups.set(key, { cfg, els: [] });
-		}
-		groups.get(key).els.push(el);
-	});
-
-	groups.forEach(({ cfg, els }) => {
-		const observer = createObserver(cfg);
-		els.forEach((el) => observer.observe(el));
-	});
-};
-
-if (document.readyState === "loading") {
-	document.addEventListener("DOMContentLoaded", init, { once: true });
-} else {
-	init();
-}
+	initObservers(items);
+})();

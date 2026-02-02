@@ -1,105 +1,68 @@
 <?php
-namespace SF_Anim;
-
 if (! defined('ABSPATH')) {
 	exit;
 }
 
-final class Assets {
-	public const HANDLE_RUNTIME      = 'sf-anim-runtime';
-	public const HANDLE_STYLE        = 'sf-anim-style';
-	public const HANDLE_EDITOR_STYLE = 'sf-anim-editor';
+final class SF_Anim_Assets {
+
+	public const HANDLE_RUNTIME = 'sf-anim-runtime';
+	public const HANDLE_STYLE   = 'sf-anim-style';
+	public const HANDLE_EDITOR  = 'sf-anim-editor';
 
 	public static function register(): void {
 		add_action('wp_enqueue_scripts', [self::class, 'register_frontend_assets']);
-		add_action('wp_enqueue_scripts', [self::class, 'enqueue_frontend_assets'], 20);
-
 		add_action('enqueue_block_editor_assets', [self::class, 'register_editor_assets']);
 	}
 
-	/**
-	 * Registers frontend assets (does not necessarily enqueue them).
-	 * In beta, we also enqueue them globally via enqueue_frontend_assets().
-	 */
 	public static function register_frontend_assets(): void {
-		$runtime_rel = 'build/runtime.js';
-		if (! Helpers::file_exists($runtime_rel)) {
-			return;
+		$runtime = 'build/runtime.js';
+		$style   = 'build/style.css';
+
+		if (SF_Anim_Helpers::file_exists($runtime)) {
+			wp_register_script(
+				self::HANDLE_RUNTIME,
+				SF_Anim_Helpers::url($runtime),
+				[],
+				filemtime(SF_Anim_Helpers::path($runtime)),
+				true
+			);
+
+			wp_add_inline_script(
+				self::HANDLE_RUNTIME,
+				'window.SF_ANIM_GLOBALS = ' . wp_json_encode(self::globals()) . ';',
+				'before'
+			);
 		}
 
-		$runtime_ver = filemtime(Helpers::path($runtime_rel)) ?: SF_ANIM_VERSION;
-
-		wp_register_script(
-			self::HANDLE_RUNTIME,
-			Helpers::url($runtime_rel),
-			[],
-			$runtime_ver,
-			['in_footer' => true]
-		);
-
-		// Global preset defaults from WP Settings
-		$globals = Defaults::get();
-		if (! is_array($globals)) {
-			$globals = [];
-		}
-
-		// Inject globals BEFORE runtime executes
-		wp_add_inline_script(
-			self::HANDLE_RUNTIME,
-			'window.SF_ANIM_GLOBALS = ' . wp_json_encode($globals) . ';',
-			'before'
-		);
-
-		$style_rel = 'build/style.css';
-		if (Helpers::file_exists($style_rel)) {
-			$style_ver = filemtime(Helpers::path($style_rel)) ?: SF_ANIM_VERSION;
-
+		if (SF_Anim_Helpers::file_exists($style)) {
 			wp_register_style(
 				self::HANDLE_STYLE,
-				Helpers::url($style_rel),
+				SF_Anim_Helpers::url($style),
 				[],
-				$style_ver
+				filemtime(SF_Anim_Helpers::path($style))
 			);
 		}
 	}
 
-	/**
-	 * Beta rule: always enqueue runtime + style on frontend.
-	 * This ensures animations work even if the sf/animation wrapper is not present on the page.
-	 */
-	public static function enqueue_frontend_assets(): void {
-		if (is_admin()) {
-			return;
-		}
-
-		// Ensure assets are registered (safe if already registered)
-		self::register_frontend_assets();
-
-		if (wp_script_is(self::HANDLE_RUNTIME, 'registered')) {
-			wp_enqueue_script(self::HANDLE_RUNTIME);
-		}
-
-		if (wp_style_is(self::HANDLE_STYLE, 'registered')) {
-			wp_enqueue_style(self::HANDLE_STYLE);
-		}
-	}
-
-	/**
-	 * Registers editor styles.
-	 */
 	public static function register_editor_assets(): void {
-		$editor_rel = 'build/editor.css';
-		if (! Helpers::file_exists($editor_rel)) {
+		$editor = 'build/editor.css';
+		if (! SF_Anim_Helpers::file_exists($editor)) {
 			return;
 		}
-
-		$editor_ver = filemtime(Helpers::path($editor_rel)) ?: SF_ANIM_VERSION;
 
 		wp_register_style(
-			self::HANDLE_EDITOR_STYLE,
-			Helpers::url($editor_rel),
+			self::HANDLE_EDITOR,
+			SF_Anim_Helpers::url($editor),
 			[],
-			$editor_ver
+			filemtime(SF_Anim_Helpers::path($editor))
 		);
+	}
+
+	private static function globals(): array {
+		return [
+			'version'        => SF_ANIM_VERSION,
+			'animation'      => SF_Anim_Defaults::animation(),
+			'pageTransition' => SF_Anim_Defaults::page_transition(),
+		];
 	}
 }

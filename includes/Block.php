@@ -1,14 +1,20 @@
 <?php
-namespace SF_Anim;
+if (! defined('ABSPATH')) {
+	exit;
+}
 
-if (!defined('ABSPATH')) exit;
+final class SF_Anim_Block {
 
-final class Block {
-  public static function register(): void {
-    $block_dir = Helpers::path('blocks/animation');
+	public static function register(): void {
+		add_action('init', [self::class, 'register_block']);
+	}
 
-    if (!file_exists($block_dir . '/block.json')) return;
+	public static function register_block(): void {
+		$dir = SF_Anim_Helpers::path('blocks/animation');
+		if (! file_exists($dir . '/block.json')) {
+			return;
+		}
 
-    register_block_type($block_dir);
-  }
+		register_block_type($dir);
+	}
 }

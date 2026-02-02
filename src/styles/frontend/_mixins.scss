@@ -1,0 +1,7 @@
+// SF Animation, reusable mixins
+
+@mixin sf-anim-reduced-motion {
+	@media (prefers-reduced-motion: reduce) {
+		@content;
+	}
+}

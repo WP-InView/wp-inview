@@ -1,0 +1,5 @@
+.sf-anim {
+	opacity: var(--sf-anim-opacity-from, 0);
+	transform: translate3d(var(--sf-anim-x, 0px), var(--sf-anim-y, 0px), 0);
+	will-change: opacity, transform;
+}

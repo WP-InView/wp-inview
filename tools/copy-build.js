@@ -1,25 +1,70 @@
-const fs = require('fs');
-const path = require('path');
+/* eslint-disable no-console */
+const fs = require("fs");
+const path = require("path");
+
+const sass = require("sass");
+const esbuild = require("esbuild");
 
 const root = process.cwd();
+const buildDir = path.join(root, "build");
 
-const copy = (from, to) => {
-  const src = path.join(root, from);
-  const dst = path.join(root, to);
-
-  if (!fs.existsSync(src)) {
-    console.error(`Missing source file: ${from}`);
-    process.exit(1);
-  }
-
-  fs.mkdirSync(path.dirname(dst), { recursive: true });
-  fs.copyFileSync(src, dst);
+const ensureDir = (dir) => {
+	if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 };
 
-fs.mkdirSync(path.join(root, 'build'), { recursive: true });
+const compileScss = (inFile, outFile) => {
+	const inputPath = path.join(root, inFile);
+	const outputPath = path.join(root, outFile);
 
-copy('assets/runtime/runtime.js', 'build/runtime.js');
-copy('assets/css/style.css', 'build/style.css');
-copy('assets/css/editor.css', 'build/editor.css');
+	if (!fs.existsSync(inputPath)) {
+		console.error(`Missing SCSS input: ${inFile}`);
+		process.exit(1);
+	}
 
-console.log('Copied runtime and css into build/');
+	const result = sass.renderSync({
+		file: inputPath,
+		outputStyle: "compressed",
+		sourceMap: false,
+		quietDeps: true,
+	});
+
+	fs.writeFileSync(outputPath, result.css);
+	console.log(`SCSS -> ${outFile}`);
+};
+
+const bundleRuntime = async (inFile, outFile) => {
+	const inputPath = path.join(root, inFile);
+	const outputPath = path.join(root, outFile);
+
+	if (!fs.existsSync(inputPath)) {
+		console.error(`Missing runtime entry: ${inFile}`);
+		process.exit(1);
+	}
+
+	await esbuild.build({
+		entryPoints: [inputPath],
+		outfile: outputPath,
+		bundle: true,
+		minify: true,
+		sourcemap: false,
+		format: "iife",
+		target: ["es2018"],
+	});
+
+	console.log(`Runtime -> ${outFile}`);
+};
+
+(async () => {
+	ensureDir(buildDir);
+
+	// Frontend styles
+	compileScss("src/styles/frontend/index.scss", "build/style.css");
+
+	// Editor styles
+	compileScss("src/editor/styles/index.scss", "build/editor.css");
+
+	// Frontend runtime
+	await bundleRuntime("src/runtime/index.js", "build/runtime.js");
+
+	console.log("Build assets done.");
+})();

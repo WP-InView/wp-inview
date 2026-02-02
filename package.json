@@ -2,11 +2,13 @@
 	"name": "sf-animation",
 	"private": true,
 	"scripts": {
-    "build": "wp-scripts build && npm run copy-build",
-    "start": "wp-scripts start",
-    "copy-build": "node ./tools/copy-build.js"
+		"build": "wp-scripts build && node ./tools/copy-build.js",
+		"start": "wp-scripts start",
+		"assets": "node ./tools/copy-build.js"
 	},
 	"devDependencies": {
-		"@wordpress/scripts": "^30.0.0"
+		"@wordpress/scripts": "^30.0.0",
+		"esbuild": "^0.24.0",
+		"sass": "^1.77.0"
 	}
 }

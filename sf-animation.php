@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: SF Animation
- * Description: Lekki blok animacji wejścia w viewport, oparty o IntersectionObserver.
+ * Description: Block animations + global animation system.
  * Version: 0.1.0
  * Author: Social Factory
  * Text Domain: sf-animation
@@ -16,14 +16,29 @@ define('SF_ANIM_FILE', __FILE__);
 define('SF_ANIM_DIR', plugin_dir_path(__FILE__));
 define('SF_ANIM_URL', plugin_dir_url(__FILE__));
 
-require_once SF_ANIM_DIR . 'includes/Helpers.php';
-require_once SF_ANIM_DIR . 'includes/Assets.php';
-require_once SF_ANIM_DIR . 'includes/Block.php';
-require_once SF_ANIM_DIR . 'includes/Plugin.php';
-require_once SF_ANIM_DIR . 'includes/Defaults.php';
-require_once SF_ANIM_DIR . 'includes/Settings.php';
-require_once SF_ANIM_DIR . 'includes/Render.php';
+$required = [
+	'includes/Helpers.php',
+	'includes/Defaults.php',
+	'includes/Settings.php',
+	'includes/Assets.php',
+	'includes/Block.php',
+	'includes/Render.php',
+	'includes/Plugin.php',
+];
+
+foreach ($required as $rel) {
+	$path = SF_ANIM_DIR . $rel;
+	if (! file_exists($path)) {
+		add_action('admin_notices', function () use ($rel) {
+			echo '<div class="notice notice-error"><p>';
+			echo 'SF Animation is missing a required file: <code>' . esc_html($rel) . '</code>';
+			echo '</p></div>';
+		});
+		return;
+	}
+	require_once $path;
+}
 
 add_action('plugins_loaded', function () {
-	\SF_Anim\Plugin::instance()->init();
+	SF_Anim_Plugin::instance()->init();
 });

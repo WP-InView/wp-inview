@@ -1,0 +1,26 @@
+@import "variables";
+@import "mixins";
+
+.sf-anim {
+	&--ready {
+		transition-property: opacity, transform;
+		transition-duration: var(--sf-anim-duration, #{$sf-anim-default-duration});
+		transition-delay: var(--sf-anim-delay, #{$sf-anim-default-delay});
+		transition-timing-function: var(--sf-anim-easing, #{$sf-anim-default-easing});
+	}
+
+	&--inview {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+}
+
+@include sf-anim-reduced-motion {
+	.sf-anim,
+	.sf-anim--ready,
+	.sf-anim--inview {
+		transition: none !important;
+		opacity: 1 !important;
+		transform: none !important;
+	}
+}

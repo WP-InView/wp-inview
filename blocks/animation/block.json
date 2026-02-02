@@ -1,23 +1,42 @@
 {
-  "$schema": "https://schemas.wp.org/trunk/block.json",
-  "apiVersion": 3,
-  "name": "sf/animation",
-  "title": "SF Animation",
-  "category": "design",
-  "icon": "slides",
-  "description": "Animation wrapper with global presets and optional overrides.",
-  "supports": { "html": false, "anchor": true },
-  "attributes": {
-    "preset": { "type": "string", "default": "move" },
-    "useGlobal": { "type": "boolean", "default": true },
-    "direction": { "type": "string" },
-    "distance": { "type": "number" },
-    "duration": { "type": "number" },
-    "delay": { "type": "number" },
-    "once": { "type": "boolean" }
-  },
-  "editorScript": "file:../../build/index.js",
-  "script": "sf-anim-runtime",
-  "style": "sf-anim-style",
-  "editorStyle": "sf-anim-editor"
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "sf/animation",
+	"title": "SF Animation",
+	"category": "design",
+	"icon": "slides",
+	"description": "Animation wrapper block (beta).",
+	"supports": {
+		"html": false,
+		"anchor": true
+	},
+	"attributes": {
+		"preset": {
+			"type": "string",
+			"default": "move"
+		},
+		"useGlobal": {
+			"type": "boolean",
+			"default": true
+		},
+		"direction": {
+			"type": "string"
+		},
+		"distance": {
+			"type": "number"
+		},
+		"duration": {
+			"type": "number"
+		},
+		"delay": {
+			"type": "number"
+		},
+		"once": {
+			"type": "boolean"
+		}
+	},
+	"editorScript": "file:../../build/index.js",
+	"script": "sf-anim-runtime",
+	"style": "sf-anim-style",
+	"editorStyle": "sf-anim-editor"
 }

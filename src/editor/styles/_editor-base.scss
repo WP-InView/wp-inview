@@ -1,0 +1,12 @@
+// Base editor-only styles for SF Animation UI
+
+.sf-anim {
+	&__toggle-row {
+		margin-bottom: 12px;
+	}
+}
+
+// Optional: visually hint animated blocks in editor
+.wp-block[data-sf-anim-preview="true"] {
+	outline: 1px dashed rgba(0, 0, 0, 0.1);
+}

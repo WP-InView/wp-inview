@@ -1,17 +1,17 @@
 <?php
-namespace SF_Anim;
-
 if (! defined('ABSPATH')) {
 	exit;
 }
 
-final class Plugin {
-	private static ?Plugin $instance = null;
+final class SF_Anim_Plugin {
 
-	public static function instance(): Plugin {
+	private static ?SF_Anim_Plugin $instance = null;
+
+	public static function instance(): SF_Anim_Plugin {
 		if (self::$instance === null) {
 			self::$instance = new self();
 		}
+
 		return self::$instance;
 	}
 
@@ -22,9 +22,9 @@ final class Plugin {
 	}
 
 	public function register(): void {
-		Assets::register();
-		Settings::register();
-		Block::register();
-		Render::register();
+		SF_Anim_Assets::register();
+		SF_Anim_Settings::register();
+		SF_Anim_Block::register();
+		SF_Anim_Render::register();
 	}
 }

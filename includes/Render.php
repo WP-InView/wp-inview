@@ -20,29 +20,62 @@ final class SF_Anim_Render {
 		$preset    = ! empty($sf['preset']) ? (string) $sf['preset'] : 'move';
 		$useGlobal = ! isset($sf['useGlobal']) || $sf['useGlobal'] !== false;
 
-		$data = ['data-sf-anim-preset' => $preset];
+		$data = [
+			'data-sf-anim-preset' => $preset,
+		];
+
+		// allow once override niezależnie od useGlobal
+		if (array_key_exists('once', $sf) && is_bool($sf['once'])) {
+			$data['data-sf-anim-once'] = $sf['once'] ? '1' : '0';
+		}
 
 		if (! $useGlobal) {
-			if (! empty($sf['direction'])) {
-				$data['data-sf-anim-direction'] = (string) $sf['direction'];
+			// move only
+			if ($preset === 'move') {
+				if (! empty($sf['direction'])) {
+					$data['data-sf-anim-direction'] = (string) $sf['direction'];
+				}
+				if (isset($sf['distance'])) {
+					$data['data-sf-anim-distance'] = (string) $sf['distance'];
+				}
 			}
 
-			if (isset($sf['distance'])) {
-				$data['data-sf-anim-distance'] = (string) $sf['distance'];
-			}
-
+			// shared move plus fade
 			if (isset($sf['duration'])) {
 				$data['data-sf-anim-duration'] = (string) $sf['duration'];
 			}
-
 			if (isset($sf['delay'])) {
 				$data['data-sf-anim-delay'] = (string) $sf['delay'];
 			}
-
-			if (isset($sf['once'])) {
-				$data['data-sf-anim-once'] = ! empty($sf['once']) ? '1' : '0';
+			if (isset($sf['opacityFrom'])) {
+				$data['data-sf-anim-opacity-from'] = (string) $sf['opacityFrom'];
+			}
+			if (! empty($sf['easing'])) {
+				$data['data-sf-anim-easing'] = (string) $sf['easing'];
+			}
+			if (isset($sf['threshold'])) {
+				$data['data-sf-anim-threshold'] = (string) $sf['threshold'];
+			}
+			if (! empty($sf['rootMargin'])) {
+				$data['data-sf-anim-rootmargin'] = (string) $sf['rootMargin'];
 			}
 
+			// cascade
+			if (! empty($sf['cascade'])) {
+				$data['data-sf-anim-cascade'] = '1';
+
+				if (array_key_exists('cascadeUseGlobal', $sf) && $sf['cascadeUseGlobal'] === false) {
+					if (isset($sf['cascadeStep'])) {
+						$data['data-sf-anim-cascade-step'] = (string) $sf['cascadeStep'];
+					}
+					if (isset($sf['cascadeLimit'])) {
+						$data['data-sf-anim-cascade-limit'] = (string) $sf['cascadeLimit'];
+					}
+					if (! empty($sf['cascadeSelector'])) {
+						$data['data-sf-anim-cascade-selector'] = (string) $sf['cascadeSelector'];
+					}
+				}
+			}
 		}
 
 		if (class_exists('WP_HTML_Tag_Processor')) {

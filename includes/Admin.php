@@ -1,4 +1,6 @@
 <?php
+	// includes/Admin.php
+
 	if (! defined('ABSPATH')) {
 	exit;
 	}
@@ -49,51 +51,6 @@
 		return admin_url('options-general.php?page=' . self::SLUG . '&tab=' . $tab);
 	}
 
-	private static function easing_options(): array {
-		// value => label
-		return [
-			'cubic-bezier(0.22, 1, 0.36, 1)' => 'Smooth (recommended)',
-			'ease-out'                       => 'Ease out',
-			'ease-in-out'                    => 'Ease in-out',
-			'linear'                         => 'Linear',
-			'ease'                           => 'Ease',
-		];
-	}
-
-	private static function render_easing_field(string $id, string $name, string $value): void {
-		$options      = self::easing_options();
-		$is_known     = array_key_exists($value, $options);
-		$select_value = $is_known ? $value : '__custom__';
-		?>
-<div class="sf-anim-row">
-  <div class="sf-anim-field">
-    <label class="sf-anim-field__label" for="<?php echo esc_attr($id); ?>-select">
-      Easing
-      <span class="sf-anim-field__help">How the animation accelerates.</span>
-    </label>
-
-    <select class="sf-anim-input" id="<?php echo esc_attr($id); ?>-select" data-sf-easing-select>
-      <?php foreach ($options as $optValue => $optLabel): ?>
-      <option value="<?php echo esc_attr($optValue); ?>" <?php selected($select_value, $optValue); ?>>
-        <?php echo esc_html($optLabel); ?>
-      </option>
-      <?php endforeach; ?>
-      <option value="__custom__" <?php selected($select_value, '__custom__'); ?>>Custom…</option>
-    </select>
-  </div>
-
-  <div class="sf-anim-field">
-    <label class="sf-anim-field__label" for="<?php echo esc_attr($id); ?>">
-      Custom easing
-      <span class="sf-anim-field__help">Only if you know what you’re doing.</span>
-    </label>
-    <input class="sf-anim-input" id="<?php echo esc_attr($id); ?>" type="text" name="<?php echo esc_attr($name); ?>"
-      value="<?php echo esc_attr($value); ?>" data-sf-easing-input />
-  </div>
-</div>
-<?php
-	}
-
 	public static function render_page(): void {
 		if (! current_user_can('manage_options')) {
 			return;
@@ -106,18 +63,16 @@
 		$option_key = SF_Anim_Settings::OPTION_KEY;
 
 		$animation = is_array($settings['animation'] ?? null) ? $settings['animation'] : $defaults['animation'];
-		$presets   = is_array($animation['presets'] ?? null) ? $animation['presets'] : $defaults['animation']['presets'];
 
-		$move = is_array($presets['move'] ?? null) ? $presets['move'] : $defaults['animation']['presets']['move'];
-		$fade = is_array($presets['fade'] ?? null) ? $presets['fade'] : $defaults['animation']['presets']['fade'];
+		$move = is_array($animation['presets']['move'] ?? null) ? $animation['presets']['move'] : $defaults['animation']['presets']['move'];
+		$fade = is_array($animation['presets']['fade'] ?? null) ? $animation['presets']['fade'] : $defaults['animation']['presets']['fade'];
 
 		$pt = is_array($settings['pageTransition'] ?? null) ? $settings['pageTransition'] : $defaults['pageTransition'];
-
 		?>
 <div class="wrap sf-anim-admin">
   <div class="sf-anim-admin__header">
     <h1 class="sf-anim-admin__title">SF Animation</h1>
-    <p class="sf-anim-admin__subtitle">Global defaults for animation presets.</p>
+    <p class="sf-anim-admin__subtitle">Global defaults and system settings.</p>
   </div>
 
   <nav class="nav-tab-wrapper sf-anim-admin__tabs" aria-label="SF Animation settings tabs">
@@ -136,7 +91,7 @@
       <section class="sf-anim-card">
         <div class="sf-anim-card__head">
           <h2 class="sf-anim-card__title">Preset, Move</h2>
-          <p class="sf-anim-card__desc">Slide + fade. Good default for most UI.</p>
+          <p class="sf-anim-card__desc">Defaults used when blocks choose global settings.</p>
         </div>
 
         <div class="sf-anim-card__body">
@@ -177,7 +132,7 @@
             <div class="sf-anim-field">
               <label class="sf-anim-field__label" for="sf-anim-move-distance">
                 Distance
-                <span class="sf-anim-field__help">How far it moves, in pixels.</span>
+                <span class="sf-anim-field__help">How far the element moves, in pixels.</span>
               </label>
               <input class="sf-anim-input" id="sf-anim-move-distance" type="number" min="0" max="200" step="1"
                 name="<?php echo esc_attr($option_key); ?>[animation][presets][move][distance]"
@@ -188,8 +143,8 @@
           <div class="sf-anim-row">
             <div class="sf-anim-field">
               <label class="sf-anim-field__label" for="sf-anim-move-duration">
-                Duration (ms)
-                <span class="sf-anim-field__help">Typical 200 to 1200.</span>
+                Duration
+                <span class="sf-anim-field__help">In milliseconds, typical range 200 to 1200.</span>
               </label>
               <input class="sf-anim-input" id="sf-anim-move-duration" type="number" min="50" max="5000" step="10"
                 name="<?php echo esc_attr($option_key); ?>[animation][presets][move][duration]"
@@ -198,8 +153,8 @@
 
             <div class="sf-anim-field">
               <label class="sf-anim-field__label" for="sf-anim-move-delay">
-                Delay (ms)
-                <span class="sf-anim-field__help">Typical 0 to 400.</span>
+                Delay
+                <span class="sf-anim-field__help">In milliseconds, typical range 0 to 400.</span>
               </label>
               <input class="sf-anim-input" id="sf-anim-move-delay" type="number" min="0" max="5000" step="10"
                 name="<?php echo esc_attr($option_key); ?>[animation][presets][move][delay]"
@@ -211,24 +166,28 @@
             <div class="sf-anim-field">
               <label class="sf-anim-field__label" for="sf-anim-move-opacity">
                 Opacity from
-                <span class="sf-anim-field__help">Start opacity, 0 to 1.</span>
+                <span class="sf-anim-field__help">Start opacity, from 0 to 1.</span>
               </label>
               <input class="sf-anim-input" id="sf-anim-move-opacity" type="number" min="0" max="1" step="0.05"
                 name="<?php echo esc_attr($option_key); ?>[animation][presets][move][opacityFrom]"
                 value="<?php echo esc_attr((float) ($move['opacityFrom'] ?? 0)); ?>" />
             </div>
-          </div>
 
-          <?php self::render_easing_field(
-          				'sf-anim-move-easing',
-          				$option_key . '[animation][presets][move][easing]',
-          				(string) ($move['easing'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)')
-          		); ?>
+            <div class="sf-anim-field">
+              <label class="sf-anim-field__label" for="sf-anim-move-easing">
+                Easing
+                <span class="sf-anim-field__help">CSS timing function.</span>
+              </label>
+              <input class="sf-anim-input" id="sf-anim-move-easing" type="text"
+                name="<?php echo esc_attr($option_key); ?>[animation][presets][move][easing]"
+                value="<?php echo esc_attr((string) ($move['easing'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)')); ?>" />
+            </div>
+          </div>
 
           <div class="sf-anim-field sf-anim-field--toggle">
             <div class="sf-anim-field__label">
               <strong>Animate once</strong>
-              <span class="sf-anim-field__help">If enabled, it won’t repeat on re-enter.</span>
+              <span class="sf-anim-field__help">If enabled, animation will not repeat when re-entering viewport.</span>
             </div>
             <div class="sf-anim-field__control">
               <input type="hidden" name="<?php echo esc_attr($option_key); ?>[animation][presets][move][once]"
@@ -245,8 +204,8 @@
           <div class="sf-anim-row">
             <div class="sf-anim-field">
               <label class="sf-anim-field__label" for="sf-anim-move-threshold">
-                Trigger point (0–1)
-                <span class="sf-anim-field__help">Higher means later.</span>
+                Trigger sensitivity
+                <span class="sf-anim-field__help">Lower triggers earlier, higher triggers later.</span>
               </label>
               <input class="sf-anim-input" id="sf-anim-move-threshold" type="number" min="0" max="1" step="0.05"
                 name="<?php echo esc_attr($option_key); ?>[animation][presets][move][threshold]"
@@ -255,8 +214,9 @@
 
             <div class="sf-anim-field">
               <label class="sf-anim-field__label" for="sf-anim-move-rootmargin">
-                Trigger offset (advanced)
-                <span class="sf-anim-field__help">Leave default unless needed.</span>
+                Trigger offset
+                <span class="sf-anim-field__help">Use negative bottom to trigger slightly before reaching viewport
+                  bottom.</span>
               </label>
               <input class="sf-anim-input" id="sf-anim-move-rootmargin" type="text"
                 name="<?php echo esc_attr($option_key); ?>[animation][presets][move][rootMargin]"
@@ -270,7 +230,7 @@
       <section class="sf-anim-card">
         <div class="sf-anim-card__head">
           <h2 class="sf-anim-card__title">Preset, Fade</h2>
-          <p class="sf-anim-card__desc">Opacity-only. Clean and subtle.</p>
+          <p class="sf-anim-card__desc">Simple fade-in defaults when blocks choose global settings.</p>
         </div>
 
         <div class="sf-anim-card__body">
@@ -294,19 +254,41 @@
 
           <div class="sf-anim-row">
             <div class="sf-anim-field">
+              <label class="sf-anim-field__label" for="sf-anim-fade-opacity">
+                Opacity from
+                <span class="sf-anim-field__help">Start opacity, from 0 to 1.</span>
+              </label>
+              <input class="sf-anim-input" id="sf-anim-fade-opacity" type="number" min="0" max="1" step="0.05"
+                name="<?php echo esc_attr($option_key); ?>[animation][presets][fade][opacityFrom]"
+                value="<?php echo esc_attr((float) ($fade['opacityFrom'] ?? 0)); ?>" />
+            </div>
+
+            <div class="sf-anim-field">
+              <label class="sf-anim-field__label" for="sf-anim-fade-easing">
+                Easing
+                <span class="sf-anim-field__help">CSS timing function.</span>
+              </label>
+              <input class="sf-anim-input" id="sf-anim-fade-easing" type="text"
+                name="<?php echo esc_attr($option_key); ?>[animation][presets][fade][easing]"
+                value="<?php echo esc_attr((string) ($fade['easing'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)')); ?>" />
+            </div>
+          </div>
+
+          <div class="sf-anim-row">
+            <div class="sf-anim-field">
               <label class="sf-anim-field__label" for="sf-anim-fade-duration">
-                Duration (ms)
-                <span class="sf-anim-field__help">Typical 150 to 900.</span>
+                Duration
+                <span class="sf-anim-field__help">In milliseconds, typical range 200 to 1200.</span>
               </label>
               <input class="sf-anim-input" id="sf-anim-fade-duration" type="number" min="50" max="5000" step="10"
                 name="<?php echo esc_attr($option_key); ?>[animation][presets][fade][duration]"
-                value="<?php echo esc_attr((int) ($fade['duration'] ?? 500)); ?>" />
+                value="<?php echo esc_attr((int) ($fade['duration'] ?? 650)); ?>" />
             </div>
 
             <div class="sf-anim-field">
               <label class="sf-anim-field__label" for="sf-anim-fade-delay">
-                Delay (ms)
-                <span class="sf-anim-field__help">Typical 0 to 400.</span>
+                Delay
+                <span class="sf-anim-field__help">In milliseconds, typical range 0 to 400.</span>
               </label>
               <input class="sf-anim-input" id="sf-anim-fade-delay" type="number" min="0" max="5000" step="10"
                 name="<?php echo esc_attr($option_key); ?>[animation][presets][fade][delay]"
@@ -314,28 +296,10 @@
             </div>
           </div>
 
-          <div class="sf-anim-row">
-            <div class="sf-anim-field">
-              <label class="sf-anim-field__label" for="sf-anim-fade-opacity">
-                Opacity from
-                <span class="sf-anim-field__help">Start opacity, 0 to 1.</span>
-              </label>
-              <input class="sf-anim-input" id="sf-anim-fade-opacity" type="number" min="0" max="1" step="0.05"
-                name="<?php echo esc_attr($option_key); ?>[animation][presets][fade][opacityFrom]"
-                value="<?php echo esc_attr((float) ($fade['opacityFrom'] ?? 0)); ?>" />
-            </div>
-          </div>
-
-          <?php self::render_easing_field(
-          				'sf-anim-fade-easing',
-          				$option_key . '[animation][presets][fade][easing]',
-          				(string) ($fade['easing'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)')
-          		); ?>
-
           <div class="sf-anim-field sf-anim-field--toggle">
             <div class="sf-anim-field__label">
               <strong>Animate once</strong>
-              <span class="sf-anim-field__help">If enabled, it won’t repeat on re-enter.</span>
+              <span class="sf-anim-field__help">If enabled, animation will not repeat when re-entering viewport.</span>
             </div>
             <div class="sf-anim-field__control">
               <input type="hidden" name="<?php echo esc_attr($option_key); ?>[animation][presets][fade][once]"
@@ -352,8 +316,8 @@
           <div class="sf-anim-row">
             <div class="sf-anim-field">
               <label class="sf-anim-field__label" for="sf-anim-fade-threshold">
-                Trigger point (0–1)
-                <span class="sf-anim-field__help">Higher means later.</span>
+                Trigger sensitivity
+                <span class="sf-anim-field__help">Lower triggers earlier, higher triggers later.</span>
               </label>
               <input class="sf-anim-input" id="sf-anim-fade-threshold" type="number" min="0" max="1" step="0.05"
                 name="<?php echo esc_attr($option_key); ?>[animation][presets][fade][threshold]"
@@ -362,8 +326,9 @@
 
             <div class="sf-anim-field">
               <label class="sf-anim-field__label" for="sf-anim-fade-rootmargin">
-                Trigger offset (advanced)
-                <span class="sf-anim-field__help">Leave default unless needed.</span>
+                Trigger offset
+                <span class="sf-anim-field__help">Use negative bottom to trigger slightly before reaching viewport
+                  bottom.</span>
               </label>
               <input class="sf-anim-input" id="sf-anim-fade-rootmargin" type="text"
                 name="<?php echo esc_attr($option_key); ?>[animation][presets][fade][rootMargin]"
@@ -374,20 +339,6 @@
         </div>
       </section>
 
-      <aside class="sf-anim-card sf-anim-card--side">
-        <div class="sf-anim-card__head">
-          <h2 class="sf-anim-card__title">Notes</h2>
-          <p class="sf-anim-card__desc">This is beta. Keep defaults conservative.</p>
-        </div>
-        <div class="sf-anim-card__body">
-          <ul class="sf-anim-list">
-            <li>Move: distance 16–32 feels modern.</li>
-            <li>Fade: duration 250–650 works well.</li>
-            <li>Delays should be subtle.</li>
-          </ul>
-        </div>
-      </aside>
-
     </div>
 
     <?php else: ?>
@@ -395,7 +346,7 @@
     <section class="sf-anim-card">
       <div class="sf-anim-card__head">
         <h2 class="sf-anim-card__title">Page transition</h2>
-        <p class="sf-anim-card__desc">Stored now, not active yet.</p>
+        <p class="sf-anim-card__desc">Reserved for future major feature. Stored now, not active yet.</p>
       </div>
 
       <div class="sf-anim-card__body">
@@ -414,6 +365,34 @@
             </label>
           </div>
         </div>
+
+        <div class="sf-anim-row">
+          <div class="sf-anim-field">
+            <label class="sf-anim-field__label" for="sf-anim-pt-variant">Variant</label>
+            <select class="sf-anim-input" id="sf-anim-pt-variant"
+              name="<?php echo esc_attr($option_key); ?>[pageTransition][variant]">
+              <?php foreach (['fade', 'fade-up', 'fade-down'] as $v): ?>
+              <option value="<?php echo esc_attr($v); ?>" <?php selected(($pt['variant'] ?? 'fade'), $v); ?>>
+                <?php echo esc_html($v); ?>
+              </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+
+          <div class="sf-anim-field">
+            <label class="sf-anim-field__label" for="sf-anim-pt-duration">Duration (ms)</label>
+            <input class="sf-anim-input" id="sf-anim-pt-duration" type="number" min="100" max="5000" step="10"
+              name="<?php echo esc_attr($option_key); ?>[pageTransition][duration]"
+              value="<?php echo esc_attr((int) ($pt['duration'] ?? 450)); ?>" />
+          </div>
+        </div>
+
+        <div class="sf-anim-field">
+          <label class="sf-anim-field__label" for="sf-anim-pt-easing">Easing</label>
+          <input class="sf-anim-input" id="sf-anim-pt-easing" type="text"
+            name="<?php echo esc_attr($option_key); ?>[pageTransition][easing]"
+            value="<?php echo esc_attr((string) ($pt['easing'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)')); ?>" />
+        </div>
       </div>
     </section>
 
@@ -425,26 +404,6 @@
 
   </form>
 </div>
-
-<script>
-(function() {
-  const selects = document.querySelectorAll('[data-sf-easing-select]');
-  selects.forEach((select) => {
-    const wrap = select.closest('.sf-anim-row');
-    if (!wrap) return;
-    const input = wrap.querySelector('[data-sf-easing-input]');
-    if (!input) return;
-
-    const sync = () => {
-      if (select.value === '__custom__') return;
-      input.value = select.value;
-    };
-
-    select.addEventListener('change', sync);
-  });
-})();
-</script>
-
 <?php
 }
 }

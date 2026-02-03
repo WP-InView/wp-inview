@@ -14,6 +14,18 @@ const triggerPresets = [
 	{ label: "Late", value: "0px 0px 0px 0px" },
 ];
 
+const PRESET_OPTIONS = [
+	{ label: "Move", value: "move" },
+	{ label: "Fade", value: "fade" },
+];
+
+const getGlobalPreset = (preset) => {
+	const p = window?.SF_ANIM_GLOBALS?.animation?.presets?.[preset];
+	return p && typeof p === "object" ? p : null;
+};
+
+const pick = (v, fallback) => (v === undefined || v === null ? fallback : v);
+
 export function registerInspector() {
 	const withInspector = createHigherOrderComponent((BlockEdit) => {
 		return (props) => {
@@ -26,8 +38,68 @@ export function registerInspector() {
 				setAttributes({ sfAnim: { ...cfg, ...patch } });
 			};
 
-			const globals = window?.SF_ANIM_GLOBALS?.animation?.presets?.move;
+			const preset = cfg.preset || "move";
+			const isMove = preset === "move";
+			const isFade = preset === "fade";
+
+			const globalPreset = getGlobalPreset(preset);
 			const globalCascade = window?.SF_ANIM_GLOBALS?.animation?.cascade;
+
+			// wartość once w UI
+			// jeśli user nie ustawił, bierz global lub true
+			const resolvedOnce = (() => {
+				if (typeof cfg.once === "boolean") return cfg.once;
+				if (globalPreset && typeof globalPreset.once === "boolean") return globalPreset.once;
+				return true;
+			})();
+
+			const applyGlobalsToCustom = (nextPreset = preset) => {
+				const g = getGlobalPreset(nextPreset);
+				if (!g) return;
+
+				const patch = {
+					opacityFrom: pick(g.opacityFrom, cfg.opacityFrom),
+					duration: pick(g.duration, cfg.duration),
+					delay: pick(g.delay, cfg.delay),
+					easing: pick(g.easing, cfg.easing),
+					threshold: pick(g.threshold, cfg.threshold),
+					rootMargin: pick(g.rootMargin, cfg.rootMargin),
+
+					// kopiujemy też once jako startową wartość custom
+					once: typeof g.once === "boolean" ? g.once : resolvedOnce,
+				};
+
+				if (nextPreset === "move") {
+					patch.direction = pick(g.direction, cfg.direction);
+					patch.distance = pick(g.distance, cfg.distance);
+				}
+
+				update(patch);
+			};
+
+			const onToggleUseGlobal = (v) => {
+				const next = !!v;
+
+				// przejście na custom
+				// wypełnij pola globalami żeby defaulty realnie działały
+				if (cfg.useGlobal === true && next === false) {
+					update({ useGlobal: false });
+					applyGlobalsToCustom(preset);
+					return;
+				}
+
+				update({ useGlobal: next });
+			};
+
+			const onChangePreset = (v) => {
+				const nextPreset = v || "move";
+				update({ preset: nextPreset });
+
+				// jeśli jesteśmy w custom, po zmianie presetu też podstaw globalne startowe wartości
+				if (cfg.useGlobal === false) {
+					applyGlobalsToCustom(nextPreset);
+				}
+			};
 
 			return (
 				<>
@@ -39,39 +111,43 @@ export function registerInspector() {
 
 							{cfg.enabled && (
 								<>
-									<SelectControl label="Preset" value={cfg.preset || "move"} options={[{ label: "Move", value: "move" }]} onChange={(v) => update({ preset: v })} />
+									<SelectControl label="Preset" value={preset} options={PRESET_OPTIONS} onChange={onChangePreset} />
 
-									<ToggleControl label="Use global preset settings" checked={!!cfg.useGlobal} onChange={(v) => update({ useGlobal: !!v })} />
+									<ToggleControl label="Use global preset settings" checked={cfg.useGlobal !== false} onChange={onToggleUseGlobal} />
 
-									<ToggleControl label="Animate once" checked={!!cfg.once} onChange={(v) => update({ once: !!v })} help="If disabled, the animation can replay when the block re-enters the viewport." />
+									<ToggleControl label="Animate once" checked={resolvedOnce} onChange={(v) => update({ once: !!v })} help="If disabled, the animation can replay when the block re-enters the viewport." />
 
-									{!cfg.useGlobal && (
+									{cfg.useGlobal === false && (
 										<>
-											<SelectControl
-												label="Direction"
-												value={cfg.direction || "up"}
-												options={[
-													{ label: "Up", value: "up" },
-													{ label: "Down", value: "down" },
-													{ label: "Left", value: "left" },
-													{ label: "Right", value: "right" },
-												]}
-												onChange={(v) => update({ direction: v })}
-											/>
+											{isMove && (
+												<>
+													<SelectControl
+														label="Direction"
+														value={cfg.direction || "up"}
+														options={[
+															{ label: "Up", value: "up" },
+															{ label: "Down", value: "down" },
+															{ label: "Left", value: "left" },
+															{ label: "Right", value: "right" },
+														]}
+														onChange={(v) => update({ direction: v })}
+													/>
 
-											<RangeControl label="Distance (px)" value={Number(cfg.distance ?? 24)} min={0} max={200} step={1} onChange={(v) => update({ distance: Number(v) })} />
+													<RangeControl label="Distance (px)" value={Number(cfg.distance ?? globalPreset?.distance ?? 24)} min={0} max={200} step={1} onChange={(v) => update({ distance: Number(v) })} />
+												</>
+											)}
 
-											<RangeControl label="Duration (ms)" value={Number(cfg.duration ?? 650)} min={100} max={5000} step={50} onChange={(v) => update({ duration: Number(v) })} />
+											<RangeControl label="Duration (ms)" value={Number(cfg.duration ?? globalPreset?.duration ?? 650)} min={100} max={5000} step={50} onChange={(v) => update({ duration: Number(v) })} />
 
-											<RangeControl label="Delay (ms)" value={Number(cfg.delay ?? 0)} min={0} max={5000} step={50} onChange={(v) => update({ delay: Number(v) })} />
+											<RangeControl label="Delay (ms)" value={Number(cfg.delay ?? globalPreset?.delay ?? 0)} min={0} max={5000} step={50} onChange={(v) => update({ delay: Number(v) })} />
 
-											<SelectControl label="Easing" value={cfg.easing || easingPresets[0].value} options={easingPresets} onChange={(v) => update({ easing: v })} />
+											<SelectControl label="Easing" value={cfg.easing || globalPreset?.easing || easingPresets[0].value} options={easingPresets} onChange={(v) => update({ easing: v })} />
 
-											<RangeControl label="Opacity from" value={Number(cfg.opacityFrom ?? 0)} min={0} max={1} step={0.05} onChange={(v) => update({ opacityFrom: Number(v) })} />
+											<RangeControl label="Opacity from" value={Number(cfg.opacityFrom ?? globalPreset?.opacityFrom ?? 0)} min={0} max={1} step={0.05} onChange={(v) => update({ opacityFrom: Number(v) })} />
 
-											<SelectControl label="Trigger timing" value={cfg.rootMargin || triggerPresets[1].value} options={triggerPresets} onChange={(v) => update({ rootMargin: v })} />
+											<SelectControl label="Trigger timing" value={cfg.rootMargin || globalPreset?.rootMargin || triggerPresets[1].value} options={triggerPresets} onChange={(v) => update({ rootMargin: v })} />
 
-											<RangeControl label="Trigger threshold" value={Number(cfg.threshold ?? 0.15)} min={0} max={1} step={0.05} onChange={(v) => update({ threshold: Number(v) })} />
+											<RangeControl label="Trigger threshold" value={Number(cfg.threshold ?? globalPreset?.threshold ?? 0.15)} min={0} max={1} step={0.05} onChange={(v) => update({ threshold: Number(v) })} />
 										</>
 									)}
 
@@ -80,9 +156,9 @@ export function registerInspector() {
 
 										{cfg.cascade && (
 											<>
-												<ToggleControl label="Use global cascade settings" checked={!!cfg.cascadeUseGlobal} onChange={(v) => update({ cascadeUseGlobal: !!v })} />
+												<ToggleControl label="Use global cascade settings" checked={cfg.cascadeUseGlobal !== false} onChange={(v) => update({ cascadeUseGlobal: !!v })} />
 
-												{!cfg.cascadeUseGlobal && (
+												{cfg.cascadeUseGlobal === false && (
 													<>
 														<RangeControl label="Step delay (ms)" value={Number(cfg.cascadeStep ?? 120)} min={0} max={2000} step={25} onChange={(v) => update({ cascadeStep: Number(v) })} />
 

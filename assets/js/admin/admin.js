@@ -1,0 +1,179 @@
+(function () {
+	const root = document.querySelector('[data-sf-anim-admin="1"]');
+	if (!root) return;
+
+	const globals = window.SF_ANIM_GLOBALS || {};
+	const ui = globals.ui && globals.ui.animation ? globals.ui.animation : {};
+	const triggerRows = Array.isArray(ui.triggers) ? ui.triggers : [];
+	const easingRows = Array.isArray(ui.easing) ? ui.easing : [];
+
+	const triggerMap = {};
+	triggerRows.forEach((r) => {
+		if (!r || r.type !== "preset") return;
+		triggerMap[r.key] = { threshold: r.threshold, rootMargin: r.rootMargin };
+	});
+
+	const easingValues = new Set();
+	easingRows.forEach((r) => {
+		if (!r || r.type !== "preset") return;
+		easingValues.add(String(r.value));
+	});
+
+	const setSelectToCurrentEasing = (card) => {
+		const select = card.querySelector('[data-sf-easing-select="1"]');
+		const input = card.querySelector('[data-sf-easing-input="1"]');
+		const customWrap = card.querySelector('[data-sf-easing-custom-wrap="1"]');
+		if (!select || !input || !customWrap) return;
+
+		const v = String(input.value || "");
+		if (easingValues.has(v)) {
+			select.value = v;
+			customWrap.style.display = "none";
+		} else {
+			select.value = "__custom__";
+			customWrap.style.display = "";
+		}
+	};
+
+	const setSelectToCurrentTrigger = (card) => {
+		const select = card.querySelector('[data-sf-trigger-select="1"]');
+		const thr = card.querySelector('[data-sf-trigger-threshold="1"]');
+		const rm = card.querySelector('[data-sf-trigger-rootMargin="1"]');
+		const customWrap = card.querySelector('[data-sf-trigger-custom-wrap="1"]');
+		if (!select || !thr || !rm || !customWrap) return;
+
+		const threshold = parseFloat(thr.value);
+		const rootMargin = String(rm.value || "");
+		let match = "__custom__";
+
+		Object.keys(triggerMap).forEach((k) => {
+			const row = triggerMap[k];
+			if (Number(row.threshold) === Number(threshold) && String(row.rootMargin) === rootMargin) match = k;
+		});
+
+		select.value = match;
+		customWrap.style.display = match === "__custom__" ? "" : "none";
+	};
+
+	const applyExtendedDuration = (card) => {
+		const chk = card.querySelector('[data-sf-extended-duration="1"]');
+		const input = card.querySelector('[data-sf-duration-input="1"]');
+		if (!chk || !input) return;
+
+		const maxDefault = parseInt(chk.getAttribute("data-max-default") || "1200", 10);
+		const maxExtended = parseInt(chk.getAttribute("data-max-extended") || "5000", 10);
+
+		input.max = chk.checked ? String(maxExtended) : String(maxDefault);
+
+		const v = parseInt(input.value || "0", 10);
+		if (!chk.checked && v > maxDefault) input.value = String(maxDefault);
+	};
+
+	function initPreview(card) {
+		const wrap = card.querySelector('[data-sf-preview="1"]');
+		if (!wrap) return;
+
+		const item = wrap.querySelector(".sf-anim-preview__item");
+		if (!item) return;
+
+		const preset = card.getAttribute("data-sf-preset") || "move";
+		const isFade = preset === "fade";
+
+		const q = (name) => card.querySelector(`[name="${CSS.escape(name)}"]`);
+
+		const read = (key, fallback) => {
+			const name = `sf_anim_settings[animation][presets][${preset}][${key}]`;
+			const el = q(name);
+			return el ? el.value : fallback;
+		};
+
+		const replay = () => {
+			item.classList.remove("sf-anim--preview-in");
+			void item.offsetHeight;
+			item.classList.add("sf-anim--preview-in");
+		};
+
+		const update = () => {
+			const duration = parseInt(read("duration", "650"), 10) || 650;
+			const delay = parseInt(read("delay", "0"), 10) || 0;
+			const easing = read("easing", "cubic-bezier(0.22, 1, 0.36, 1)");
+			const opacityFrom = parseFloat(read("opacityFrom", "0")) || 0;
+
+			let x = 0,
+				y = 0;
+			if (!isFade) {
+				const dist = parseInt(read("distance", "24"), 10) || 24;
+				const dir = read("direction", "up");
+				if (dir === "up") y = dist;
+				if (dir === "down") y = -dist;
+				if (dir === "left") x = dist;
+				if (dir === "right") x = -dist;
+			}
+
+			item.style.setProperty("--sf-anim-duration", `${duration}ms`);
+			item.style.setProperty("--sf-anim-delay", `${delay}ms`);
+			item.style.setProperty("--sf-anim-easing", easing);
+			item.style.setProperty("--sf-anim-opacity-from", String(opacityFrom));
+			item.style.setProperty("--sf-anim-x", `${x}px`);
+			item.style.setProperty("--sf-anim-y", `${y}px`);
+
+			replay();
+		};
+
+		card.addEventListener("input", update);
+		card.addEventListener("change", update);
+
+		const btn = card.querySelector('[data-sf-preview-replay="1"]');
+		if (btn)
+			btn.addEventListener("click", (e) => {
+				e.preventDefault();
+				replay();
+			});
+
+		update();
+	}
+
+	root.querySelectorAll('[data-sf-anim-card="1"]').forEach((card) => {
+		setSelectToCurrentEasing(card);
+		setSelectToCurrentTrigger(card);
+		applyExtendedDuration(card);
+		initPreview(card);
+
+		const easingSelect = card.querySelector('[data-sf-easing-select="1"]');
+		const easingInput = card.querySelector('[data-sf-easing-input="1"]');
+		const easingWrap = card.querySelector('[data-sf-easing-custom-wrap="1"]');
+
+		if (easingSelect && easingInput && easingWrap) {
+			easingSelect.addEventListener("change", () => {
+				if (easingSelect.value === "__custom__") {
+					easingWrap.style.display = "";
+					return;
+				}
+				easingInput.value = easingSelect.value;
+				easingWrap.style.display = "none";
+			});
+		}
+
+		const triggerSelect = card.querySelector('[data-sf-trigger-select="1"]');
+		const thr = card.querySelector('[data-sf-trigger-threshold="1"]');
+		const rm = card.querySelector('[data-sf-trigger-rootMargin="1"]');
+		const triggerWrap = card.querySelector('[data-sf-trigger-custom-wrap="1"]');
+
+		if (triggerSelect && thr && rm && triggerWrap) {
+			triggerSelect.addEventListener("change", () => {
+				if (triggerSelect.value === "__custom__") {
+					triggerWrap.style.display = "";
+					return;
+				}
+				const row = triggerMap[triggerSelect.value];
+				if (!row) return;
+				thr.value = String(row.threshold);
+				rm.value = String(row.rootMargin);
+				triggerWrap.style.display = "none";
+			});
+		}
+
+		const ext = card.querySelector('[data-sf-extended-duration="1"]');
+		if (ext) ext.addEventListener("change", () => applyExtendedDuration(card));
+	});
+})();

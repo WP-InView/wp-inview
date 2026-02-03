@@ -36,10 +36,62 @@ final class SF_Anim_Schema {
 		];
 	}
 
+	public static function ui_schema(): array {
+		return [
+			'animation'      => [
+				'fields'   => [
+					'duration'    => ['min' => 100, 'max' => 1200, 'extendedMax' => 5000, 'step' => 50],
+					'delay'       => ['min' => 0, 'max' => 5000, 'step' => 50],
+					'distance'    => ['min' => 0, 'max' => 200, 'step' => 1],
+					'opacityFrom' => ['min' => 0, 'max' => 1, 'step' => 0.05],
+					'threshold'   => ['min' => 0, 'max' => 1, 'step' => 0.05],
+					'rootMargin'  => [
+						'help'    => 'IntersectionObserver rootMargin. Example: "0px 0px -10% 0px".',
+						'example' => '0px 0px -10% 0px',
+						'maxLen'  => 60,
+					],
+				],
+
+				'speeds'   => [
+					['key' => 'fast', 'label' => 'Fast', 'apply' => ['duration' => 450, 'delay' => 0]],
+					['key' => 'regular', 'label' => 'Regular', 'apply' => ['duration' => 650, 'delay' => 0]],
+					['key' => 'slow', 'label' => 'Slow', 'apply' => ['duration' => 900, 'delay' => 50]],
+					['key' => 'custom', 'label' => 'Custom', 'type' => 'custom'],
+				],
+
+				'easing'   => [
+					['key' => 'smooth', 'label' => 'Smooth', 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'preset'],
+					['key' => 'standard', 'label' => 'Standard', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'preset'],
+					['key' => 'easeOut', 'label' => 'Ease out', 'value' => 'ease-out', 'type' => 'preset'],
+					['key' => 'easeIO', 'label' => 'Ease in-out', 'value' => 'ease-in-out', 'type' => 'preset'],
+					['key' => 'linear', 'label' => 'Linear', 'value' => 'linear', 'type' => 'preset'],
+					['key' => 'custom', 'label' => 'Custom…', 'value' => 'custom', 'type' => 'custom'],
+				],
+
+				'triggers' => [
+					['key' => 'early', 'label' => 'Early', 'threshold' => 0.10, 'rootMargin' => '0px 0px -25% 0px', 'type' => 'preset'],
+					['key' => 'balanced', 'label' => 'Balanced', 'threshold' => 0.15, 'rootMargin' => '0px 0px -10% 0px', 'type' => 'preset'],
+					['key' => 'late', 'label' => 'Late', 'threshold' => 0.30, 'rootMargin' => '0px 0px 0px 0px', 'type' => 'preset'],
+					['key' => 'custom', 'label' => 'Custom…', 'threshold' => 0.15, 'rootMargin' => '0px 0px -10% 0px', 'type' => 'custom'],
+				],
+			],
+
+			'pageTransition' => [
+				'fields' => [
+					'variant'  => ['allowed' => ['fade']],
+					'duration' => ['min' => 100, 'max' => 2000, 'step' => 50],
+				],
+			],
+		];
+	}
+
 	public static function defaults(): array {
 		$out = [
-			'animation' => [
-				'presets' => [],
+			'animation'      => ['presets' => []],
+			'pageTransition' => [
+				'variant'  => 'fade',
+				'duration' => 450,
+				'easing'   => 'cubic-bezier(0.22, 1, 0.36, 1)',
 			],
 		];
 
@@ -56,26 +108,32 @@ final class SF_Anim_Schema {
 	public static function sanitize_settings(array $input): array {
 		$defaults = self::defaults();
 		$registry = self::presets_registry();
-
-		$out = $defaults;
+		$out      = $defaults;
 
 		$inputPresets = $input['animation']['presets'] ?? [];
-		if (! is_array($inputPresets)) {
-			return $out;
-		}
+		if (is_array($inputPresets)) {
+			foreach ($registry as $presetKey => $presetDef) {
+				$fields = $presetDef['fields'] ?? [];
+				$src    = $inputPresets[$presetKey] ?? [];
+				if (! is_array($src)) {
+					$src = [];
+				}
 
-		foreach ($registry as $presetKey => $presetDef) {
-			$fields = $presetDef['fields'] ?? [];
-			$src    = $inputPresets[$presetKey] ?? [];
-			if (! is_array($src)) {
-				$src = [];
-			}
-
-			foreach ($fields as $fieldKey => $fieldDef) {
-				$val                                                = $src[$fieldKey] ?? null;
-				$out['animation']['presets'][$presetKey][$fieldKey] = self::sanitize_field($val, $fieldDef);
+				foreach ($fields as $fieldKey => $fieldDef) {
+					$val                                                = $src[$fieldKey] ?? null;
+					$out['animation']['presets'][$presetKey][$fieldKey] = self::sanitize_field($val, $fieldDef);
+				}
 			}
 		}
+
+		$pt = $input['pageTransition'] ?? [];
+		if (! is_array($pt)) {
+			$pt = [];
+		}
+
+		$out['pageTransition']['variant']  = in_array(($pt['variant'] ?? ''), ['fade'], true) ? 'fade' : 'fade';
+		$out['pageTransition']['duration'] = self::sanitize_field($pt['duration'] ?? null, ['type' => 'int', 'default' => 450, 'min' => 100, 'max' => 2000]);
+		$out['pageTransition']['easing']   = self::sanitize_field($pt['easing'] ?? null, ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'maxLen' => 120]);
 
 		return $out;
 	}
@@ -85,16 +143,15 @@ final class SF_Anim_Schema {
 		$default = $def['default'] ?? null;
 
 		if ($type === 'bool') {
-			// If the field is posted multiple times, PHP may deliver an array.
-			// Use the last value (checkbox should override hidden).
 			if (is_array($val)) {
 				$val = end($val);
 			}
 
-			if ($val === '1' || $val === 1 || $val === true || $val === 'true' || $val === 'on' || $val === 'yes') {
+			if ($val === '1' || $val === 1 || $val === true || $val === 'true' || $val === 'on') {
 				return true;
 			}
-			if ($val === '0' || $val === 0 || $val === false || $val === 'false' || $val === 'off' || $val === 'no') {
+
+			if ($val === '0' || $val === 0 || $val === false || $val === 'false' || $val === 'off') {
 				return false;
 			}
 
@@ -134,14 +191,9 @@ final class SF_Anim_Schema {
 		if ($type === 'enum') {
 			$allowed = $def['allowed'] ?? [];
 			$s       = is_string($val) ? trim($val) : '';
-			if ($s !== '' && in_array($s, $allowed, true)) {
-				return $s;
-			}
-
-			return $default;
+			return ($s !== '' && in_array($s, $allowed, true)) ? $s : $default;
 		}
 
-		// string
 		$s = is_string($val) ? trim($val) : '';
 		if ($s === '') {
 			$s = is_string($default) ? $default : '';
@@ -150,12 +202,6 @@ final class SF_Anim_Schema {
 		$maxLen = isset($def['maxLen']) ? (int) $def['maxLen'] : 0;
 		if ($maxLen > 0) {
 			$s = mb_substr($s, 0, $maxLen);
-		}
-
-		// RootMargin basic hardening (keep it permissive, but block garbage)
-		// Expected: "0px 0px -10% 0px" or similar.
-		if (($def['rootMargin'] ?? false) === true || (isset($def['maxLen']) && ($def['maxLen'] ?? 0) === 60)) {
-			// no strict regex here, keep admin flexible
 		}
 
 		return $s;

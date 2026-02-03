@@ -262,6 +262,7 @@
 	border-radius: 14px;
 	border-color: var(--sf-border2);
 	padding: 10px 12px;
+	margin-bottom: 24px;
 }
 
 .sf-anim__chips {
@@ -290,13 +291,13 @@
 .sf-anim__chipbtn:hover {
 	transform: translateY(-1px);
 	border-color: rgba(37, 99, 235, 0.35);
-	box-shadow: 0 12px 30px rgba(37, 99, 235, 0.1);
+	box-shadow: 0 8px 12px rgba(37, 99, 235, 0.1);
 }
 
 .sf-anim__chipbtn.is-active {
 	background: rgba(37, 99, 235, 0.1);
 	border-color: rgba(37, 99, 235, 0.45);
-	box-shadow: 0 12px 30px rgba(37, 99, 235, 0.14);
+	box-shadow: 0 4px 8px rgba(37, 99, 235, 0.14);
 }
 
 .sf-anim__inline {

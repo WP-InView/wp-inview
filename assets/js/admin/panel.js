@@ -138,6 +138,40 @@
 		});
 	};
 
+	const setupExtendDuration = (card, targets, syncByKey, onChange) => {
+		const scope = card.getAttribute("data-sf-anim-scope");
+		if (!scope) return;
+
+		const durationKey = scope + ".duration";
+
+		card.querySelectorAll("[data-sf-anim-extend-range]").forEach((chk) => {
+			chk.addEventListener("change", () => {
+				const key = chk.getAttribute("data-sf-anim-extend-range");
+				if (!key || key !== durationKey) return;
+
+				const max = chk.checked ? 5000 : 1200;
+
+				const inputs = (syncByKey[durationKey] || []).filter((el) => {
+					const t = (el.getAttribute("type") || "").toLowerCase();
+					return t === "range" || t === "number";
+				});
+
+				inputs.forEach((el) => {
+					el.max = String(max);
+				});
+
+				const current = parseInt(getTarget(targets, durationKey, "650"), 10);
+				const clamped = Math.min(max, Math.max(100, current));
+
+				setSync(syncByKey, durationKey, clamped);
+				setTarget(targets, durationKey, clamped);
+
+				updateChipStates(card, targets);
+				onChange();
+			});
+		});
+	};
+
 	const setupEasing = (card, targets, onChange) => {
 		const scope = card.getAttribute("data-sf-anim-scope");
 		if (!scope) return;
@@ -278,6 +312,7 @@
 		setupAdvancedToggle(card);
 		setupSync(card, targets, syncByKey, () => onChange());
 		setupQuickChips(card, targets, syncByKey, () => onChange());
+		setupExtendDuration(card, targets, syncByKey, () => onChange());
 		setupEasing(card, targets, () => onChange());
 		setupTrigger(card, targets, syncByKey, () => onChange());
 		setupPreview(card, targets, onChange);

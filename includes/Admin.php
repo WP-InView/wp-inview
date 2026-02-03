@@ -24,13 +24,12 @@
 	}
 
 	private static function presets_registry(): array {
-		// Minimal registry, safe for now. You can swap back to SF_Anim_Presets later.
 		return [
 			'move' => [
 				'label'       => 'Move',
 				'description' => 'Translate with optional fade.',
 				'fields'      => [
-					'direction'   => [
+					'direction'        => [
 						'default' => 'up',
 						'options' => [
 							'up'    => 'Up',
@@ -39,25 +38,27 @@
 							'right' => 'Right',
 						],
 					],
-					'distance'    => ['default' => 24],
-					'opacityFrom' => ['default' => 0],
-					'duration'    => ['default' => 650],
-					'delay'       => ['default' => 0],
-					'easing'      => ['default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
-					'threshold'   => ['default' => 0.15],
-					'rootMargin'  => ['default' => '0px 0px -10% 0px'],
+					'distance'         => ['default' => 24],
+					'opacityFrom'      => ['default' => 0],
+					'duration'         => ['default' => 650],
+					'delay'            => ['default' => 0],
+					'easing'           => ['default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
+					'threshold'        => ['default' => 0.15],
+					'rootMargin'       => ['default' => '0px 0px -10% 0px'],
+					'extendedDuration' => ['default' => false],
 				],
 			],
 			'fade' => [
 				'label'       => 'Fade',
 				'description' => 'Opacity only, no movement.',
 				'fields'      => [
-					'opacityFrom' => ['default' => 0],
-					'duration'    => ['default' => 650],
-					'delay'       => ['default' => 0],
-					'easing'      => ['default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
-					'threshold'   => ['default' => 0.15],
-					'rootMargin'  => ['default' => '0px 0px -10% 0px'],
+					'opacityFrom'      => ['default' => 0],
+					'duration'         => ['default' => 650],
+					'delay'            => ['default' => 0],
+					'easing'           => ['default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
+					'threshold'        => ['default' => 0.15],
+					'rootMargin'       => ['default' => '0px 0px -10% 0px'],
+					'extendedDuration' => ['default' => false],
 				],
 			],
 		];
@@ -142,7 +143,6 @@
 		$easingOptions  = self::easing_options();
 		$triggerPresets = self::trigger_presets();
 
-		// Maps exclude custom, because custom is handled by UI.
 		$easingMap = [];
 		foreach ($easingOptions as $k => $row) {
 			if ($k === 'custom') {
@@ -230,6 +230,11 @@
 		$delay       = intval($values['delay'] ?? ($fields['delay']['default'] ?? 0));
 		$opacityFrom = is_numeric($values['opacityFrom'] ?? null) ? (float) $values['opacityFrom'] : (float) ($fields['opacityFrom']['default'] ?? 0);
 
+		$extendedDuration = $values['extendedDuration'] ?? ($fields['extendedDuration']['default'] ?? false);
+		$extendedDuration = is_bool($extendedDuration) ? $extendedDuration : (string) $extendedDuration === '1';
+
+		$durationMax = $extendedDuration ? 5000 : 1200;
+
 		$easing      = (string) ($values['easing'] ?? ($fields['easing']['default'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)'));
 		$easingUiKey = self::guess_easing_key($easingMap, $easing);
 
@@ -238,7 +243,6 @@
 		$triggerUiKey = self::guess_trigger_key($triggerPresets, $threshold, $rootMargin);
 
 		$isMove = $presetKey === 'move';
-		$isFade = $presetKey === 'fade';
 
 		$direction = 'up';
 		$distance  = 0;
@@ -310,12 +314,21 @@
           data-sf-anim-quick="<?php echo esc_attr(self::k($scope, 'delay')); ?>" data-value="150">150ms</button>
       </div>
 
+      <label class="sf-anim__toggle sf-anim__toggle--lite">
+        <input type="checkbox" name="<?php echo esc_attr($optBase . '[extendedDuration]'); ?>" value="1"
+          <?php echo checked($extendedDuration, true, false); ?>
+          data-sf-anim-extend-range="<?php echo esc_attr(self::k($scope, 'duration')); ?>">
+        <span>Extended duration range</span>
+      </label>
+
       <div class="sf-anim__inline">
         <input class="sf-anim__range" type="range"
-          data-sf-anim-sync="<?php echo esc_attr(self::k($scope, 'duration')); ?>" min="100" max="1200" step="50"
+          data-sf-anim-sync="<?php echo esc_attr(self::k($scope, 'duration')); ?>" min="100"
+          max="<?php echo esc_attr((string) $durationMax); ?>" step="50"
           value="<?php echo esc_attr((string) $duration); ?>">
         <input class="sf-anim__num" type="number"
-          data-sf-anim-sync="<?php echo esc_attr(self::k($scope, 'duration')); ?>" min="100" max="1200" step="50"
+          data-sf-anim-sync="<?php echo esc_attr(self::k($scope, 'duration')); ?>" min="100"
+          max="<?php echo esc_attr((string) $durationMax); ?>" step="50"
           value="<?php echo esc_attr((string) $duration); ?>">
         <input type="hidden" name="<?php echo esc_attr($optBase . '[duration]'); ?>"
           value="<?php echo esc_attr((string) $duration); ?>"
@@ -344,6 +357,7 @@
           <?php echo esc_html($row['label']); ?>
         </option>
         <?php endforeach; ?>
+
       </select>
 
       <input type="hidden" name="<?php echo esc_attr($optBase . '[easing]'); ?>"

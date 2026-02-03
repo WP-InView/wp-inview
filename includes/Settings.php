@@ -53,9 +53,11 @@ final class SF_Anim_Settings {
 		$dir               = isset($move['direction']) ? (string) $move['direction'] : 'up';
 		$move['direction'] = in_array($dir, ['up', 'down', 'left', 'right'], true) ? $dir : 'up';
 
-		$move['distance'] = max(0, min(200, (int) ($move['distance'] ?? 24)));
-		$move['duration'] = max(100, min(5000, (int) ($move['duration'] ?? 650)));
-		$move['delay']    = max(0, min(5000, (int) ($move['delay'] ?? 0)));
+		$move['distance']    = max(0, min(200, (int) ($move['distance'] ?? 24)));
+		$move['duration']    = max(100, min(5000, (int) ($move['duration'] ?? 650)));
+		$move['delay']       = max(0, min(5000, (int) ($move['delay'] ?? 0)));
+		$move['stagger']     = ! empty($move['stagger']);
+		$move['staggerStep'] = max(0, min(5000, (int) ($move['staggerStep'] ?? 80)));
 
 		$move['opacityFrom'] = (float) ($move['opacityFrom'] ?? 0);
 		if ($move['opacityFrom'] < 0) {

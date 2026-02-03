@@ -24,6 +24,8 @@ final class SF_Anim_Defaults {
 						'once'        => true,
 						'threshold'   => 0.15,
 						'rootMargin'  => '0px 0px -10% 0px',
+						'stagger'     => false,
+						'staggerStep' => 80,
 					],
 				],
 			],

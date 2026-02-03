@@ -17,22 +17,10 @@ final class SF_Anim_Render {
 			return $content;
 		}
 
-		// wrapper handles itself in save.js
-		if (($block['blockName'] ?? '') === 'sf/animation') {
-			return $content;
-		}
-
-		// must start with an HTML tag
-		if (! preg_match('/^<([a-zA-Z0-9\-]+)/', $content)) {
-			return $content;
-		}
-
 		$preset    = ! empty($sf['preset']) ? (string) $sf['preset'] : 'move';
 		$useGlobal = ! isset($sf['useGlobal']) || $sf['useGlobal'] !== false;
 
-		$data = [
-			'data-sf-anim-preset' => $preset,
-		];
+		$data = ['data-sf-anim-preset' => $preset];
 
 		if (! $useGlobal) {
 			if (! empty($sf['direction'])) {
@@ -57,29 +45,21 @@ final class SF_Anim_Render {
 
 		}
 
-		$attrString = '';
-		foreach ($data as $k => $v) {
-			$attrString .= ' ' . esc_attr($k) . '="' . esc_attr($v) . '"';
-		}
+		if (class_exists('WP_HTML_Tag_Processor')) {
+			$p = new WP_HTML_Tag_Processor($content);
 
-		// Inject sf-anim + data-* into the first tag.
-		// If the tag already has class="", we append; otherwise we add class.
-		if (preg_match('/^<([a-zA-Z0-9\-]+)([^>]*)class="([^"]*)"/', $content)) {
-			$content = preg_replace(
-				'/^<([a-zA-Z0-9\-]+)([^>]*)class="([^"]*)"/',
-				'<$1$2class="$3 sf-anim"' . $attrString,
-				$content,
-				1
-			);
-			return $content;
-		}
+			if ($p->next_tag()) {
+				$existing = (string) $p->get_attribute('class');
+				$class    = trim(($existing ? $existing . ' ' : '') . 'sf-anim');
+				$p->set_attribute('class', $class);
 
-		$content = preg_replace(
-			'/^<([a-zA-Z0-9\-]+)([^>]*)>/',
-			'<$1$2 class="sf-anim"' . $attrString . '>',
-			$content,
-			1
-		);
+				foreach ($data as $k => $v) {
+					$p->set_attribute($k, $v);
+				}
+
+				return $p->get_updated_html();
+			}
+		}
 
 		return $content;
 	}

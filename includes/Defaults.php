@@ -28,7 +28,7 @@ final class SF_Anim_Defaults {
 				],
 			],
 
-			// reserved for future major feature (not implemented yet)
+			// reserved for future major feature
 			'pageTransition' => [
 				'enabled'  => false,
 				'variant'  => 'fade',

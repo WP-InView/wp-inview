@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: SF Animation
- * Description: Block animations + global animation system.
+ * Description: Sidebar-only animation system for blocks (beta).
  * Version: 0.1.0
  * Author: Social Factory
  * Text Domain: sf-animation
@@ -21,13 +21,14 @@ $required = [
 	'includes/Defaults.php',
 	'includes/Settings.php',
 	'includes/Assets.php',
-	'includes/Block.php',
 	'includes/Render.php',
+	'includes/Admin.php',
 	'includes/Plugin.php',
 ];
 
 foreach ($required as $rel) {
 	$path = SF_ANIM_DIR . $rel;
+
 	if (! file_exists($path)) {
 		add_action('admin_notices', function () use ($rel) {
 			echo '<div class="notice notice-error"><p>';
@@ -36,6 +37,7 @@ foreach ($required as $rel) {
 		});
 		return;
 	}
+
 	require_once $path;
 }
 

@@ -18,13 +18,13 @@ final class SF_Anim_Plugin {
 	private function __construct() {}
 
 	public function init(): void {
-		add_action('init', [$this, 'register']);
+		$this->register();
 	}
 
 	public function register(): void {
 		SF_Anim_Assets::register();
 		SF_Anim_Settings::register();
-		SF_Anim_Block::register();
 		SF_Anim_Render::register();
+		SF_Anim_Admin::register();
 	}
 }

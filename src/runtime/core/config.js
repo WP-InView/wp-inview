@@ -1,21 +1,13 @@
-import { attr, num, bool, clamp } from "./dom";
+import { attr, num, bool, clamp } from "./dom.js";
 
-/**
- * Resolve config for an element:
- * globals.animation.presets[preset] -> merged with data overrides
- */
 export const resolveElementConfig = (el, globals) => {
 	const preset = (attr(el, "preset") || "move").trim();
-
-	const animation = globals?.animation;
-	const base = animation?.presets?.[preset];
+	const base = globals?.animation?.presets?.[preset];
 
 	if (!base || base.enabled === false) return null;
 
 	const cfg = {
 		preset,
-
-		// base
 		direction: base.direction ?? "up",
 		distance: base.distance ?? 24,
 		opacityFrom: base.opacityFrom ?? 0,
@@ -25,17 +17,12 @@ export const resolveElementConfig = (el, globals) => {
 		once: base.once ?? true,
 		threshold: base.threshold ?? 0.15,
 		rootMargin: base.rootMargin ?? "0px 0px -10% 0px",
-
-		// derived
 		x: 0,
 		y: 0,
 	};
 
-	// overrides from data-*
 	const direction = attr(el, "direction");
-	if (direction && ["up", "down", "left", "right"].includes(direction)) {
-		cfg.direction = direction;
-	}
+	if (direction && ["up", "down", "left", "right"].includes(direction)) cfg.direction = direction;
 
 	const distance = num(attr(el, "distance"));
 	if (distance !== undefined) cfg.distance = clamp(distance, 0, 200);
@@ -61,7 +48,6 @@ export const resolveElementConfig = (el, globals) => {
 	const rootMargin = attr(el, "rootmargin");
 	if (rootMargin && rootMargin.trim()) cfg.rootMargin = rootMargin.trim();
 
-	// derived x/y for move-like presets
 	if (cfg.direction === "up") cfg.y = cfg.distance;
 	if (cfg.direction === "down") cfg.y = -cfg.distance;
 	if (cfg.direction === "left") cfg.x = cfg.distance;

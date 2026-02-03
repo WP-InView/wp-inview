@@ -1,9 +1,5 @@
-import { enterView, leaveView } from "./states";
+import { enterView, leaveView } from "./states.js";
 
-/**
- * Creates observers grouped by (threshold, rootMargin)
- * items: Array<{ el, cfg }>
- */
 export const initObservers = (items) => {
 	if (!items.length) return;
 
@@ -23,11 +19,8 @@ export const initObservers = (items) => {
 					const item = groupItems.find((x) => x.el === el);
 					const c = item ? item.cfg : cfg;
 
-					if (entry.isIntersecting) {
-						enterView(el, c, observer);
-					} else {
-						leaveView(el, c);
-					}
+					if (entry.isIntersecting) enterView(el, c, observer);
+					else leaveView(el, c);
 				}
 			},
 			{ threshold: cfg.threshold, rootMargin: cfg.rootMargin },

@@ -1,6 +1,5 @@
 import { MOVE_PRESET } from "./move.js";
 
-export const registerPresets = (_globals) => {
-	// placeholder for future registry/validation/migrations
+export const registerPresets = () => {
 	void MOVE_PRESET;
 };

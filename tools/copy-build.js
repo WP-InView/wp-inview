@@ -25,9 +25,14 @@ const compileScss = (inFile, outFile) => {
 		file: inputPath,
 		outputStyle: "compressed",
 		sourceMap: false,
-		quietDeps: true,
-	});
 
+		// 🔇 suppress all deprecation warnings
+		quietDeps: true,
+		logger: {
+			warn() {},
+			debug() {},
+		},
+	});
 	fs.writeFileSync(outputPath, result.css);
 };
 
@@ -54,12 +59,7 @@ const bundleRuntime = async (inFile, outFile) => {
 (async () => {
 	ensureDir(buildDir);
 
-	// Frontend styles
 	compileScss("src/styles/frontend/index.scss", "build/style.css");
-
-	// Editor styles
 	compileScss("src/editor/styles/index.scss", "build/editor.css");
-
-	// Frontend runtime
 	await bundleRuntime("src/runtime/index.js", "build/runtime.js");
 })();

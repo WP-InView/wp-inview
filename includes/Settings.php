@@ -1,6 +1,4 @@
 <?php
-// includes/Settings.php
-
 if (! defined('ABSPATH')) {
 	exit;
 }
@@ -8,127 +6,175 @@ if (! defined('ABSPATH')) {
 final class SF_Anim_Settings {
 
 	public const OPTION_KEY = 'sf_anim_settings';
-	public const GROUP_KEY  = 'sf_anim_group';
 
 	public static function register(): void {
+		add_action('admin_init', [self::class, 'register_setting']);
+	}
+
+	public static function register_setting(): void {
 		register_setting(
-			self::GROUP_KEY,
+			'sf_anim',
 			self::OPTION_KEY,
 			[
 				'type'              => 'array',
 				'sanitize_callback' => [self::class, 'sanitize'],
-				'default'           => [],
+				'default'           => self::defaults(),
 			]
 		);
 	}
 
-	public static function get(): array {
-		$stored = get_option(self::OPTION_KEY);
-		if (! is_array($stored)) {
-			$stored = [];
+	public static function defaults(): array {
+		if (class_exists('SF_Anim_Defaults') && method_exists('SF_Anim_Defaults', 'get_defaults')) {
+			$d = SF_Anim_Defaults::get_defaults();
+			if (is_array($d)) {
+				$d = self::ensure_once_defaults($d);
+				return $d;
+			}
 		}
-		return self::deep_merge(SF_Anim_Defaults::schema(), $stored);
-	}
 
-	public static function animation(): array {
-		$all = self::get();
-		return is_array($all['animation'] ?? null) ? $all['animation'] : SF_Anim_Defaults::schema()['animation'];
-	}
+		$registry = SF_Anim_Presets::registry();
+		$presets  = [];
 
-	public static function page_transition(): array {
-		$all = self::get();
-		return is_array($all['pageTransition'] ?? null) ? $all['pageTransition'] : SF_Anim_Defaults::schema()['pageTransition'];
-	}
+		foreach ($registry as $key => $def) {
+			$fields = $def['fields'] ?? [];
+			$preset = [];
+			foreach ($fields as $fieldKey => $fieldDef) {
+				$preset[$fieldKey] = $fieldDef['default'] ?? null;
+			}
+			$presets[$key] = $preset;
+		}
 
-	public static function sanitize($input): array {
-		$defaults = SF_Anim_Defaults::schema();
-		$out      = [];
-
-		$input = is_array($input) ? $input : [];
-
-		// animation
-		$anim             = is_array($input['animation'] ?? null) ? $input['animation'] : [];
-		$out['animation'] = [
-			'presets' => [
-				'move' => self::sanitize_preset_move($anim['presets']['move'] ?? [], $defaults['animation']['presets']['move']),
-				'fade' => self::sanitize_preset_fade($anim['presets']['fade'] ?? [], $defaults['animation']['presets']['fade']),
+		$base = [
+			'animation' => [
+				'presets' => $presets,
+				'cascade' => [
+					'step'     => 120,
+					'limit'    => 12,
+					'selector' => '> *',
+				],
 			],
 		];
 
-		// pageTransition
-		$pt                    = is_array($input['pageTransition'] ?? null) ? $input['pageTransition'] : [];
-		$out['pageTransition'] = [
-			'enabled'  => ! empty($pt['enabled']),
-			'variant'  => sanitize_text_field((string) ($pt['variant'] ?? $defaults['pageTransition']['variant'])),
-			'duration' => self::int_range($pt['duration'] ?? $defaults['pageTransition']['duration'], 100, 5000),
-			'easing'   => sanitize_text_field((string) ($pt['easing'] ?? $defaults['pageTransition']['easing'])),
-		];
+		return self::ensure_once_defaults($base);
+	}
+
+	private static function ensure_once_defaults(array $settings): array {
+		if (! isset($settings['animation']) || ! is_array($settings['animation'])) {
+			$settings['animation'] = [];
+		}
+		if (! isset($settings['animation']['presets']) || ! is_array($settings['animation']['presets'])) {
+			$settings['animation']['presets'] = [];
+		}
+
+		foreach (SF_Anim_Presets::registry() as $presetKey => $presetDef) {
+			if (! isset($settings['animation']['presets'][$presetKey]) || ! is_array($settings['animation']['presets'][$presetKey])) {
+				$settings['animation']['presets'][$presetKey] = [];
+			}
+			if (! array_key_exists('once', $settings['animation']['presets'][$presetKey])) {
+				$settings['animation']['presets'][$presetKey]['once'] = true;
+			}
+			if (! is_bool($settings['animation']['presets'][$presetKey]['once'])) {
+				$settings['animation']['presets'][$presetKey]['once'] = true;
+			}
+		}
+
+		return $settings;
+	}
+
+	public static function get(): array {
+		$opt = get_option(self::OPTION_KEY);
+		if (! is_array($opt)) {
+			$opt = [];
+		}
+
+		$merged = wp_parse_args($opt, self::defaults());
+		return self::ensure_once_defaults($merged);
+	}
+
+	public static function get_settings(): array {
+		return self::get();
+	}
+
+	public static function sanitize($input): array {
+		$defaults = self::defaults();
+		$out      = $defaults;
+
+		if (! is_array($input)) {
+			return $out;
+		}
+
+		$reg = SF_Anim_Presets::registry();
+
+		$inAnim    = isset($input['animation']) && is_array($input['animation']) ? $input['animation'] : [];
+		$inPresets = isset($inAnim['presets']) && is_array($inAnim['presets']) ? $inAnim['presets'] : [];
+
+		foreach ($reg as $presetKey => $presetDef) {
+			$fields    = $presetDef['fields'] ?? [];
+			$inPreset  = isset($inPresets[$presetKey]) && is_array($inPresets[$presetKey]) ? $inPresets[$presetKey] : [];
+			$outPreset = $out['animation']['presets'][$presetKey] ?? [];
+
+			foreach ($fields as $fieldKey => $fieldDef) {
+				$val                  = $inPreset[$fieldKey] ?? null;
+				$outPreset[$fieldKey] = self::sanitize_field($val, $fieldDef, $outPreset[$fieldKey] ?? ($fieldDef['default'] ?? null));
+			}
+
+			if (! isset($outPreset['once']) || ! is_bool($outPreset['once'])) {
+				$outPreset['once'] = true;
+			}
+
+			$out['animation']['presets'][$presetKey] = $outPreset;
+		}
+
+		$inCascade  = isset($inAnim['cascade']) && is_array($inAnim['cascade']) ? $inAnim['cascade'] : [];
+		$outCascade = $out['animation']['cascade'] ?? ['step' => 120, 'limit' => 12, 'selector' => '> *'];
+
+		if (isset($inCascade['step'])) {
+			$outCascade['step'] = max(0, min(5000, intval($inCascade['step'])));
+		}
+		if (isset($inCascade['limit'])) {
+			$outCascade['limit'] = max(1, min(200, intval($inCascade['limit'])));
+		}
+		if (isset($inCascade['selector']) && is_string($inCascade['selector'])) {
+			$s                      = trim($inCascade['selector']);
+			$outCascade['selector'] = $s !== '' ? $s : '> *';
+		}
+
+		$out['animation']['cascade'] = $outCascade;
 
 		return $out;
 	}
 
-	private static function sanitize_preset_move(array $raw, array $defaults): array {
-		return [
-			'enabled'     => ! empty($raw['enabled']),
-			'direction'   => in_array(($raw['direction'] ?? $defaults['direction']), ['up', 'down', 'left', 'right'], true) ? (string) $raw['direction'] : (string) $defaults['direction'],
-			'distance'    => self::int_range($raw['distance'] ?? $defaults['distance'], 0, 200),
-			'opacityFrom' => self::float_range($raw['opacityFrom'] ?? $defaults['opacityFrom'], 0, 1),
-			'duration'    => self::int_range($raw['duration'] ?? $defaults['duration'], 50, 5000),
-			'delay'       => self::int_range($raw['delay'] ?? $defaults['delay'], 0, 5000),
-			'easing'      => sanitize_text_field((string) ($raw['easing'] ?? $defaults['easing'])),
-			'once'        => array_key_exists('once', $raw) ? ! empty($raw['once']) : ! empty($defaults['once']),
-			'threshold'   => self::float_range($raw['threshold'] ?? $defaults['threshold'], 0, 1),
-			'rootMargin'  => sanitize_text_field((string) ($raw['rootMargin'] ?? $defaults['rootMargin'])),
-		];
-	}
+	private static function sanitize_field($value, array $def, $fallback) {
+		$type = $def['type'] ?? 'string';
 
-	private static function sanitize_preset_fade(array $raw, array $defaults): array {
-		return [
-			'enabled'     => ! empty($raw['enabled']),
-			'opacityFrom' => self::float_range($raw['opacityFrom'] ?? $defaults['opacityFrom'], 0, 1),
-			'duration'    => self::int_range($raw['duration'] ?? $defaults['duration'], 50, 5000),
-			'delay'       => self::int_range($raw['delay'] ?? $defaults['delay'], 0, 5000),
-			'easing'      => sanitize_text_field((string) ($raw['easing'] ?? $defaults['easing'])),
-			'once'        => array_key_exists('once', $raw) ? ! empty($raw['once']) : ! empty($defaults['once']),
-			'threshold'   => self::float_range($raw['threshold'] ?? $defaults['threshold'], 0, 1),
-			'rootMargin'  => sanitize_text_field((string) ($raw['rootMargin'] ?? $defaults['rootMargin'])),
-		];
-	}
-
-	private static function int_range($v, int $min, int $max): int {
-		$n = (int) $v;
-		if ($n < $min) {
-			return $min;
+		if ($type === 'bool') {
+			return (bool) $value;
 		}
 
-		if ($n > $max) {
-			return $max;
-		}
-
-		return $n;
-	}
-
-	private static function float_range($v, float $min, float $max): float {
-		$n = (float) $v;
-		if ($n < $min) {
-			return $min;
-		}
-
-		if ($n > $max) {
-			return $max;
-		}
-
-		return $n;
-	}
-
-	private static function deep_merge(array $defaults, array $stored): array {
-		foreach ($stored as $key => $value) {
-			if (is_array($value) && isset($defaults[$key]) && is_array($defaults[$key])) {
-				$defaults[$key] = self::deep_merge($defaults[$key], $value);
-			} else {
-				$defaults[$key] = $value;
+		if ($type === 'int') {
+			$i = intval($value);
+			if (isset($def['min'])) {
+				$i = max(intval($def['min']), $i);
 			}
+			if (isset($def['max'])) {
+				$i = min(intval($def['max']), $i);
+			}
+			return $i;
 		}
-		return $defaults;
+
+		if ($type === 'float') {
+			$f   = is_numeric($value) ? (float) $value : (is_numeric($fallback) ? (float) $fallback : 0.0);
+			$min = isset($def['min']) ? (float) $def['min'] : 0.0;
+			$max = isset($def['max']) ? (float) $def['max'] : 1.0;
+			$f   = max($min, min($max, $f));
+			return $f;
+		}
+
+		if (is_string($value)) {
+			$s = trim($value);
+			return substr($s, 0, 128);
+		}
+
+		return $fallback;
 	}
 }

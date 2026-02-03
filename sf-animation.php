@@ -31,6 +31,7 @@ if (! defined('SF_ANIM_BASE_URL')) {
 
 require_once SF_ANIM_DIR . 'includes/Helpers.php';
 require_once SF_ANIM_DIR . 'includes/Defaults.php';
+require_once SF_ANIM_DIR . 'includes/Presets.php';
 require_once SF_ANIM_DIR . 'includes/Settings.php';
 require_once SF_ANIM_DIR . 'includes/Globals.php';
 require_once SF_ANIM_DIR . 'includes/Assets.php';
@@ -38,16 +39,12 @@ require_once SF_ANIM_DIR . 'includes/Admin.php';
 require_once SF_ANIM_DIR . 'includes/Render.php';
 
 add_action('plugins_loaded', function () {
-	if (class_exists('SF_Anim_Settings')) {
-		SF_Anim_Settings::register();
-	}
-	if (class_exists('SF_Anim_Assets')) {
-		SF_Anim_Assets::register();
-	}
-	if (is_admin() && class_exists('SF_Anim_Admin')) {
-		SF_Anim_Admin::register();
-	}
-	if (class_exists('SF_Anim_Render')) {
-		SF_Anim_Render::register();
-	}
+	SF_Anim_Settings::register();
+	SF_Anim_Assets::register();
+	SF_Anim_Globals::register();
+	SF_Anim_Admin::register();
+});
+
+add_action('init', function () {
+	SF_Anim_Render::register();
 });

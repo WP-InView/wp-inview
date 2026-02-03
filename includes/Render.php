@@ -24,13 +24,12 @@ final class SF_Anim_Render {
 			'data-sf-anim-preset' => $preset,
 		];
 
-		// allow once override niezależnie od useGlobal
 		if (array_key_exists('once', $sf) && is_bool($sf['once'])) {
 			$data['data-sf-anim-once'] = $sf['once'] ? '1' : '0';
 		}
 
 		if (! $useGlobal) {
-			// move only
+
 			if ($preset === 'move') {
 				if (! empty($sf['direction'])) {
 					$data['data-sf-anim-direction'] = (string) $sf['direction'];
@@ -40,15 +39,14 @@ final class SF_Anim_Render {
 				}
 			}
 
-			// shared move plus fade
+			if (isset($sf['opacityFrom'])) {
+				$data['data-sf-anim-opacity-from'] = (string) $sf['opacityFrom'];
+			}
 			if (isset($sf['duration'])) {
 				$data['data-sf-anim-duration'] = (string) $sf['duration'];
 			}
 			if (isset($sf['delay'])) {
 				$data['data-sf-anim-delay'] = (string) $sf['delay'];
-			}
-			if (isset($sf['opacityFrom'])) {
-				$data['data-sf-anim-opacity-from'] = (string) $sf['opacityFrom'];
 			}
 			if (! empty($sf['easing'])) {
 				$data['data-sf-anim-easing'] = (string) $sf['easing'];
@@ -60,7 +58,6 @@ final class SF_Anim_Render {
 				$data['data-sf-anim-rootmargin'] = (string) $sf['rootMargin'];
 			}
 
-			// cascade
 			if (! empty($sf['cascade'])) {
 				$data['data-sf-anim-cascade'] = '1';
 

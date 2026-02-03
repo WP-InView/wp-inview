@@ -7,6 +7,9 @@ if (! defined('ABSPATH')) {
 
 final class SF_Anim_Defaults {
 
+	/**
+	 * Canonical defaults schema for plugin settings.
+	 */
 	public static function schema(): array {
 		return [
 			'animation'      => [
@@ -19,7 +22,7 @@ final class SF_Anim_Defaults {
 						'duration'    => 650,
 						'delay'       => 0,
 						'easing'      => 'cubic-bezier(0.22, 1, 0.36, 1)',
-						'once'        => true,
+						'once'        => true, // default: animateOnce = true
 						'threshold'   => 0.15,
 						'rootMargin'  => '0px 0px -10% 0px',
 					],
@@ -29,10 +32,15 @@ final class SF_Anim_Defaults {
 						'duration'    => 650,
 						'delay'       => 0,
 						'easing'      => 'cubic-bezier(0.22, 1, 0.36, 1)',
-						'once'        => true,
+						'once'        => true, // default: animateOnce = true
 						'threshold'   => 0.15,
 						'rootMargin'  => '0px 0px -10% 0px',
 					],
+				],
+				'cascade' => [
+					'step'     => 120,
+					'limit'    => 12,
+					'selector' => '> *',
 				],
 			],
 			'pageTransition' => [
@@ -42,5 +50,19 @@ final class SF_Anim_Defaults {
 				'easing'   => 'cubic-bezier(0.22, 1, 0.36, 1)',
 			],
 		];
+	}
+
+	/**
+	 * Back-compat: some files call get_defaults().
+	 */
+	public static function get_defaults(): array {
+		return self::schema();
+	}
+
+	/**
+	 * Back-compat: some files may call get().
+	 */
+	public static function get(): array {
+		return self::schema();
 	}
 }

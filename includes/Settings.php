@@ -1,97 +1,134 @@
 <?php
+// includes/Settings.php
+
 if (! defined('ABSPATH')) {
 	exit;
 }
 
 final class SF_Anim_Settings {
 
-	public const OPTION_KEY = SF_Anim_Defaults::OPTION_KEY;
-	public const GROUP_KEY  = 'sf_anim';
+	public const OPTION_KEY = 'sf_anim_settings';
+	public const GROUP_KEY  = 'sf_anim_group';
 
 	public static function register(): void {
-		add_action('admin_init', [self::class, 'register_settings']);
-	}
-
-	public static function register_settings(): void {
 		register_setting(
 			self::GROUP_KEY,
 			self::OPTION_KEY,
 			[
 				'type'              => 'array',
 				'sanitize_callback' => [self::class, 'sanitize'],
-				'default'           => SF_Anim_Defaults::get(),
+				'default'           => [],
 			]
 		);
 	}
 
 	public static function get(): array {
-		$saved = get_option(self::OPTION_KEY);
-		if (! is_array($saved)) {
-			return SF_Anim_Defaults::get();
+		$stored = get_option(self::OPTION_KEY);
+		if (! is_array($stored)) {
+			$stored = [];
 		}
+		return self::deep_merge(SF_Anim_Defaults::schema(), $stored);
+	}
 
-		return array_replace_recursive(SF_Anim_Defaults::get(), $saved);
+	public static function animation(): array {
+		$all = self::get();
+		return is_array($all['animation'] ?? null) ? $all['animation'] : SF_Anim_Defaults::schema()['animation'];
+	}
+
+	public static function page_transition(): array {
+		$all = self::get();
+		return is_array($all['pageTransition'] ?? null) ? $all['pageTransition'] : SF_Anim_Defaults::schema()['pageTransition'];
 	}
 
 	public static function sanitize($input): array {
 		$defaults = SF_Anim_Defaults::schema();
-		if (! is_array($input)) {
-			return $defaults;
-		}
+		$out      = [];
 
-		$out = array_replace_recursive($defaults, $input);
+		$input = is_array($input) ? $input : [];
 
-		// sanitize animation preset move (core fields)
-		$move = $out['animation']['presets']['move'] ?? [];
-		if (! is_array($move)) {
-			$move = $defaults['animation']['presets']['move'];
-		}
+		// animation
+		$anim             = is_array($input['animation'] ?? null) ? $input['animation'] : [];
+		$out['animation'] = [
+			'presets' => [
+				'move' => self::sanitize_preset_move($anim['presets']['move'] ?? [], $defaults['animation']['presets']['move']),
+				'fade' => self::sanitize_preset_fade($anim['presets']['fade'] ?? [], $defaults['animation']['presets']['fade']),
+			],
+		];
 
-		$move['enabled'] = ! empty($move['enabled']);
-		$move['once']    = ! empty($move['once']);
-
-		$dir               = isset($move['direction']) ? (string) $move['direction'] : 'up';
-		$move['direction'] = in_array($dir, ['up', 'down', 'left', 'right'], true) ? $dir : 'up';
-
-		$move['distance']    = max(0, min(200, (int) ($move['distance'] ?? 24)));
-		$move['duration']    = max(100, min(5000, (int) ($move['duration'] ?? 650)));
-		$move['delay']       = max(0, min(5000, (int) ($move['delay'] ?? 0)));
-		$move['stagger']     = ! empty($move['stagger']);
-		$move['staggerStep'] = max(0, min(5000, (int) ($move['staggerStep'] ?? 80)));
-
-		$move['opacityFrom'] = (float) ($move['opacityFrom'] ?? 0);
-		if ($move['opacityFrom'] < 0) {
-			$move['opacityFrom'] = 0;
-		}
-
-		if ($move['opacityFrom'] > 1) {
-			$move['opacityFrom'] = 1;
-		}
-
-		$move['threshold'] = (float) ($move['threshold'] ?? 0.15);
-		if ($move['threshold'] < 0) {
-			$move['threshold'] = 0;
-		}
-
-		if ($move['threshold'] > 1) {
-			$move['threshold'] = 1;
-		}
-
-		$move['rootMargin'] = trim((string) ($move['rootMargin'] ?? '0px 0px -10% 0px'));
-		if ($move['rootMargin'] === '') {
-			$move['rootMargin'] = '0px 0px -10% 0px';
-		}
-
-		$move['easing'] = trim((string) ($move['easing'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)'));
-		if ($move['easing'] === '') {
-			$move['easing'] = 'cubic-bezier(0.22, 1, 0.36, 1)';
-		}
-
-		$out['animation']['presets']['move'] = $move;
-
-		// pageTransition (reserved)
-		$out['pageTransition']['enabled'] = ! empty($out['pageTransition']['enabled']);
+		// pageTransition
+		$pt                    = is_array($input['pageTransition'] ?? null) ? $input['pageTransition'] : [];
+		$out['pageTransition'] = [
+			'enabled'  => ! empty($pt['enabled']),
+			'variant'  => sanitize_text_field((string) ($pt['variant'] ?? $defaults['pageTransition']['variant'])),
+			'duration' => self::int_range($pt['duration'] ?? $defaults['pageTransition']['duration'], 100, 5000),
+			'easing'   => sanitize_text_field((string) ($pt['easing'] ?? $defaults['pageTransition']['easing'])),
+		];
 
 		return $out;
+	}
+
+	private static function sanitize_preset_move(array $raw, array $defaults): array {
+		return [
+			'enabled'     => ! empty($raw['enabled']),
+			'direction'   => in_array(($raw['direction'] ?? $defaults['direction']), ['up', 'down', 'left', 'right'], true) ? (string) $raw['direction'] : (string) $defaults['direction'],
+			'distance'    => self::int_range($raw['distance'] ?? $defaults['distance'], 0, 200),
+			'opacityFrom' => self::float_range($raw['opacityFrom'] ?? $defaults['opacityFrom'], 0, 1),
+			'duration'    => self::int_range($raw['duration'] ?? $defaults['duration'], 50, 5000),
+			'delay'       => self::int_range($raw['delay'] ?? $defaults['delay'], 0, 5000),
+			'easing'      => sanitize_text_field((string) ($raw['easing'] ?? $defaults['easing'])),
+			'once'        => array_key_exists('once', $raw) ? ! empty($raw['once']) : ! empty($defaults['once']),
+			'threshold'   => self::float_range($raw['threshold'] ?? $defaults['threshold'], 0, 1),
+			'rootMargin'  => sanitize_text_field((string) ($raw['rootMargin'] ?? $defaults['rootMargin'])),
+		];
+	}
+
+	private static function sanitize_preset_fade(array $raw, array $defaults): array {
+		return [
+			'enabled'     => ! empty($raw['enabled']),
+			'opacityFrom' => self::float_range($raw['opacityFrom'] ?? $defaults['opacityFrom'], 0, 1),
+			'duration'    => self::int_range($raw['duration'] ?? $defaults['duration'], 50, 5000),
+			'delay'       => self::int_range($raw['delay'] ?? $defaults['delay'], 0, 5000),
+			'easing'      => sanitize_text_field((string) ($raw['easing'] ?? $defaults['easing'])),
+			'once'        => array_key_exists('once', $raw) ? ! empty($raw['once']) : ! empty($defaults['once']),
+			'threshold'   => self::float_range($raw['threshold'] ?? $defaults['threshold'], 0, 1),
+			'rootMargin'  => sanitize_text_field((string) ($raw['rootMargin'] ?? $defaults['rootMargin'])),
+		];
+	}
+
+	private static function int_range($v, int $min, int $max): int {
+		$n = (int) $v;
+		if ($n < $min) {
+			return $min;
+		}
+
+		if ($n > $max) {
+			return $max;
+		}
+
+		return $n;
+	}
+
+	private static function float_range($v, float $min, float $max): float {
+		$n = (float) $v;
+		if ($n < $min) {
+			return $min;
+		}
+
+		if ($n > $max) {
+			return $max;
+		}
+
+		return $n;
+	}
+
+	private static function deep_merge(array $defaults, array $stored): array {
+		foreach ($stored as $key => $value) {
+			if (is_array($value) && isset($defaults[$key]) && is_array($defaults[$key])) {
+				$defaults[$key] = self::deep_merge($defaults[$key], $value);
+			} else {
+				$defaults[$key] = $value;
+			}
+		}
+		return $defaults;
 	}
 }

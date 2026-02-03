@@ -1,0 +1,17 @@
+/* src/styles/frontend/presets/_fade.scss */
+/* Fade should NOT translate. Only opacity transition. */
+
+.sf-anim--preset-fade {
+	/* ensure movement vars are irrelevant */
+	--sf-anim-x: 0px;
+	--sf-anim-y: 0px;
+
+	opacity: var(--sf-anim-opacity-from, 0);
+	transform: none;
+	will-change: opacity;
+}
+
+.sf-anim--preset-fade.sf-anim--inview {
+	opacity: 1;
+	transform: none;
+}

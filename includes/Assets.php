@@ -5,94 +5,79 @@ if (! defined('ABSPATH')) {
 
 final class SF_Anim_Assets {
 
-	public const HANDLE_RUNTIME = 'sf-anim-runtime';
-	public const HANDLE_STYLE   = 'sf-anim-style';
-
-	public const HANDLE_EDITOR_SCRIPT = 'sf-anim-editor-script';
-	public const HANDLE_EDITOR_STYLE  = 'sf-anim-editor-style';
-
 	public static function register(): void {
-		add_action('wp_enqueue_scripts', [self::class, 'enqueue_frontend_assets']);
-		add_action('enqueue_block_editor_assets', [self::class, 'enqueue_editor_assets']);
+		add_action('enqueue_block_editor_assets', [self::class, 'enqueue_editor']);
+		add_action('wp_enqueue_scripts', [self::class, 'enqueue_frontend']);
 	}
 
-	// Sidebar-only beta: always load on frontend
-	public static function enqueue_frontend_assets(): void {
-		$runtime = 'build/runtime.js';
-		$style   = 'build/style.css';
-
-		if (SF_Anim_Helpers::file_exists($style)) {
-			wp_enqueue_style(
-				self::HANDLE_STYLE,
-				SF_Anim_Helpers::url($style),
-				[],
-				filemtime(SF_Anim_Helpers::path($style))
-			);
-		}
-
-		if (! SF_Anim_Helpers::file_exists($runtime)) {
+	/**
+	 * Assets dla edytora (Gutenberg)
+	 */
+	public static function enqueue_editor(): void {
+		$asset_file = SF_ANIM_PATH . 'build/index.asset.php';
+		if (! file_exists($asset_file)) {
 			return;
 		}
 
+		$asset = require $asset_file;
+
 		wp_enqueue_script(
-			self::HANDLE_RUNTIME,
-			SF_Anim_Helpers::url($runtime),
-			[],
-			filemtime(SF_Anim_Helpers::path($runtime)),
+			'sf-anim-editor',
+			SF_ANIM_URL . 'build/index.js',
+			$asset['dependencies'] ?? [],
+			$asset['version'] ?? SF_ANIM_VERSION,
 			true
 		);
 
+		// Editor styles
+		if (file_exists(SF_ANIM_PATH . 'build/editor.css')) {
+			wp_enqueue_style(
+				'sf-anim-editor',
+				SF_ANIM_URL . 'build/editor.css',
+				[],
+				filemtime(SF_ANIM_PATH . 'build/editor.css')
+			);
+		}
+
+		// Globals do edytora
 		wp_add_inline_script(
-			self::HANDLE_RUNTIME,
-			'window.SF_ANIM_GLOBALS = ' . wp_json_encode(self::globals()) . ';',
+			'sf-anim-editor',
+			'window.SF_ANIM_GLOBALS = ' . wp_json_encode(SF_Anim_Settings::get()) . ';',
 			'before'
 		);
 	}
 
-	// Sidebar-only: editor bundle must load globally
-	public static function enqueue_editor_assets(): void {
-		$editor_js    = 'build/index.js';
-		$editor_asset = 'build/index.asset.php';
-		$editor_css   = 'build/editor.css';
+	/**
+	 * Assets dla frontendu
+	 */
+	public static function enqueue_frontend(): void {
 
-		if (SF_Anim_Helpers::file_exists($editor_js)) {
-			$deps = [];
-			$ver  = filemtime(SF_Anim_Helpers::path($editor_js));
+		// Front styles
+		if (file_exists(SF_ANIM_PATH . 'build/style.css')) {
+			wp_enqueue_style(
+				'sf-anim',
+				SF_ANIM_URL . 'build/style.css',
+				[],
+				filemtime(SF_ANIM_PATH . 'build/style.css')
+			);
+		}
 
-			if (SF_Anim_Helpers::file_exists($editor_asset)) {
-				$asset = include SF_Anim_Helpers::path($editor_asset);
-				if (is_array($asset)) {
-					$deps = $asset['dependencies'] ?? [];
-					$ver  = $asset['version'] ?? $ver;
-				}
-			}
-
+		// Runtime
+		if (file_exists(SF_ANIM_PATH . 'build/runtime.js')) {
 			wp_enqueue_script(
-				self::HANDLE_EDITOR_SCRIPT,
-				SF_Anim_Helpers::url($editor_js),
-				$deps,
-				$ver,
+				'sf-anim-runtime',
+				SF_ANIM_URL . 'build/runtime.js',
+				[],
+				SF_ANIM_VERSION,
 				true
 			);
 		}
 
-		if (SF_Anim_Helpers::file_exists($editor_css)) {
-			wp_enqueue_style(
-				self::HANDLE_EDITOR_STYLE,
-				SF_Anim_Helpers::url($editor_css),
-				[],
-				filemtime(SF_Anim_Helpers::path($editor_css))
-			);
-		}
-	}
-
-	private static function globals(): array {
-		$all = SF_Anim_Settings::get();
-
-		return [
-			'version'        => SF_ANIM_VERSION,
-			'animation'      => $all['animation'] ?? SF_Anim_Defaults::animation(),
-			'pageTransition' => $all['pageTransition'] ?? SF_Anim_Defaults::page_transition(),
-		];
+		// Globals dla runtime
+		wp_add_inline_script(
+			'sf-anim-runtime',
+			'window.SF_ANIM_GLOBALS = ' . wp_json_encode(SF_Anim_Settings::get()) . ';',
+			'before'
+		);
 	}
 }

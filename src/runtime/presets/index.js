@@ -1,5 +1,12 @@
-import { MOVE_PRESET } from "./move.js";
+// src/runtime/presets/index.js
 
-export const registerPresets = () => {
-	void MOVE_PRESET;
-};
+import { MOVE_PRESET } from "./move.js";
+import { FADE_PRESET } from "./fade.js";
+
+/**
+ * Optional hook for future expansion.
+ * For now it's enough that presets are imported so runtime/editor share the same names.
+ */
+export const REGISTERED_PRESETS = [MOVE_PRESET, FADE_PRESET];
+
+export const registerPresets = () => REGISTERED_PRESETS;

@@ -16,6 +16,7 @@ import { registerPresets } from "./presets/index.js";
 
 	const items = [];
 	for (const el of elements) {
+		// Block nested animation targets (only top-level sf-anim targets)
 		const ancestor = el.parentElement?.closest?.(SELECTOR);
 		if (ancestor && ancestor !== el) continue;
 

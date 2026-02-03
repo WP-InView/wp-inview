@@ -1,7 +1,13 @@
 import { enterView, leaveView } from "./states.js";
 
+/**
+ * Initialize IntersectionObservers for items.
+ * Groups items by (threshold + rootMargin) so we don't create one observer per element.
+ *
+ * items: Array<{ el: HTMLElement, cfg: { threshold: number, rootMargin: string, ... } }>
+ */
 export const initObservers = (items) => {
-	if (!items.length) return;
+	if (!items || !items.length) return;
 
 	const groups = new Map();
 
@@ -16,6 +22,8 @@ export const initObservers = (items) => {
 			(entries) => {
 				for (const entry of entries) {
 					const el = entry.target;
+
+					// Find config for this element (fallback to group cfg)
 					const item = groupItems.find((x) => x.el === el);
 					const c = item ? item.cfg : cfg;
 

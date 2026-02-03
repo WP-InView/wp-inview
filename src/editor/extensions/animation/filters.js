@@ -28,4 +28,5 @@ export const addAttributes = (settings, name) => {
 	};
 };
 
+// Na razie passthrough, bo “injection” robimy po stronie PHP (Render.php)
 export const passthroughExtraProps = (extraProps) => extraProps;

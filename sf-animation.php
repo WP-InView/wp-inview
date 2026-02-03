@@ -30,9 +30,11 @@ if (! defined('SF_ANIM_BASE_URL')) {
 }
 
 require_once SF_ANIM_DIR . 'includes/Helpers.php';
+require_once SF_ANIM_DIR . 'includes/Schema.php';
 require_once SF_ANIM_DIR . 'includes/Defaults.php';
 require_once SF_ANIM_DIR . 'includes/Presets.php';
 require_once SF_ANIM_DIR . 'includes/Settings.php';
+
 require_once SF_ANIM_DIR . 'includes/Globals.php';
 require_once SF_ANIM_DIR . 'includes/Assets.php';
 require_once SF_ANIM_DIR . 'includes/Admin.php';

@@ -263,6 +263,7 @@
     </div>
 
     <label class="sf-anim__toggle">
+      <input type="hidden" name="<?php echo esc_attr($optBase . '[once]'); ?>" value="0">
       <input type="checkbox" name="<?php echo esc_attr($optBase . '[once]'); ?>" value="1"
         <?php echo checked($onceVal, true, false); ?>>
       <span>Animate once</span>

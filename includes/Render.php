@@ -19,6 +19,10 @@ final class SF_Anim_Render {
 
 		$preset    = ! empty($sf['preset']) ? (string) $sf['preset'] : 'move';
 		$useGlobal = ! isset($sf['useGlobal']) || $sf['useGlobal'] !== false;
+		if ($useGlobal) {
+			// Hard rule: never output per-block overrides when using globals.
+			unset($sf['once']);
+		}
 
 		$data = [
 			'data-sf-anim-preset' => $preset,

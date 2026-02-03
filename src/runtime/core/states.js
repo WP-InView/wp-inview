@@ -1,6 +1,8 @@
 import { CLASS_READY, CLASS_INVIEW } from "./constants.js";
 import { applyCssVars } from "./css-vars.js";
 
+const isOnce = (cfg) => cfg && cfg.once === true;
+
 export const prepareElement = (el, cfg) => {
 	applyCssVars(el, cfg);
 	el.classList.remove(CLASS_INVIEW);
@@ -10,13 +12,13 @@ export const prepareElement = (el, cfg) => {
 };
 
 export const enterView = (el, cfg, observer) => {
-	if (cfg.once && observer) observer.unobserve(el);
+	if (isOnce(cfg) && observer) observer.unobserve(el);
 	requestAnimationFrame(() => {
 		el.classList.add(CLASS_INVIEW);
 	});
 };
 
 export const leaveView = (el, cfg) => {
-	if (cfg.once) return;
+	if (isOnce(cfg)) return;
 	el.classList.remove(CLASS_INVIEW);
 };

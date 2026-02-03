@@ -34,8 +34,10 @@ export function registerInspector() {
 
 			if (!isSelected || !cfg) return <BlockEdit {...props} />;
 
-			const update = (patch) => {
-				setAttributes({ sfAnim: { ...cfg, ...patch } });
+			const update = (patch, removeKeys = []) => {
+				const next = { ...cfg, ...patch };
+				for (const k of removeKeys) delete next[k];
+				setAttributes({ sfAnim: next });
 			};
 
 			const preset = cfg.preset || "move";
@@ -113,14 +115,27 @@ export function registerInspector() {
 								<>
 									<SelectControl label="Preset" value={preset} options={PRESET_OPTIONS} onChange={onChangePreset} />
 
-									<ToggleControl label="Use global preset settings" checked={cfg.useGlobal !== false} onChange={onToggleUseGlobal} />
+									<ToggleControl
+										label="Use global preset settings"
+										checked={!!cfg.useGlobal}
+										onChange={(v) => {
+											const next = !!v;
 
-									<ToggleControl label="Animate once" checked={resolvedOnce} onChange={(v) => update({ once: !!v })} help="If disabled, the animation can replay when the block re-enters the viewport." />
+											// When switching to global, remove per-block overrides.
+											// Minimum fix: remove `once` so it can fall back to global.
+											if (next) {
+												update({ useGlobal: true }, ["once"]);
+											} else {
+												update({ useGlobal: false });
+											}
+										}}
+									/>
 
 									{cfg.useGlobal === false && (
 										<>
 											{isMove && (
 												<>
+													<ToggleControl label="Animate once" checked={resolvedOnce} onChange={(v) => update({ once: !!v })} help="If disabled, the animation can replay when the block re-enters the viewport." />
 													<SelectControl
 														label="Direction"
 														value={cfg.direction || "up"}
@@ -132,7 +147,6 @@ export function registerInspector() {
 														]}
 														onChange={(v) => update({ direction: v })}
 													/>
-
 													<RangeControl label="Distance (px)" value={Number(cfg.distance ?? globalPreset?.distance ?? 24)} min={0} max={200} step={1} onChange={(v) => update({ distance: Number(v) })} />
 												</>
 											)}

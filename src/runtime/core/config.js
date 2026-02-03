@@ -6,31 +6,30 @@ export const resolveElementConfig = (el, globals) => {
 
 	if (!base || base.enabled === false) return null;
 
-	const isFade = preset === "fade";
+	// Normalize base.once to a real boolean.
+	const baseOnce = bool(base.once);
+	const onceFallback = baseOnce !== undefined ? baseOnce : true;
 
 	const cfg = {
 		preset,
-		direction: isFade ? undefined : base.direction ?? "up",
-		distance: isFade ? 0 : base.distance ?? 24,
+		direction: base.direction ?? "up",
+		distance: base.distance ?? 24,
 		opacityFrom: base.opacityFrom ?? 0,
 		duration: base.duration ?? 650,
 		delay: base.delay ?? 0,
 		easing: base.easing ?? "cubic-bezier(0.22, 1, 0.36, 1)",
-		once: base.once ?? true,
+		once: onceFallback,
 		threshold: base.threshold ?? 0.15,
 		rootMargin: base.rootMargin ?? "0px 0px -10% 0px",
 		x: 0,
 		y: 0,
 	};
 
-	// Per-element overrides (data attributes)
-	if (!isFade) {
-		const direction = attr(el, "direction");
-		if (direction && ["up", "down", "left", "right"].includes(direction)) cfg.direction = direction;
+	const direction = attr(el, "direction");
+	if (direction && ["up", "down", "left", "right"].includes(direction)) cfg.direction = direction;
 
-		const distance = num(attr(el, "distance"));
-		if (distance !== undefined) cfg.distance = clamp(distance, 0, 200);
-	}
+	const distance = num(attr(el, "distance"));
+	if (distance !== undefined) cfg.distance = clamp(distance, 0, 200);
 
 	const opacityFrom = num(attr(el, "opacity-from"));
 	if (opacityFrom !== undefined) cfg.opacityFrom = clamp(opacityFrom, 0, 1);
@@ -44,6 +43,7 @@ export const resolveElementConfig = (el, globals) => {
 	const easing = attr(el, "easing");
 	if (easing && easing.trim()) cfg.easing = easing.trim();
 
+	// Element-level override (only if attribute exists and is parseable)
 	const once = bool(attr(el, "once"));
 	if (once !== undefined) cfg.once = once;
 
@@ -53,13 +53,10 @@ export const resolveElementConfig = (el, globals) => {
 	const rootMargin = attr(el, "rootmargin");
 	if (rootMargin && rootMargin.trim()) cfg.rootMargin = rootMargin.trim();
 
-	// Move-only translation
-	if (!isFade) {
-		if (cfg.direction === "up") cfg.y = cfg.distance;
-		if (cfg.direction === "down") cfg.y = -cfg.distance;
-		if (cfg.direction === "left") cfg.x = cfg.distance;
-		if (cfg.direction === "right") cfg.x = -cfg.distance;
-	}
+	if (cfg.direction === "up") cfg.y = cfg.distance;
+	if (cfg.direction === "down") cfg.y = -cfg.distance;
+	if (cfg.direction === "left") cfg.x = cfg.distance;
+	if (cfg.direction === "right") cfg.x = -cfg.distance;
 
 	return cfg;
 };

@@ -25,6 +25,8 @@
   <nav class="nav-tab-wrapper">
     <a class="nav-tab <?php echo $tab === 'animation' ? 'nav-tab-active' : ''; ?>"
       href="<?php echo esc_url(self::tab_url($slug, 'animation')); ?>">Animation</a>
+    <a class="nav-tab <?php echo $tab === 'general' ? 'nav-tab-active' : ''; ?>"
+      href="<?php echo esc_url(self::tab_url($slug, 'general')); ?>">General</a>
     <a class="nav-tab <?php echo $tab === 'transition' ? 'nav-tab-active' : ''; ?>"
       href="<?php echo esc_url(self::tab_url($slug, 'transition')); ?>">Page transition</a>
   </nav>
@@ -35,6 +37,8 @@
     <?php
     	if ($tab === 'transition') {
     				SF_Anim_Admin_Tab_Transition::render();
+    			} elseif ($tab === 'general') {
+    				SF_Anim_Admin_Tab_General::render();
     			} else {
     				SF_Anim_Admin_Tab_Animation::render();
     			}
@@ -51,7 +55,7 @@
 
 	private static function current_tab(): string {
 		$tab = isset($_GET['tab']) ? sanitize_key($_GET['tab']) : 'animation';
-		return in_array($tab, ['animation', 'transition'], true) ? $tab : 'animation';
+		return in_array($tab, ['animation', 'general', 'transition'], true) ? $tab : 'animation';
 	}
 
 	private static function tab_url(string $slug, string $tab): string {

@@ -222,7 +222,7 @@ export function registerInspector() {
 
 									{cfg.cascadeUseGlobal === false && (
 										<>
-											<RangeControl label="Step delay (ms)" value={Number(cfg.cascadeStep ?? 120)} min={0} max={2000} step={25} onChange={(v) => update({ cascadeStep: Number(v) })} />
+											<RangeControl label="Step delay (ms)" value={Number(cfg.cascadeStep ?? 100)} min={0} max={2000} step={20} onChange={(v) => update({ cascadeStep: Number(v) })} />
 
 											<RangeControl label="Limit" value={Number(cfg.cascadeLimit ?? 12)} min={1} max={100} step={1} onChange={(v) => update({ cascadeLimit: Number(v) })} />
 

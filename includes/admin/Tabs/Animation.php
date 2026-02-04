@@ -74,12 +74,12 @@
     <div class="sf-anim-row">
       <label class="sf-anim-label">Animate once</label>
       <div class="sf-anim-toggle">
-        <input type="hidden" name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'once'])); ?>"
-          value="0">
+        <input type="hidden"
+          name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'once'])); ?>" value="0">
         <input class="sf-anim-toggle__input" type="checkbox"
           name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'once'])); ?>" value="1"
           <?php checked($once); ?>>
-        <span class="sf-anim-toggle__text">Run only on first view</span>
+        <span class="sf-anim-toggle__text">Only on first view</span>
       </div>
     </div>
 

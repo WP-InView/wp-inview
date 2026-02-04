@@ -52,6 +52,18 @@ final class SF_Anim_Schema {
 					],
 				],
 
+				'cascade'  => [
+					'fields' => [
+						'step'     => ['min' => 0, 'max' => 2000, 'step' => 20],
+						'limit'    => ['min' => 1, 'max' => 200, 'step' => 1],
+						'selector' => [
+							'help'    => 'CSS selector relative to the block root. Default is "> *".',
+							'example' => '> *',
+							'maxLen'  => 80,
+						],
+					],
+				],
+
 				'speeds'   => [
 					['key' => 'fast', 'label' => 'Fast', 'apply' => ['duration' => 450, 'delay' => 0]],
 					['key' => 'regular', 'label' => 'Regular', 'apply' => ['duration' => 650, 'delay' => 0]],
@@ -87,7 +99,15 @@ final class SF_Anim_Schema {
 
 	public static function defaults(): array {
 		$out = [
-			'animation'      => ['presets' => []],
+			'animation'      => [
+				'presets' => [],
+				// Children-only cascade defaults (global parameters).
+				'cascade' => [
+					'step'     => 100,
+					'limit'    => 12,
+					'selector' => '> *',
+				],
+			],
 			'pageTransition' => [
 				'variant'  => 'fade',
 				'duration' => 450,
@@ -125,6 +145,15 @@ final class SF_Anim_Schema {
 				}
 			}
 		}
+
+		// Cascade globals
+		$cascade = $input['animation']['cascade'] ?? [];
+		if (! is_array($cascade)) {
+			$cascade = [];
+		}
+		$out['animation']['cascade']['step']     = self::sanitize_field($cascade['step'] ?? null, ['type' => 'int', 'default' => 120, 'min' => 0, 'max' => 2000]);
+		$out['animation']['cascade']['limit']    = self::sanitize_field($cascade['limit'] ?? null, ['type' => 'int', 'default' => 12, 'min' => 1, 'max' => 200]);
+		$out['animation']['cascade']['selector'] = self::sanitize_field($cascade['selector'] ?? null, ['type' => 'string', 'default' => '> *', 'maxLen' => 80]);
 
 		$pt = $input['pageTransition'] ?? [];
 		if (! is_array($pt)) {

@@ -1,7 +1,7 @@
 import { createHigherOrderComponent } from "@wordpress/compose";
 import { InspectorControls } from "@wordpress/block-editor";
 import { Fragment } from "@wordpress/element";
-import { ANIM_OVERRIDE_KEYS } from "./constant";
+import { ANIM_OVERRIDE_KEYS } from "./constants";
 import AnimationPanel from "../../ui/panels/AnimationPanel";
 
 const withControls = createHigherOrderComponent((BlockEdit) => {

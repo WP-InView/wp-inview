@@ -1,26 +1,46 @@
-export function applyCascade(el, cfg) {
-	if (!cfg.cascade) return;
+import { applyCssVars } from "./css-vars.js";
 
-	if (!cfg.cascadeEnabledGlobal && cfg.cascadeStep === 0) {
-		// User turned it on locally but global cascade is disabled.
-		// We still allow local cascade if cfg.cascade is set.
+const clampInt = (n, min, max) => {
+	const x = Number(n);
+	if (!Number.isFinite(x)) return min;
+	return Math.max(min, Math.min(max, Math.floor(x)));
+};
+
+/**
+ * Children-only cascade.
+ *
+ * Root element acts only as a configuration carrier and observer target.
+ * The animation happens on selected children.
+ */
+export const prepareCascade = (rootEl, cfg) => {
+	const selector = typeof cfg.cascadeSelector === "string" && cfg.cascadeSelector.trim() ? cfg.cascadeSelector.trim() : "> *";
+	let children = [];
+
+	try {
+		children = Array.from(rootEl.querySelectorAll(selector));
+	} catch (_) {
+		children = Array.from(rootEl.children || []);
 	}
 
-	const selector = cfg.cascadeSelector || "> *";
-	const limit = Math.max(1, Math.min(100, Number(cfg.cascadeLimit || 12)));
-	const step = Math.max(0, Number(cfg.cascadeStep || 0));
+	const limit = clampInt(cfg.cascadeLimit, 1, 200);
+	const step = clampInt(cfg.cascadeStep, 0, 5000);
 
-	const children = Array.from(el.querySelectorAll(selector)).slice(0, limit);
-	if (!children.length) return;
+	const out = [];
+	for (let i = 0; i < children.length && i < limit; i++) {
+		const el = children[i];
+		if (!(el instanceof HTMLElement)) continue;
 
-	const baseDelay = Number(cfg.delay || 0);
+		// Do not cascade into nested sf-anim targets.
+		if (el.closest(".sf-anim") && el.closest(".sf-anim") !== rootEl) continue;
+		if (el.classList.contains("sf-anim")) continue;
 
-	children.forEach((child, idx) => {
-		const current = child.style.getPropertyValue("--sf-anim-delay")?.trim();
-		// Do not overwrite explicit per-child delay if it exists.
-		if (current) return;
+		el.classList.add("sf-anim", `sf-anim--preset-${cfg.preset}`, "sf-anim--cascade-item");
 
-		const d = baseDelay + idx * step;
-		child.style.setProperty("--sf-anim-delay", `${d}ms`);
-	});
-}
+		// Each child inherits the same config but gets an incremented delay.
+		const childCfg = { ...cfg, delay: Number(cfg.delay) + i * step };
+		applyCssVars(el, childCfg);
+		out.push({ el, cfg: childCfg });
+	}
+
+	return out;
+};

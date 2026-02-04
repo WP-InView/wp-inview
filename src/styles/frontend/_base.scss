@@ -3,3 +3,10 @@
 	transform: translate3d(var(--sf-anim-x, 0px), var(--sf-anim-y, 0px), 0);
 	will-change: opacity, transform;
 }
+
+// Children-only cascade: the root should not animate itself.
+.sf-anim--cascade-root {
+	opacity: 1;
+	transform: none;
+	will-change: auto;
+}

@@ -1,9 +1,24 @@
 export const applyCssVars = (el, cfg) => {
-	el.style.setProperty("--sf-anim-duration", `${cfg.duration}ms`);
-	el.style.setProperty("--sf-anim-delay", `${cfg.delay}ms`);
-	el.style.setProperty("--sf-anim-easing", cfg.easing);
-	el.style.setProperty("--sf-anim-opacity-from", `${cfg.opacityFrom}`);
-	el.style.setProperty("--sf-anim-distance", `${cfg.distance}px`);
-	el.style.setProperty("--sf-anim-x", `${cfg.x}px`);
-	el.style.setProperty("--sf-anim-y", `${cfg.y}px`);
+	// Guard against undefined/NaN values so we never output "undefinedpx".
+	const num = (v) => (Number.isFinite(v) ? v : undefined);
+
+	const duration = num(cfg.duration);
+	if (duration !== undefined) el.style.setProperty("--sf-anim-duration", `${duration}ms`);
+
+	const delay = num(cfg.delay);
+	if (delay !== undefined) el.style.setProperty("--sf-anim-delay", `${delay}ms`);
+
+	if (typeof cfg.easing === "string" && cfg.easing.trim()) el.style.setProperty("--sf-anim-easing", cfg.easing.trim());
+
+	const opacityFrom = num(cfg.opacityFrom);
+	if (opacityFrom !== undefined) el.style.setProperty("--sf-anim-opacity-from", `${opacityFrom}`);
+
+	const distance = num(cfg.distance);
+	if (distance !== undefined) el.style.setProperty("--sf-anim-distance", `${distance}px`);
+
+	const x = num(cfg.x);
+	if (x !== undefined) el.style.setProperty("--sf-anim-x", `${x}px`);
+
+	const y = num(cfg.y);
+	if (y !== undefined) el.style.setProperty("--sf-anim-y", `${y}px`);
 };

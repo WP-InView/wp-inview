@@ -21,7 +21,17 @@ final class SF_Anim_Render {
 		$useGlobal = ! isset($sf['useGlobal']) || $sf['useGlobal'] !== false;
 		if ($useGlobal) {
 			// Hard rule: never output per-block overrides when using globals.
-			unset($sf['once']);
+			unset(
+				$sf['once'],
+				$sf['direction'],
+				$sf['distance'],
+				$sf['opacityFrom'],
+				$sf['duration'],
+				$sf['delay'],
+				$sf['easing'],
+				$sf['threshold'],
+				$sf['rootMargin']
+			);
 		}
 
 		$data = [
@@ -62,21 +72,11 @@ final class SF_Anim_Render {
 				$data['data-sf-anim-rootmargin'] = (string) $sf['rootMargin'];
 			}
 
-			if (! empty($sf['cascade'])) {
-				$data['data-sf-anim-cascade'] = '1';
+		}
 
-				if (array_key_exists('cascadeUseGlobal', $sf) && $sf['cascadeUseGlobal'] === false) {
-					if (isset($sf['cascadeStep'])) {
-						$data['data-sf-anim-cascade-step'] = (string) $sf['cascadeStep'];
-					}
-					if (isset($sf['cascadeLimit'])) {
-						$data['data-sf-anim-cascade-limit'] = (string) $sf['cascadeLimit'];
-					}
-					if (! empty($sf['cascadeSelector'])) {
-						$data['data-sf-anim-cascade-selector'] = (string) $sf['cascadeSelector'];
-					}
-				}
-			}
+		// Cascade is a per-block toggle only. Parameters come from global plugin settings.
+		if (! empty($sf['cascade'])) {
+			$data['data-sf-anim-cascade'] = '1';
 		}
 
 		if (class_exists('WP_HTML_Tag_Processor')) {

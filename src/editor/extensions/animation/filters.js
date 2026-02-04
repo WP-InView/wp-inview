@@ -18,32 +18,13 @@ export const addAttributes = (settings, name) => {
 					preset: "move",
 					useGlobal: true,
 
-					// move
-					direction: undefined,
-					distance: undefined,
-
-					// shared move plus fade
-					opacityFrom: undefined,
-					duration: undefined,
-					delay: undefined,
-					easing: undefined,
-					threshold: undefined,
-					rootMargin: undefined,
-
-					// ważne, domyślnie true, inaczej UX udaje że nie działa
-					once: true,
-
-					// cascade
+					// Per-block toggle. Global cascade parameters live in plugin settings.
 					cascade: false,
-					cascadeUseGlobal: true,
-					cascadeStep: undefined,
-					cascadeLimit: undefined,
-					cascadeSelector: undefined,
 				},
 			},
 		},
 	};
 };
 
-// Na razie passthrough, bo injection robimy po stronie PHP
+// passthrough, bo injection robimy po stronie PHP
 export const passthroughExtraProps = (extraProps) => extraProps;

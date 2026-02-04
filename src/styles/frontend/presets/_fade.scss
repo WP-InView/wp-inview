@@ -11,6 +11,13 @@
 	will-change: opacity;
 }
 
+/* Children-only cascade: do not fade the root container. */
+.sf-anim--preset-fade.sf-anim--cascade-root {
+	opacity: 1;
+	transform: none;
+	will-change: auto;
+}
+
 .sf-anim--preset-fade.sf-anim--inview {
 	opacity: 1;
 	transform: none;

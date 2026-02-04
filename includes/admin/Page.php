@@ -8,13 +8,13 @@
 	public static function render(string $slug): void {
 		$tab = self::current_tab();
 		?>
-<div class="wrap sf-anim" data-sf-anim-admin="1">
-  <div class="sf-anim__top">
+<div class="wrap sf-anim-admin" data-sf-anim-admin="1">
+  <div class="sf-anim__header">
     <div class="sf-anim__brand">
-      <div class="sf-anim__mark" aria-hidden="true"></div>
-      <div>
-        <h1 class="sf-anim__title">SF Animation</h1>
-        <p class="sf-anim__sub">Global defaults. Editor sidebar can override per block.</p>
+      <div class="sf-anim__logo">SF</div>
+      <div class="sf-anim__title">
+        <h1 class="sf-anim__h1">SF Animation</h1>
+        <div class="sf-anim__subtitle">Global presets and editor sidebar overrides.</div>
       </div>
     </div>
     <div class="sf-anim__meta">

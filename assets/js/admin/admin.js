@@ -176,4 +176,49 @@
 		const ext = card.querySelector('[data-sf-extended-duration="1"]');
 		if (ext) ext.addEventListener("change", () => applyExtendedDuration(card));
 	});
+
+	// General: Cascade globals
+	(function initCascadeGlobals() {
+		const wrap = root.querySelector('[data-sf-general-cascade="1"]');
+		if (!wrap) return;
+
+		const modeSelect = wrap.querySelector('[data-sf-cascade-mode="1"]');
+		const stepInput = wrap.querySelector('[data-sf-cascade-step="1"]');
+		const stepWrap = wrap.querySelector('[data-sf-cascade-step-wrap="1"]');
+		const presets = wrap.querySelector('[data-sf-cascade-presets="1"]');
+
+		const syncModeUi = () => {
+			if (!modeSelect || !stepInput || !stepWrap) return;
+			// In Use current delay, step is a fallback when delay is 0.
+			const isFixed = modeSelect.value === "fixed";
+			stepWrap.style.opacity = isFixed ? "1" : "0.85";
+			stepInput.setAttribute("aria-describedby", "");
+		};
+
+		if (modeSelect) modeSelect.addEventListener("change", syncModeUi);
+		syncModeUi();
+
+		if (presets && modeSelect && stepInput) {
+			presets.addEventListener("click", (e) => {
+				const btn = e.target && e.target.closest ? e.target.closest("[data-sf-cascade-preset]") : null;
+				if (!btn) return;
+				e.preventDefault();
+
+				const key = btn.getAttribute("data-sf-cascade-preset") || "";
+				if (key === "useDelay") {
+					modeSelect.value = "useDelay";
+					syncModeUi();
+					modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+					return;
+				}
+
+				const step = btn.getAttribute("data-step");
+				modeSelect.value = "fixed";
+				if (step) stepInput.value = String(step);
+				syncModeUi();
+				modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+				stepInput.dispatchEvent(new Event("input", { bubbles: true }));
+			});
+		}
+	})();
 })();

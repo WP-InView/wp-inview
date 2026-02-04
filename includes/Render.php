@@ -6,7 +6,8 @@ if (! defined('ABSPATH')) {
 final class SF_Anim_Render {
 
 	public static function register(): void {
-		add_filter('render_block', [self::class, 'inject_animation'], 10, 2);
+		// Very late, so other render_block filters don't overwrite our injected attrs.
+		add_filter('render_block', [self::class, 'inject_animation'], 9999, 2);
 	}
 
 	public static function inject_animation(string $content, array $block): string {
@@ -19,6 +20,7 @@ final class SF_Anim_Render {
 
 		$preset    = ! empty($sf['preset']) ? (string) $sf['preset'] : 'move';
 		$useGlobal = ! isset($sf['useGlobal']) || $sf['useGlobal'] !== false;
+
 		if ($useGlobal) {
 			// Hard rule: never output per-block overrides when using globals.
 			unset(
@@ -71,28 +73,38 @@ final class SF_Anim_Render {
 			if (! empty($sf['rootMargin'])) {
 				$data['data-sf-anim-rootmargin'] = (string) $sf['rootMargin'];
 			}
-
 		}
 
-		// Cascade is a per-block toggle only. Parameters come from global plugin settings.
+		// Cascade toggle only. Params are global (for now).
 		if (! empty($sf['cascade'])) {
 			$data['data-sf-anim-cascade'] = '1';
 		}
 
-		if (class_exists('WP_HTML_Tag_Processor')) {
-			$p = new WP_HTML_Tag_Processor($content);
+		if (! class_exists('WP_HTML_Tag_Processor')) {
+			return $content;
+		}
 
-			if ($p->next_tag()) {
-				$existing = (string) $p->get_attribute('class');
-				$class    = trim(($existing ? $existing . ' ' : '') . 'sf-anim');
-				$p->set_attribute('class', $class);
+		$p = new WP_HTML_Tag_Processor($content);
 
-				foreach ($data as $k => $v) {
-					$p->set_attribute($k, $v);
-				}
-
-				return $p->get_updated_html();
+		// Find first meaningful tag to annotate.
+		while ($p->next_tag()) {
+			$tag = strtoupper((string) $p->get_tag());
+			if ($tag === 'SCRIPT' || $tag === 'STYLE' || $tag === 'NOSCRIPT') {
+				continue;
 			}
+
+			$existing = (string) $p->get_attribute('class');
+			$classes  = preg_split('/\s+/', trim($existing)) ?: [];
+			if (! in_array('sf-anim', $classes, true)) {
+				$classes[] = 'sf-anim';
+			}
+			$p->set_attribute('class', trim(implode(' ', $classes)));
+
+			foreach ($data as $k => $v) {
+				$p->set_attribute($k, $v);
+			}
+
+			return $p->get_updated_html();
 		}
 
 		return $content;

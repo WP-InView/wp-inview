@@ -40,19 +40,10 @@ const normalizeString = (value, fallback) => {
 	const v = typeof value === "string" ? value.trim() : "";
 	return v ? v : fallback;
 };
-const hasNestedTargets = (el) => {
-	try {
-		return !!el.querySelector?.(SELECTOR);
-	} catch (_) {
-		return false;
-	}
-};
+
 export const resolveElementConfig = (el, globals) => {
 	const preset = normalizePresetKey(attr(el, "preset"));
 	const base = getGlobalPresetCompat(preset, globals);
-	//if (cfg.opacityFrom < 1 && hasNestedTargets(el)) {
-	//	cfg.opacityFrom = 1;
-	//}
 
 	// If preset is unknown or globals are missing, treat as not configured.
 	if (!base || typeof base !== "object") return null;
@@ -73,6 +64,7 @@ export const resolveElementConfig = (el, globals) => {
 		rootMargin: normalizeString(base.rootMargin, "0px 0px -10% 0px"),
 		// cascade (children-only)
 		cascade: bool(attr(el, "cascade")) ?? false,
+		cascadeMode: normalizeString(globals?.animation?.cascade?.mode, "useDelay"),
 		cascadeStep: Number.isFinite(globals?.animation?.cascade?.step) ? Number(globals.animation.cascade.step) : 120,
 		cascadeLimit: Number.isFinite(globals?.animation?.cascade?.limit) ? Number(globals.animation.cascade.limit) : 12,
 		cascadeSelector: normalizeString(globals?.animation?.cascade?.selector, "> *"),

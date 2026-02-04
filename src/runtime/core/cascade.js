@@ -23,7 +23,11 @@ export const prepareCascade = (rootEl, cfg) => {
 	}
 
 	const limit = clampInt(cfg.cascadeLimit, 1, 200);
-	const step = clampInt(cfg.cascadeStep, 0, 5000);
+
+	const baseDelay = Number(cfg.delay) || 0;
+	const mode = String(cfg.cascadeMode || "useDelay");
+	const fallbackStep = clampInt(cfg.cascadeStep, 0, 5000);
+	const step = mode === "fixed" ? fallbackStep : baseDelay > 0 ? baseDelay : fallbackStep;
 
 	const out = [];
 	for (let i = 0; i < children.length && i < limit; i++) {
@@ -37,7 +41,7 @@ export const prepareCascade = (rootEl, cfg) => {
 		el.classList.add("sf-anim", `sf-anim--preset-${cfg.preset}`, "sf-anim--cascade-item");
 
 		// Each child inherits the same config but gets an incremented delay.
-		const childCfg = { ...cfg, delay: Number(cfg.delay) + i * step };
+		const childCfg = { ...cfg, delay: baseDelay + i * step };
 		applyCssVars(el, childCfg);
 		out.push({ el, cfg: childCfg });
 	}

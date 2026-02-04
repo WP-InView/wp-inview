@@ -11,7 +11,7 @@ final class SF_Anim_Assets {
 	}
 
 	public static function enqueue_editor(): void {
-		$asset_file = SF_ANIM_PATH . 'build/index.asset.php';
+		$asset_file = SF_ANIM_DIR . 'build/index.asset.php';
 		if (! file_exists($asset_file)) {
 			return;
 		}
@@ -26,8 +26,8 @@ final class SF_Anim_Assets {
 			true
 		);
 
-		if (file_exists(SF_ANIM_PATH . 'build/editor.css')) {
-			wp_enqueue_style('sf-anim-editor', SF_ANIM_URL . 'build/editor.css', [], filemtime(SF_ANIM_PATH . 'build/editor.css'));
+		if (file_exists(SF_ANIM_DIR . 'build/editor.css')) {
+			wp_enqueue_style('sf-anim-editor', SF_ANIM_URL . 'build/editor.css', [], filemtime(SF_ANIM_DIR . 'build/editor.css'));
 		}
 
 		wp_add_inline_script(
@@ -38,11 +38,11 @@ final class SF_Anim_Assets {
 	}
 
 	public static function enqueue_frontend(): void {
-		if (file_exists(SF_ANIM_PATH . 'build/style.css')) {
-			wp_enqueue_style('sf-anim', SF_ANIM_URL . 'build/style.css', [], filemtime(SF_ANIM_PATH . 'build/style.css'));
+		if (file_exists(SF_ANIM_DIR . 'build/style.css')) {
+			wp_enqueue_style('sf-anim', SF_ANIM_URL . 'build/style.css', [], filemtime(SF_ANIM_DIR . 'build/style.css'));
 		}
 
-		if (file_exists(SF_ANIM_PATH . 'build/runtime.js')) {
+		if (file_exists(SF_ANIM_DIR . 'build/runtime.js')) {
 			wp_enqueue_script('sf-anim-runtime', SF_ANIM_URL . 'build/runtime.js', [], SF_ANIM_VERSION, true);
 			wp_add_inline_script(
 				'sf-anim-runtime',

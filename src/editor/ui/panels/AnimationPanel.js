@@ -1,6 +1,7 @@
 // src/editor/ui/panels/AnimationPanel.js
 
 import { PanelBody, ToggleControl, SelectControl, RangeControl, TextControl } from "@wordpress/components";
+import { resolvePresetField, getPresetDefaults, getPresetGlobals } from "../../utils/presetValue";
 
 const PRESET_OPTIONS = [
 	{ label: "Move", value: "move" },
@@ -33,8 +34,10 @@ const getTriggerKeyFromValues = (threshold, rootMargin, triggerList) => {
 export default function AnimationPanel({ value, onChange }) {
 	const v = value || {};
 
+	// Keep enabled as-is, because it’s block UI state, not preset default.
 	const enabled = !!v.enabled;
-	const preset = v.preset || "move";
+
+	const preset = String(v.preset || "move");
 	const useGlobal = v.useGlobal !== false;
 
 	const isCustom = !useGlobal;
@@ -51,15 +54,22 @@ export default function AnimationPanel({ value, onChange }) {
 	const distanceMeta = pickMeta(fields.distance, { min: 0, max: 200, step: 1 });
 	const opacityMeta = pickMeta(fields.opacityFrom, { min: 0, max: 1, step: 0.05 });
 	const thresholdMeta = pickMeta(fields.threshold, { min: 0, max: 1, step: 0.05 });
-	const rootMarginHelp = String(fields.rootMargin?.help || 'Example: "0px 0px -10% 0px"');
+	const rootMarginHelp = String(fields.rootMargin?.help || "");
 
-	// Local values (custom only). Defaults are safe and do not duplicate preset lists.
-	const easingValue = String(v.easing || "cubic-bezier(0.22, 1, 0.36, 1)").trim();
+	// Defaults for this preset (single source of truth)
+	const presetDefaults = getPresetDefaults(preset);
+	const presetGlobals = getPresetGlobals(preset);
+
+	// For custom mode, UI should show local values if present, otherwise defaults.
+	const easingValue = String(resolvePresetField({ cfg: v, useGlobal: false, presetKey: preset, field: "easing" }) || "").trim();
 	const easingKey = getEasingKeyFromValue(easingValue, easingList);
 
-	const thresholdValue = Number(v.threshold ?? 0.15);
-	const rootMarginValue = String(v.rootMargin ?? "0px 0px -10% 0px").trim();
+	const thresholdValue = Number(resolvePresetField({ cfg: v, useGlobal: false, presetKey: preset, field: "threshold" }));
+	const rootMarginValue = String(resolvePresetField({ cfg: v, useGlobal: false, presetKey: preset, field: "rootMargin" }) || "").trim();
 	const triggerKey = getTriggerKeyFromValues(thresholdValue, rootMarginValue, triggerList);
+
+	// Animate once default should come from defaults, not hardcoded true.
+	const onceValue = Boolean(resolvePresetField({ cfg: v, useGlobal: false, presetKey: preset, field: "once" }));
 
 	return (
 		<PanelBody title="SF Animation" initialOpen={true}>
@@ -75,8 +85,8 @@ export default function AnimationPanel({ value, onChange }) {
 						onChange={(next) => {
 							const use = !!next;
 
-							// Meta contract: parent handler removes overrides on global mode.
 							if (use) {
+								// Parent handler can remove overrides; keep contract.
 								onChange({ useGlobal: true }, { removeKeys: [] });
 								return;
 							}
@@ -88,23 +98,23 @@ export default function AnimationPanel({ value, onChange }) {
 
 					{isCustom && (
 						<>
-							<ToggleControl label="Animate once" checked={v.once !== undefined ? !!v.once : true} onChange={(next) => onChange({ once: !!next })} />
+							<ToggleControl label="Animate once" checked={onceValue} onChange={(next) => onChange({ once: !!next })} />
 
 							{isMove && (
 								<>
-									<SelectControl label="Direction" value={v.direction || "up"} options={DIRECTION_OPTIONS} onChange={(next) => onChange({ direction: next })} />
+									<SelectControl label="Direction" value={String(resolvePresetField({ cfg: v, useGlobal: false, presetKey: preset, field: "direction" }) || "up")} options={DIRECTION_OPTIONS} onChange={(next) => onChange({ direction: next })} />
 
-									<RangeControl label="Distance (px)" value={typeof v.distance === "number" ? v.distance : 24} onChange={(next) => onChange({ distance: Number(next) })} min={Number(distanceMeta.min)} max={Number(distanceMeta.max)} step={Number(distanceMeta.step)} />
+									<RangeControl label="Distance (px)" value={Number(resolvePresetField({ cfg: v, useGlobal: false, presetKey: preset, field: "distance" }))} onChange={(next) => onChange({ distance: Number(next) })} min={Number(distanceMeta.min)} max={Number(distanceMeta.max)} step={Number(distanceMeta.step)} />
 								</>
 							)}
 
 							{(isMove || isFade) && (
 								<>
-									<RangeControl label="Opacity from" value={typeof v.opacityFrom === "number" ? v.opacityFrom : 0} onChange={(next) => onChange({ opacityFrom: Number(next) })} min={Number(opacityMeta.min)} max={Number(opacityMeta.max)} step={Number(opacityMeta.step)} />
+									<RangeControl label="Opacity from" value={Number(resolvePresetField({ cfg: v, useGlobal: false, presetKey: preset, field: "opacityFrom" }))} onChange={(next) => onChange({ opacityFrom: Number(next) })} min={Number(opacityMeta.min)} max={Number(opacityMeta.max)} step={Number(opacityMeta.step)} />
 
-									<RangeControl label="Duration (ms)" value={typeof v.duration === "number" ? v.duration : 650} onChange={(next) => onChange({ duration: Number(next) })} min={Number(durationMeta.min)} max={Number(durationMeta.extendedMax ?? durationMeta.max)} step={Number(durationMeta.step)} />
+									<RangeControl label="Duration (ms)" value={Number(resolvePresetField({ cfg: v, useGlobal: false, presetKey: preset, field: "duration" }))} onChange={(next) => onChange({ duration: Number(next) })} min={Number(durationMeta.min)} max={Number(durationMeta.extendedMax ?? durationMeta.max)} step={Number(durationMeta.step)} />
 
-									<RangeControl label="Delay (ms)" value={typeof v.delay === "number" ? v.delay : 0} onChange={(next) => onChange({ delay: Number(next) })} min={Number(delayMeta.min)} max={Number(delayMeta.max)} step={Number(delayMeta.step)} />
+									<RangeControl label="Delay (ms)" value={Number(resolvePresetField({ cfg: v, useGlobal: false, presetKey: preset, field: "delay" }))} onChange={(next) => onChange({ delay: Number(next) })} min={Number(delayMeta.min)} max={Number(delayMeta.max)} step={Number(delayMeta.step)} />
 
 									<SelectControl
 										label="Easing"
@@ -112,8 +122,8 @@ export default function AnimationPanel({ value, onChange }) {
 										options={[...easingList.filter((x) => x?.type === "preset").map((x) => ({ label: x.label, value: x.key })), { label: "Custom…", value: "custom" }]}
 										onChange={(k) => {
 											if (k === "custom") {
-												// Seed value so input is never empty.
-												if (!v.easing) onChange({ easing: easingValue });
+												// Seed from preset defaults so input is never empty.
+												if (!v.easing) onChange({ easing: String(presetDefaults.easing || presetGlobals.easing || "").trim() });
 												return;
 											}
 											const row = easingList.find((x) => x.key === k);

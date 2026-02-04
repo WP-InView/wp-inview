@@ -1,57 +1,100 @@
 import { attr, num, bool, clamp } from "./dom.js";
+import { getGlobalPreset as _getGlobalPreset } from "./getPreset.js";
+
+const getGlobalPresetCompat = (presetKey, globals) => {
+	// Compatible with both signatures:
+	// getGlobalPreset(presetKey, globals) or getGlobalPreset(presetKey)
+	try {
+		if (typeof _getGlobalPreset === "function") {
+			return _getGlobalPreset.length >= 2 ? _getGlobalPreset(presetKey, globals) : _getGlobalPreset(presetKey);
+		}
+	} catch (_) {}
+	return null;
+};
+
+const getUiField = (globals, key) => {
+	const fields = globals?.ui?.animation?.fields;
+	const meta = fields?.[key];
+	return meta && typeof meta === "object" ? meta : null;
+};
+
+const clampByUi = (globals, key, value, fallbackMin, fallbackMax) => {
+	const meta = getUiField(globals, key);
+	const min = Number.isFinite(meta?.min) ? meta.min : fallbackMin;
+	const max = Number.isFinite(meta?.max) ? meta.max : fallbackMax;
+	return clamp(value, min, max);
+};
+
+const normalizePresetKey = (raw) => {
+	const s = (raw || "").trim();
+	return s ? s : "move";
+};
+
+const normalizeDirection = (value, fallback) => {
+	const v = (value || "").trim();
+	if (v && ["up", "down", "left", "right"].includes(v)) return v;
+	return fallback;
+};
+
+const normalizeString = (value, fallback) => {
+	const v = typeof value === "string" ? value.trim() : "";
+	return v ? v : fallback;
+};
 
 export const resolveElementConfig = (el, globals) => {
-	const preset = (attr(el, "preset") || "move").trim();
-	const base = globals?.animation?.presets?.[preset];
+	const preset = normalizePresetKey(attr(el, "preset"));
+	const base = getGlobalPresetCompat(preset, globals);
 
-	if (!base || base.enabled === false) return null;
+	// If preset is unknown or globals are missing, treat as not configured.
+	if (!base || typeof base !== "object") return null;
 
-	// Normalize base.once to a real boolean.
-	const baseOnce = bool(base.once);
-	const onceFallback = baseOnce !== undefined ? baseOnce : true;
-
+	// Base values come only from Schema defaults merged with saved settings inside getGlobalPreset.
 	const cfg = {
 		preset,
-		direction: base.direction ?? "up",
-		distance: base.distance ?? 24,
-		opacityFrom: base.opacityFrom ?? 0,
-		duration: base.duration ?? 650,
-		delay: base.delay ?? 0,
-		easing: base.easing ?? "cubic-bezier(0.22, 1, 0.36, 1)",
-		once: onceFallback,
-		threshold: base.threshold ?? 0.15,
-		rootMargin: base.rootMargin ?? "0px 0px -10% 0px",
+		direction: normalizeDirection(base.direction, "up"),
+		distance: base.distance,
+		opacityFrom: base.opacityFrom,
+		duration: base.duration,
+		delay: base.delay,
+		easing: normalizeString(base.easing, ""),
+		once: bool(base.once) ?? true,
+		threshold: base.threshold,
+		rootMargin: normalizeString(base.rootMargin, ""),
 		x: 0,
 		y: 0,
 	};
 
-	const direction = attr(el, "direction");
-	if (direction && ["up", "down", "left", "right"].includes(direction)) cfg.direction = direction;
+	// Element-level overrides (only when attribute exists and is parseable)
+	const directionAttr = attr(el, "direction");
+	if (directionAttr) cfg.direction = normalizeDirection(directionAttr, cfg.direction);
 
-	const distance = num(attr(el, "distance"));
-	if (distance !== undefined) cfg.distance = clamp(distance, 0, 200);
+	const distanceAttr = num(attr(el, "distance"));
+	if (distanceAttr !== undefined) cfg.distance = clampByUi(globals, "distance", distanceAttr, 0, 200);
 
-	const opacityFrom = num(attr(el, "opacity-from"));
-	if (opacityFrom !== undefined) cfg.opacityFrom = clamp(opacityFrom, 0, 1);
+	const opacityFromAttr = num(attr(el, "opacity-from"));
+	if (opacityFromAttr !== undefined) cfg.opacityFrom = clampByUi(globals, "opacityFrom", opacityFromAttr, 0, 1);
 
-	const duration = num(attr(el, "duration"));
-	if (duration !== undefined) cfg.duration = clamp(duration, 100, 5000);
+	const durationAttr = num(attr(el, "duration"));
+	if (durationAttr !== undefined) cfg.duration = clampByUi(globals, "duration", durationAttr, 100, 5000);
 
-	const delay = num(attr(el, "delay"));
-	if (delay !== undefined) cfg.delay = clamp(delay, 0, 5000);
+	const delayAttr = num(attr(el, "delay"));
+	if (delayAttr !== undefined) cfg.delay = clampByUi(globals, "delay", delayAttr, 0, 5000);
 
-	const easing = attr(el, "easing");
-	if (easing && easing.trim()) cfg.easing = easing.trim();
+	const easingAttr = attr(el, "easing");
+	if (easingAttr && easingAttr.trim()) cfg.easing = easingAttr.trim();
 
-	// Element-level override (only if attribute exists and is parseable)
-	const once = bool(attr(el, "once"));
-	if (once !== undefined) cfg.once = once;
+	const onceAttr = bool(attr(el, "once"));
+	if (onceAttr !== undefined) cfg.once = onceAttr;
 
-	const threshold = num(attr(el, "threshold"));
-	if (threshold !== undefined) cfg.threshold = clamp(threshold, 0, 1);
+	const thresholdAttr = num(attr(el, "threshold"));
+	if (thresholdAttr !== undefined) cfg.threshold = clampByUi(globals, "threshold", thresholdAttr, 0, 1);
 
-	const rootMargin = attr(el, "rootmargin");
-	if (rootMargin && rootMargin.trim()) cfg.rootMargin = rootMargin.trim();
+	const rootMarginAttr = attr(el, "rootmargin");
+	if (rootMarginAttr && rootMarginAttr.trim()) cfg.rootMargin = rootMarginAttr.trim();
+
+	// Resolve translation vector from direction and distance
+	cfg.x = 0;
+	cfg.y = 0;
 
 	if (cfg.direction === "up") cfg.y = cfg.distance;
 	if (cfg.direction === "down") cfg.y = -cfg.distance;

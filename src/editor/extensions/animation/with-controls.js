@@ -1,10 +1,8 @@
 import { createHigherOrderComponent } from "@wordpress/compose";
 import { InspectorControls } from "@wordpress/block-editor";
 import { Fragment } from "@wordpress/element";
-
+import { ANIM_OVERRIDE_KEYS } from "./constant";
 import AnimationPanel from "../../ui/panels/AnimationPanel";
-
-const OVERRIDE_KEYS = ["once", "direction", "distance", "opacityFrom", "duration", "delay", "easing", "threshold", "rootMargin"];
 
 const withControls = createHigherOrderComponent((BlockEdit) => {
 	return (props) => {
@@ -36,7 +34,7 @@ const withControls = createHigherOrderComponent((BlockEdit) => {
 
 								// Switching to globals must remove per-block overrides (source of past bugs).
 								if (patch && patch.useGlobal === true) {
-									applyChange(patch, [...OVERRIDE_KEYS, ...removeKeys]);
+									applyChange(patch, [...ANIM_OVERRIDE_KEYS, ...removeKeys]);
 									return;
 								}
 

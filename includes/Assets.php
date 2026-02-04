@@ -53,8 +53,9 @@ final class SF_Anim_Assets {
 	}
 
 	private static function get_globals(): array {
-		$globals       = SF_Anim_Settings::get();
-		$globals['ui'] = SF_Anim_Schema::ui_schema();
+		$globals             = SF_Anim_Settings::get();
+		$globals['ui']       = SF_Anim_Schema::ui_schema();
+		$globals['defaults'] = SF_Anim_Schema::defaults();
 		return $globals;
 	}
 }

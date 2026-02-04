@@ -22,23 +22,20 @@ if (! defined('SF_ANIM_PATH')) {
 if (! defined('SF_ANIM_BASE_URL')) {
 	define('SF_ANIM_BASE_URL', SF_ANIM_URL);
 }
-
-require_once SF_ANIM_DIR . 'includes/Helpers.php';
-require_once SF_ANIM_DIR . 'includes/Schema.php';
-require_once SF_ANIM_DIR . 'includes/Presets.php';
-require_once SF_ANIM_DIR . 'includes/Settings.php';
-require_once SF_ANIM_DIR . 'includes/Globals.php';
-require_once SF_ANIM_DIR . 'includes/Assets.php';
 require_once SF_ANIM_DIR . 'includes/Admin.php';
+require_once SF_ANIM_DIR . 'includes/Assets.php';
+require_once SF_ANIM_DIR . 'includes/Helpers.php';
+require_once SF_ANIM_DIR . 'includes/Render.php';
+require_once SF_ANIM_DIR . 'includes/Schema.php';
+require_once SF_ANIM_DIR . 'includes/Settings.php';
+
 require_once SF_ANIM_DIR . 'includes/admin/Page.php';
 require_once SF_ANIM_DIR . 'includes/admin/Tabs/Animation.php';
 require_once SF_ANIM_DIR . 'includes/admin/Tabs/Transition.php';
-require_once SF_ANIM_DIR . 'includes/Render.php';
 
 add_action('plugins_loaded', function () {
 	SF_Anim_Settings::register();
 	SF_Anim_Assets::register();
-	SF_Anim_Globals::register();
 	SF_Anim_Admin::register();
 });
 

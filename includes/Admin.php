@@ -27,8 +27,9 @@ final class SF_Anim_Admin {
 		wp_enqueue_style('sf-anim-admin', SF_Anim_Helpers::url($css_rel), [], (string) filemtime(SF_Anim_Helpers::path($css_rel)));
 		wp_enqueue_script('sf-anim-admin', SF_Anim_Helpers::url($js_rel), [], (string) filemtime(SF_Anim_Helpers::path($js_rel)), true);
 
-		$globals       = SF_Anim_Settings::get();
-		$globals['ui'] = SF_Anim_Schema::ui_schema();
+		$globals             = SF_Anim_Settings::get();
+		$globals['ui']       = SF_Anim_Schema::ui_schema();
+		$globals['defaults'] = SF_Anim_Schema::defaults();
 
 		wp_add_inline_script('sf-anim-admin', 'window.SF_ANIM_GLOBALS=' . wp_json_encode($globals) . ';', 'before');
 	}

@@ -21,12 +21,13 @@
     	// register_setting() uses group: 'sf_anim'
     			// option key: 'sf_anim_settings'
     			settings_fields('sf_anim');
+    			$logo = SF_ANIM_URL . 'assets/img/inview_logo.png';
     		?>
 
     <div class="sf-anim-admin" data-sf-anim-admin="1">
       <div class="sf-anim-admin__header">
-        <p class="sf-anim-admin__subtitle">Global settings for animations and presets.</p>
-        <h1 class="sf-anim-admin__title">SF Animation</h1>
+        <h1 class="sf-anim-admin__title">SF Animation</h1> <img src="<?php echo esc_url($logo); ?>"
+          alt="SF Animation logo" class="sf-anim-admin__logo" />
       </div>
 
       <nav class="sf-anim-admin__tabs">

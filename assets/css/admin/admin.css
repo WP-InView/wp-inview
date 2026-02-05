@@ -44,6 +44,7 @@
 }
 
 .sf-anim-admin__header {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	width: 100%;
@@ -62,6 +63,12 @@
 
 .sf-anim-admin__header .sf-anim-admin__title {
 	color: var(--sf-text);
+	position: absolute;
+	opacity: 0;
+}
+
+.sf-anim-admin__logo {
+	width: min(360px, 100%);
 }
 
 .sf-anim-admin__subtitle {

@@ -1,8 +1,9 @@
 import { PanelBody, ToggleControl, SelectControl, RangeControl, TextControl, __experimentalDivider as Divider } from "@wordpress/components";
 import { InspectorControls } from "@wordpress/block-editor";
+import { useEffect } from "@wordpress/element";
 import { createHigherOrderComponent } from "@wordpress/compose";
 import { ANIM_OVERRIDE_KEYS } from "./constants";
-import { resolvePresetField, getPresetGlobals, getPresetDefaults } from "../../utils/presetValue";
+import { resolvePresetField, getPresetGlobals, getPresetDefaults, seedPresetMissingFromGlobals } from "../../utils/presetValue";
 
 const PRESET_OPTIONS = [
 	{ label: "Move", value: "move" },
@@ -49,11 +50,15 @@ export function registerInspector() {
 			const isMove = preset === "move";
 			const useGlobal = cfg.useGlobal !== false;
 
-			const durationMeta = fields.duration || { min: 100, max: 1200, extendedMax: 5000, step: 50 };
+			const durationMeta = fields.duration || { min: 100, max: 6000, step: 50 };
 			const delayMeta = fields.delay || { min: 0, max: 5000, step: 50 };
 			const distanceMeta = fields.distance || { min: 0, max: 200, step: 1 };
 			const opacityMeta = fields.opacityFrom || { min: 0, max: 1, step: 0.05 };
 			const thresholdMeta = fields.threshold || { min: 0, max: 1, step: 0.05 };
+			const cascadeFields = ui?.animation?.cascade?.fields || {};
+			const cascadeStepMeta = cascadeFields.step || { min: 0, max: 2000, step: 10 };
+			const cascadeLimitMeta = cascadeFields.limit || { min: 1, max: 200, step: 1 };
+			const cascadeSelectorMeta = cascadeFields.selector || { maxLen: 80, example: "> *" };
 			const rootMarginHelp = fields.rootMargin?.help || 'IntersectionObserver rootMargin. Example: "0px 0px -10% 0px".';
 
 			const eff = (field) =>
@@ -100,6 +105,18 @@ export function registerInspector() {
 				update(patch);
 			};
 
+			// If a block ends up in custom mode without having all override fields stored
+			// (e.g. user toggled "Use global" off and did not touch any controls),
+			// we snapshot the current effective global values into local overrides.
+			useEffect(() => {
+				if (!isSelected) return;
+				if (!cfg || cfg.enabled !== true) return;
+				if (cfg.useGlobal !== false) return;
+				const patch = seedPresetMissingFromGlobals(preset, cfg);
+				if (patch && Object.keys(patch).length) update(patch);
+				// eslint-disable-next-line react-hooks/exhaustive-deps
+			}, [isSelected, cfg.enabled, cfg.useGlobal, preset]);
+
 			const onChangePreset = (v) => {
 				const nextPreset = (v || "move").trim();
 				update({ preset: nextPreset });
@@ -130,6 +147,52 @@ export function registerInspector() {
 				if (!row) return;
 				update({ threshold: Number(row.threshold), rootMargin: String(row.rootMargin || "").trim() });
 			};
+
+				// --- Cascade (per-block) ---
+				const CASCADE_OVERRIDE_KEYS = ["cascadeMode", "cascadeStep", "cascadeLimit", "cascadeSelector"];
+
+				const getCascadeGlobals = () => {
+					const g = window.SF_ANIM_GLOBALS || {};
+					const def = g?.defaults?.animation?.cascade || {};
+					const cur = g?.settings?.animation?.cascade || {};
+					return { ...def, ...cur };
+				};
+
+				const applyGlobalsToCascadeCustom = () => {
+					const g = getCascadeGlobals();
+					// If a user already has local values set, keep them.
+					const pick = (current, fallback) => (typeof current !== "undefined" && current !== null ? current : fallback);
+					update({
+						cascadeUseGlobal: false,
+						cascadeMode: pick(cfg.cascadeMode, String(g.mode || "useDelay")),
+						cascadeStep: pick(cfg.cascadeStep, Number(g.step ?? 120)),
+						cascadeLimit: pick(cfg.cascadeLimit, Number(g.limit ?? 12)),
+						cascadeSelector: pick(cfg.cascadeSelector, String(g.selector || "> *")),
+					});
+				};
+
+				const onToggleCascadeUseGlobal = (next) => {
+					if (next) {
+						update({ cascadeUseGlobal: true }, CASCADE_OVERRIDE_KEYS);
+						return;
+					}
+					// Switching global -> custom: seed from current globals.
+					update({ cascadeUseGlobal: false });
+					applyGlobalsToCascadeCustom();
+				};
+
+				useEffect(() => {
+					if (!isSelected) return;
+					if (cfg.cascade !== true) return;
+					if (cfg.cascadeUseGlobal !== false) return;
+					const patch = {};
+					const g = getCascadeGlobals();
+					if (typeof cfg.cascadeMode === "undefined") patch.cascadeMode = String(g.mode || "useDelay");
+					if (typeof cfg.cascadeStep === "undefined") patch.cascadeStep = Number(g.step ?? 120);
+					if (typeof cfg.cascadeLimit === "undefined") patch.cascadeLimit = Number(g.limit ?? 12);
+					if (typeof cfg.cascadeSelector === "undefined") patch.cascadeSelector = String(g.selector || "> *");
+					if (Object.keys(patch).length) update(patch);
+				}, [isSelected, cfg.cascade, cfg.cascadeUseGlobal, cfg.cascadeMode, cfg.cascadeStep, cfg.cascadeLimit, cfg.cascadeSelector]);
 
 			return (
 				<>
@@ -167,7 +230,7 @@ export function registerInspector() {
 
 									<Divider />
 
-									<RangeControl label="Duration (ms)" value={Number(eff("duration"))} min={durationMeta.min} max={durationMeta.extendedMax} step={durationMeta.step} onChange={(v) => update({ duration: Number(v) })} />
+									<RangeControl label="Duration (ms)" value={Number(eff("duration"))} min={durationMeta.min} max={durationMeta.max} step={durationMeta.step} onChange={(v) => update({ duration: Number(v) })} />
 
 									<RangeControl label="Delay (ms)" value={Number(eff("delay"))} min={delayMeta.min} max={delayMeta.max} step={delayMeta.step} onChange={(v) => update({ delay: Number(v) })} />
 
@@ -218,15 +281,21 @@ export function registerInspector() {
 
 							{cfg.cascade && (
 								<>
-									<ToggleControl label="Use global cascade settings" checked={cfg.cascadeUseGlobal !== false} onChange={(v) => update({ cascadeUseGlobal: !!v })} />
+								<ToggleControl label="Use global cascade settings" checked={cfg.cascadeUseGlobal !== false} onChange={onToggleCascadeUseGlobal} />
 
 									{cfg.cascadeUseGlobal === false && (
 										<>
-											<RangeControl label="Step delay (ms)" value={Number(cfg.cascadeStep ?? 100)} min={0} max={2000} step={20} onChange={(v) => update({ cascadeStep: Number(v) })} />
+											<RangeControl label="Step delay (ms)" value={Number(cfg.cascadeStep ?? cascadeStepMeta.min)} min={cascadeStepMeta.min} max={cascadeStepMeta.max} step={cascadeStepMeta.step} onChange={(v) => update({ cascadeStep: Number(v) })} />
 
-											<RangeControl label="Limit" value={Number(cfg.cascadeLimit ?? 12)} min={1} max={100} step={1} onChange={(v) => update({ cascadeLimit: Number(v) })} />
+											<RangeControl label="Limit" value={Number(cfg.cascadeLimit ?? cascadeLimitMeta.min)} min={cascadeLimitMeta.min} max={cascadeLimitMeta.max} step={cascadeLimitMeta.step} onChange={(v) => update({ cascadeLimit: Number(v) })} />
 
-											<TextControl label="Child selector" value={cfg.cascadeSelector || "> *"} onChange={(v) => update({ cascadeSelector: v })} help='CSS selector relative to the block root. Default is "> *".' />
+												<TextControl
+													label="Child selector"
+													value={cfg.cascadeSelector || (cascadeSelectorMeta.example || "> *")}
+													onChange={(v) => update({ cascadeSelector: String(v || "").trim() })}
+													help={cascadeSelectorMeta.help || 'CSS selector relative to the block root. Default is "> *".'}
+													maxLength={cascadeSelectorMeta.maxLen || 80}
+												/>
 										</>
 									)}
 								</>

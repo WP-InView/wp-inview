@@ -1,8 +1,8 @@
 (function () {
-	const root = document.querySelector('[data-sf-anim-admin="1"]');
+	const root = document.querySelector('[data-wp-inview-admin="1"]');
 	if (!root) return;
 
-	const globals = window.SF_ANIM_GLOBALS || {};
+	const globals = window.WP_INVIEW_GLOBALS || {};
 	const ui = globals.ui && globals.ui.animation ? globals.ui.animation : {};
 	const triggerRows = Array.isArray(ui.triggers) ? ui.triggers : [];
 	const easingRows = Array.isArray(ui.easing) ? ui.easing : [];
@@ -20,9 +20,9 @@
 	});
 
 	const setSelectToCurrentEasing = (card) => {
-		const select = card.querySelector('[data-sf-easing-select="1"]');
-		const input = card.querySelector('[data-sf-easing-input="1"]');
-		const customWrap = card.querySelector('[data-sf-easing-custom-wrap="1"]');
+		const select = card.querySelector('[data-wp-inview-easing-select="1"]');
+		const input = card.querySelector('[data-wp-inview-easing-input="1"]');
+		const customWrap = card.querySelector('[data-wp-inview-easing-custom-wrap="1"]');
 		if (!select || !input || !customWrap) return;
 
 		const v = String(input.value || "");
@@ -36,10 +36,10 @@
 	};
 
 	const setSelectToCurrentTrigger = (card) => {
-		const select = card.querySelector('[data-sf-trigger-select="1"]');
-		const thr = card.querySelector('[data-sf-trigger-threshold="1"]');
-		const rm = card.querySelector('[data-sf-trigger-rootMargin="1"]');
-		const customWrap = card.querySelector('[data-sf-trigger-custom-wrap="1"]');
+		const select = card.querySelector('[data-wp-inview-trigger-select="1"]');
+		const thr = card.querySelector('[data-wp-inview-trigger-threshold="1"]');
+		const rm = card.querySelector('[data-wp-inview-trigger-rootMargin="1"]');
+		const customWrap = card.querySelector('[data-wp-inview-trigger-custom-wrap="1"]');
 		if (!select || !thr || !rm || !customWrap) return;
 
 		const threshold = parseFloat(thr.value);
@@ -56,8 +56,8 @@
 	};
 
 	const applyExtendedDuration = (card) => {
-		const chk = card.querySelector('[data-sf-extended-duration="1"]');
-		const input = card.querySelector('[data-sf-duration-input="1"]');
+		const chk = card.querySelector('[data-wp-inview-extended-duration="1"]');
+		const input = card.querySelector('[data-wp-inview-duration-input="1"]');
 		if (!chk || !input) return;
 
 		const maxDefault = parseInt(chk.getAttribute("data-max-default") || "1200", 10);
@@ -70,27 +70,27 @@
 	};
 
 	function initPreview(card) {
-		const wrap = card.querySelector('[data-sf-preview="1"]');
+		const wrap = card.querySelector('[data-wp-inview-preview="1"]');
 		if (!wrap) return;
 
-		const item = wrap.querySelector(".sf-anim-preview__item");
+		const item = wrap.querySelector(".wp-inview-preview__item");
 		if (!item) return;
 
-		const preset = card.getAttribute("data-sf-preset") || "move";
+		const preset = card.getAttribute("data-wp-inview-preset") || "move";
 		const isFade = preset === "fade";
 
 		const q = (name) => card.querySelector(`[name="${CSS.escape(name)}"]`);
 
 		const read = (key, fallback) => {
-			const name = `sf_anim_settings[animation][presets][${preset}][${key}]`;
+			const name = `wp_inview_settings[animation][presets][${preset}][${key}]`;
 			const el = q(name);
 			return el ? el.value : fallback;
 		};
 
 		const replay = () => {
-			item.classList.remove("sf-anim--preview-in");
+			item.classList.remove("wp-inview--preview-in");
 			void item.offsetHeight;
-			item.classList.add("sf-anim--preview-in");
+			item.classList.add("wp-inview--preview-in");
 		};
 
 		const update = () => {
@@ -110,12 +110,12 @@
 				if (dir === "right") x = -dist;
 			}
 
-			item.style.setProperty("--sf-anim-duration", `${duration}ms`);
-			item.style.setProperty("--sf-anim-delay", `${delay}ms`);
-			item.style.setProperty("--sf-anim-easing", easing);
-			item.style.setProperty("--sf-anim-opacity-from", String(opacityFrom));
-			item.style.setProperty("--sf-anim-x", `${x}px`);
-			item.style.setProperty("--sf-anim-y", `${y}px`);
+			item.style.setProperty("--wp-inview-duration", `${duration}ms`);
+			item.style.setProperty("--wp-inview-delay", `${delay}ms`);
+			item.style.setProperty("--wp-inview-easing", easing);
+			item.style.setProperty("--wp-inview-opacity-from", String(opacityFrom));
+			item.style.setProperty("--wp-inview-x", `${x}px`);
+			item.style.setProperty("--wp-inview-y", `${y}px`);
 
 			replay();
 		};
@@ -123,7 +123,7 @@
 		card.addEventListener("input", update);
 		card.addEventListener("change", update);
 
-		const btn = card.querySelector('[data-sf-preview-replay="1"]');
+		const btn = card.querySelector('[data-wp-inview-preview-replay="1"]');
 		if (btn)
 			btn.addEventListener("click", (e) => {
 				e.preventDefault();
@@ -133,15 +133,15 @@
 		update();
 	}
 
-	root.querySelectorAll('[data-sf-anim-card="1"]').forEach((card) => {
+	root.querySelectorAll('[data-wp-inview-card="1"]').forEach((card) => {
 		setSelectToCurrentEasing(card);
 		setSelectToCurrentTrigger(card);
 		applyExtendedDuration(card);
 		initPreview(card);
 
-		const easingSelect = card.querySelector('[data-sf-easing-select="1"]');
-		const easingInput = card.querySelector('[data-sf-easing-input="1"]');
-		const easingWrap = card.querySelector('[data-sf-easing-custom-wrap="1"]');
+		const easingSelect = card.querySelector('[data-wp-inview-easing-select="1"]');
+		const easingInput = card.querySelector('[data-wp-inview-easing-input="1"]');
+		const easingWrap = card.querySelector('[data-wp-inview-easing-custom-wrap="1"]');
 
 		if (easingSelect && easingInput && easingWrap) {
 			easingSelect.addEventListener("change", () => {
@@ -154,10 +154,10 @@
 			});
 		}
 
-		const triggerSelect = card.querySelector('[data-sf-trigger-select="1"]');
-		const thr = card.querySelector('[data-sf-trigger-threshold="1"]');
-		const rm = card.querySelector('[data-sf-trigger-rootMargin="1"]');
-		const triggerWrap = card.querySelector('[data-sf-trigger-custom-wrap="1"]');
+		const triggerSelect = card.querySelector('[data-wp-inview-trigger-select="1"]');
+		const thr = card.querySelector('[data-wp-inview-trigger-threshold="1"]');
+		const rm = card.querySelector('[data-wp-inview-trigger-rootMargin="1"]');
+		const triggerWrap = card.querySelector('[data-wp-inview-trigger-custom-wrap="1"]');
 
 		if (triggerSelect && thr && rm && triggerWrap) {
 			triggerSelect.addEventListener("change", () => {
@@ -173,19 +173,19 @@
 			});
 		}
 
-		const ext = card.querySelector('[data-sf-extended-duration="1"]');
+		const ext = card.querySelector('[data-wp-inview-extended-duration="1"]');
 		if (ext) ext.addEventListener("change", () => applyExtendedDuration(card));
 	});
 
 	// General: Cascade globals
 	(function initCascadeGlobals() {
-		const wrap = root.querySelector('[data-sf-general-cascade="1"]');
+		const wrap = root.querySelector('[data-wp-inview-general-cascade="1"]');
 		if (!wrap) return;
 
-		const modeSelect = wrap.querySelector('[data-sf-cascade-mode="1"]');
-		const stepInput = wrap.querySelector('[data-sf-cascade-step="1"]');
-		const stepWrap = wrap.querySelector('[data-sf-cascade-step-wrap="1"]');
-		const presets = wrap.querySelector('[data-sf-cascade-presets="1"]');
+		const modeSelect = wrap.querySelector('[data-wp-inview-cascade-mode="1"]');
+		const stepInput = wrap.querySelector('[data-wp-inview-cascade-step="1"]');
+		const stepWrap = wrap.querySelector('[data-wp-inview-cascade-step-wrap="1"]');
+		const presets = wrap.querySelector('[data-wp-inview-cascade-presets="1"]');
 
 		const syncModeUi = () => {
 			if (!modeSelect || !stepInput || !stepWrap) return;
@@ -200,11 +200,11 @@
 
 		if (presets && modeSelect && stepInput) {
 			presets.addEventListener("click", (e) => {
-				const btn = e.target && e.target.closest ? e.target.closest("[data-sf-cascade-preset]") : null;
+				const btn = e.target && e.target.closest ? e.target.closest("[data-wp-inview-cascade-preset]") : null;
 				if (!btn) return;
 				e.preventDefault();
 
-				const key = btn.getAttribute("data-sf-cascade-preset") || "";
+				const key = btn.getAttribute("data-wp-inview-cascade-preset") || "";
 				if (key === "useDelay") {
 					modeSelect.value = "useDelay";
 					syncModeUi();
@@ -230,13 +230,13 @@
 	const qsa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 	const setChipActive = (groupEl, value) => {
-		qsa(".sf-anim-chip", groupEl).forEach((chip) => {
+		qsa(".wp-inview-chip", groupEl).forEach((chip) => {
 			chip.classList.toggle("is-active", String(chip.dataset.value) === String(value));
 		});
 	};
 
 	const initOpacityGroups = () => {
-		qsa('[data-sf-anim-opacity-group="1"]').forEach((group) => {
+		qsa('[data-wp-inview-opacity-group="1"]').forEach((group) => {
 			const hidden = group.querySelector('input[type="hidden"][data-role="opacity-value"]');
 			const customWrap = group.querySelector('[data-role="opacity-custom-wrap"]');
 			const customInput = group.querySelector('input[type="number"][data-role="opacity-custom"]');
@@ -248,7 +248,7 @@
 				setChipActive(group, val);
 
 				const isCustom = String(val) === "custom";
-				if (customWrap) customWrap.classList.toggle("sf-anim-hidden", !isCustom);
+				if (customWrap) customWrap.classList.toggle("wp-inview-hidden", !isCustom);
 
 				if (isCustom && customInput) {
 					// If no value set yet, seed with 0.2
@@ -260,10 +260,10 @@
 			// initial
 			const current = hidden.value === "" ? "0" : hidden.value;
 			// if current doesn't match any chip, select custom
-			const hasExact = qsa(".sf-anim-chip", group).some((c) => c.dataset.value === String(current));
+			const hasExact = qsa(".wp-inview-chip", group).some((c) => c.dataset.value === String(current));
 			apply(hasExact ? current : "custom");
 
-			qsa(".sf-anim-chip", group).forEach((chip) => {
+			qsa(".wp-inview-chip", group).forEach((chip) => {
 				chip.addEventListener("click", (e) => {
 					e.preventDefault();
 					apply(chip.dataset.value);
@@ -280,7 +280,7 @@
 	};
 
 	const initEasingGroups = () => {
-		qsa('[data-sf-anim-easing-group="1"]').forEach((group) => {
+		qsa('[data-wp-inview-easing-group="1"]').forEach((group) => {
 			const select = group.querySelector('select[data-role="easing-select"]');
 			const input = group.querySelector('input[type="text"][data-role="easing-custom"]');
 			const wrap = group.querySelector('[data-role="easing-custom-wrap"]');
@@ -297,7 +297,7 @@
 
 			const apply = (key) => {
 				const isCustom = String(key) === "custom";
-				if (wrap) wrap.classList.toggle("sf-anim-hidden", !isCustom);
+				if (wrap) wrap.classList.toggle("wp-inview-hidden", !isCustom);
 
 				if (!isCustom) {
 					const presetValue = map[key] || "";

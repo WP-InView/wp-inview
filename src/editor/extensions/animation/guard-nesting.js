@@ -8,7 +8,7 @@ import { createBlock } from "@wordpress/blocks";
  */
 export const registerNestingGuard = () => {
 	// Prevent inserting sf/animation when parent is sf/animation
-	addFilter("blocks.allowedBlocks", "sf-anim/guard-nested-wrapper", (allowedBlocks, blockEditorContext) => {
+	addFilter("blocks.allowedBlocks", "wp-inview/guard-nested-wrapper", (allowedBlocks, blockEditorContext) => {
 		const { name: parentName } = blockEditorContext || {};
 
 		if (parentName === "sf/animation") {
@@ -20,7 +20,7 @@ export const registerNestingGuard = () => {
 
 	// Safety net: if a nested wrapper somehow appears (paste/import),
 	// unwrap it automatically.
-	addFilter("blocks.getBlockAttributes", "sf-anim/unwrap-nested-wrapper", (attributes, blockType, innerBlocks) => {
+	addFilter("blocks.getBlockAttributes", "wp-inview/unwrap-nested-wrapper", (attributes, blockType, innerBlocks) => {
 		if (blockType?.name !== "sf/animation") return attributes;
 
 		const hasNestedWrapper = Array.isArray(innerBlocks) && innerBlocks.some((b) => b.name === "sf/animation");

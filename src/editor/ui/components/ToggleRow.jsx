@@ -6,7 +6,7 @@ import { ToggleControl } from "@wordpress/components";
  */
 export default function ToggleRow({ label, checked, onChange, help }) {
 	return (
-		<div className="sf-anim__toggle-row">
+		<div className="wp-inview__toggle-row">
 			<ToggleControl label={label} checked={checked} onChange={onChange} help={help} />
 		</div>
 	);

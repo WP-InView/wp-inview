@@ -1,14 +1,14 @@
 /**
  * Single source of truth for GLOBAL preset values.
- * Pulled from localized SF_ANIM_GLOBALS (admin settings).
+ * Pulled from localized WP_INVIEW_GLOBALS (admin settings).
  */
 
 export const getAllPresetGlobals = () => {
-	if (typeof window === "undefined" || !window.SF_ANIM_GLOBALS || !window.SF_ANIM_GLOBALS.defaults || !window.SF_ANIM_GLOBALS.defaults.animation) {
+	if (typeof window === "undefined" || !window.WP_INVIEW_GLOBALS || !window.WP_INVIEW_GLOBALS.defaults || !window.WP_INVIEW_GLOBALS.defaults.animation) {
 		return {};
 	}
 
-	return window.SF_ANIM_GLOBALS.defaults.animation.presets || {};
+	return window.WP_INVIEW_GLOBALS.defaults.animation.presets || {};
 };
 
 export const getPresetGlobals = (presetKey) => {

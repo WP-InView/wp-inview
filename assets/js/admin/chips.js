@@ -1,18 +1,18 @@
 (function (w) {
-	const Admin = w.SFAnimAdmin;
+	const Admin = w.WPInViewAdmin;
 	if (!Admin) return;
 
 	const Chips = {
 		name: "chips",
 
 		init(root, ctx, api) {
-			const groups = api.qsa("[data-sf-chip-group]", root);
+			const groups = api.qsa("[data-wp-inview-chip-group]", root);
 			if (!groups.length) return;
 
 			const triggerMap = this.buildTriggerMap(ctx.ui);
 
 			groups.forEach((group) => {
-				const type = String(group.getAttribute("data-sf-chip-group") || "").trim();
+				const type = String(group.getAttribute("data-wp-inview-chip-group") || "").trim();
 				if (!type) return;
 
 				if (type === "opacity") this.initValueGroup(group, api, { kind: "opacity", seed: "0.2" });
@@ -35,17 +35,17 @@
 		},
 
 		setActive(group, value, api, attr) {
-			api.qsa(".sf-anim-chip", group).forEach((chip) => {
+			api.qsa(".wp-inview-chip", group).forEach((chip) => {
 				const v = String(chip.getAttribute(attr) || "");
 				chip.classList.toggle("is-active", v === String(value));
 			});
 		},
 
 		initValueGroup(group, api, opts) {
-			const chips = api.qsa(".sf-anim-chip[data-value]", group);
-			const hidden = api.qs('[data-sf-value="1"]', group);
-			const wrap = api.qs('[data-sf-custom-wrap="1"]', group);
-			const input = api.qs('[data-sf-custom-input="1"]', group);
+			const chips = api.qsa(".wp-inview-chip[data-value]", group);
+			const hidden = api.qs('[data-wp-inview-value="1"]', group);
+			const wrap = api.qs('[data-wp-inview-custom-wrap="1"]', group);
+			const input = api.qs('[data-wp-inview-custom-input="1"]', group);
 
 			if (!hidden || !chips.length) return;
 
@@ -57,7 +57,7 @@
 				this.setActive(group, v, api, "data-value");
 
 				const isCustom = v === "custom";
-				if (wrap) wrap.classList.toggle("sf-anim-hidden", !isCustom);
+				if (wrap) wrap.classList.toggle("wp-inview-hidden", !isCustom);
 
 				if (!isCustom) {
 					hidden.value = v;
@@ -96,10 +96,10 @@
 		},
 
 		initTriggerGroup(group, api, triggerMap) {
-			const chips = api.qsa(".sf-anim-chip[data-key]", group);
-			const wrap = api.qs('[data-sf-custom-wrap="1"]', group);
-			const thr = api.qs('[data-sf-trigger-threshold="1"]', group);
-			const rm = api.qs('[data-sf-trigger-rootMargin="1"]', group);
+			const chips = api.qsa(".wp-inview-chip[data-key]", group);
+			const wrap = api.qs('[data-wp-inview-custom-wrap="1"]', group);
+			const thr = api.qs('[data-wp-inview-trigger-threshold="1"]', group);
+			const rm = api.qs('[data-wp-inview-trigger-rootMargin="1"]', group);
 
 			if (!chips.length || !thr || !rm) return;
 
@@ -121,7 +121,7 @@
 				this.setActive(group, k, api, "data-key");
 
 				const isCustom = k === "custom";
-				if (wrap) wrap.classList.toggle("sf-anim-hidden", !isCustom);
+				if (wrap) wrap.classList.toggle("wp-inview-hidden", !isCustom);
 
 				if (isCustom) return;
 

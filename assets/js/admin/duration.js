@@ -1,14 +1,14 @@
 (function (w) {
-	const Admin = w.SFAnimAdmin;
+	const Admin = w.WPInViewAdmin;
 	if (!Admin) return;
 
 	const Duration = {
 		name: "duration",
 
 		init(root, ctx, api) {
-			api.qsa('[data-sf-anim-card="1"]', root).forEach((card) => {
-				const input = api.qs('[data-sf-duration-input="1"]', card);
-				const chk = api.qs('[data-sf-extended-duration="1"]', card);
+			api.qsa('[data-wp-inview-card="1"]', root).forEach((card) => {
+				const input = api.qs('[data-wp-inview-duration-input="1"]', card);
+				const chk = api.qs('[data-wp-inview-extended-duration="1"]', card);
 				if (!input || !chk) return;
 
 				const apply = () => {

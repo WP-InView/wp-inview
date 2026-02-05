@@ -1,7 +1,7 @@
-export const SELECTOR = ".sf-anim[data-sf-anim-preset]";
+export const SELECTOR = ".wp-inview[data-wp-inview-preset]";
 
-export const CLASS_READY = "sf-anim--ready";
-export const CLASS_INVIEW = "sf-anim--inview";
+export const CLASS_READY = "wp-inview--ready";
+export const CLASS_INVIEW = "wp-inview--inview";
 
 export const isBlockedContext = () => {
 	const b = document.body;

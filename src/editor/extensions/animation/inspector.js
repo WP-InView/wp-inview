@@ -10,7 +10,7 @@ const PRESET_OPTIONS = [
 	{ label: "Fade", value: "fade" },
 ];
 
-const getUI = () => window?.SF_ANIM_GLOBALS?.ui?.animation || {};
+const getUI = () => window?.WP_INVIEW_GLOBALS?.ui?.animation || {};
 
 const pick = (v, fallback) => (v === undefined || v === null ? fallback : v);
 
@@ -148,51 +148,51 @@ export function registerInspector() {
 				update({ threshold: Number(row.threshold), rootMargin: String(row.rootMargin || "").trim() });
 			};
 
-				// --- Cascade (per-block) ---
-				const CASCADE_OVERRIDE_KEYS = ["cascadeMode", "cascadeStep", "cascadeLimit", "cascadeSelector"];
+			// --- Cascade (per-block) ---
+			const CASCADE_OVERRIDE_KEYS = ["cascadeMode", "cascadeStep", "cascadeLimit", "cascadeSelector"];
 
-				const getCascadeGlobals = () => {
-					const g = window.SF_ANIM_GLOBALS || {};
-					const def = g?.defaults?.animation?.cascade || {};
-					const cur = g?.settings?.animation?.cascade || {};
-					return { ...def, ...cur };
-				};
+			const getCascadeGlobals = () => {
+				const g = window.WP_INVIEW_GLOBALS || {};
+				const def = g?.defaults?.animation?.cascade || {};
+				const cur = g?.settings?.animation?.cascade || {};
+				return { ...def, ...cur };
+			};
 
-				const applyGlobalsToCascadeCustom = () => {
-					const g = getCascadeGlobals();
-					// If a user already has local values set, keep them.
-					const pick = (current, fallback) => (typeof current !== "undefined" && current !== null ? current : fallback);
-					update({
-						cascadeUseGlobal: false,
-						cascadeMode: pick(cfg.cascadeMode, String(g.mode || "useDelay")),
-						cascadeStep: pick(cfg.cascadeStep, Number(g.step ?? 120)),
-						cascadeLimit: pick(cfg.cascadeLimit, Number(g.limit ?? 12)),
-						cascadeSelector: pick(cfg.cascadeSelector, String(g.selector || "> *")),
-					});
-				};
+			const applyGlobalsToCascadeCustom = () => {
+				const g = getCascadeGlobals();
+				// If a user already has local values set, keep them.
+				const pick = (current, fallback) => (typeof current !== "undefined" && current !== null ? current : fallback);
+				update({
+					cascadeUseGlobal: false,
+					cascadeMode: pick(cfg.cascadeMode, String(g.mode || "useDelay")),
+					cascadeStep: pick(cfg.cascadeStep, Number(g.step ?? 120)),
+					cascadeLimit: pick(cfg.cascadeLimit, Number(g.limit ?? 12)),
+					cascadeSelector: pick(cfg.cascadeSelector, String(g.selector || "> *")),
+				});
+			};
 
-				const onToggleCascadeUseGlobal = (next) => {
-					if (next) {
-						update({ cascadeUseGlobal: true }, CASCADE_OVERRIDE_KEYS);
-						return;
-					}
-					// Switching global -> custom: seed from current globals.
-					update({ cascadeUseGlobal: false });
-					applyGlobalsToCascadeCustom();
-				};
+			const onToggleCascadeUseGlobal = (next) => {
+				if (next) {
+					update({ cascadeUseGlobal: true }, CASCADE_OVERRIDE_KEYS);
+					return;
+				}
+				// Switching global -> custom: seed from current globals.
+				update({ cascadeUseGlobal: false });
+				applyGlobalsToCascadeCustom();
+			};
 
-				useEffect(() => {
-					if (!isSelected) return;
-					if (cfg.cascade !== true) return;
-					if (cfg.cascadeUseGlobal !== false) return;
-					const patch = {};
-					const g = getCascadeGlobals();
-					if (typeof cfg.cascadeMode === "undefined") patch.cascadeMode = String(g.mode || "useDelay");
-					if (typeof cfg.cascadeStep === "undefined") patch.cascadeStep = Number(g.step ?? 120);
-					if (typeof cfg.cascadeLimit === "undefined") patch.cascadeLimit = Number(g.limit ?? 12);
-					if (typeof cfg.cascadeSelector === "undefined") patch.cascadeSelector = String(g.selector || "> *");
-					if (Object.keys(patch).length) update(patch);
-				}, [isSelected, cfg.cascade, cfg.cascadeUseGlobal, cfg.cascadeMode, cfg.cascadeStep, cfg.cascadeLimit, cfg.cascadeSelector]);
+			useEffect(() => {
+				if (!isSelected) return;
+				if (cfg.cascade !== true) return;
+				if (cfg.cascadeUseGlobal !== false) return;
+				const patch = {};
+				const g = getCascadeGlobals();
+				if (typeof cfg.cascadeMode === "undefined") patch.cascadeMode = String(g.mode || "useDelay");
+				if (typeof cfg.cascadeStep === "undefined") patch.cascadeStep = Number(g.step ?? 120);
+				if (typeof cfg.cascadeLimit === "undefined") patch.cascadeLimit = Number(g.limit ?? 12);
+				if (typeof cfg.cascadeSelector === "undefined") patch.cascadeSelector = String(g.selector || "> *");
+				if (Object.keys(patch).length) update(patch);
+			}, [isSelected, cfg.cascade, cfg.cascadeUseGlobal, cfg.cascadeMode, cfg.cascadeStep, cfg.cascadeLimit, cfg.cascadeSelector]);
 
 			return (
 				<>
@@ -281,7 +281,7 @@ export function registerInspector() {
 
 							{cfg.cascade && (
 								<>
-								<ToggleControl label="Use global cascade settings" checked={cfg.cascadeUseGlobal !== false} onChange={onToggleCascadeUseGlobal} />
+									<ToggleControl label="Use global cascade settings" checked={cfg.cascadeUseGlobal !== false} onChange={onToggleCascadeUseGlobal} />
 
 									{cfg.cascadeUseGlobal === false && (
 										<>
@@ -289,13 +289,7 @@ export function registerInspector() {
 
 											<RangeControl label="Limit" value={Number(cfg.cascadeLimit ?? cascadeLimitMeta.min)} min={cascadeLimitMeta.min} max={cascadeLimitMeta.max} step={cascadeLimitMeta.step} onChange={(v) => update({ cascadeLimit: Number(v) })} />
 
-												<TextControl
-													label="Child selector"
-													value={cfg.cascadeSelector || (cascadeSelectorMeta.example || "> *")}
-													onChange={(v) => update({ cascadeSelector: String(v || "").trim() })}
-													help={cascadeSelectorMeta.help || 'CSS selector relative to the block root. Default is "> *".'}
-													maxLength={cascadeSelectorMeta.maxLen || 80}
-												/>
+											<TextControl label="Child selector" value={cfg.cascadeSelector || cascadeSelectorMeta.example || "> *"} onChange={(v) => update({ cascadeSelector: String(v || "").trim() })} help={cascadeSelectorMeta.help || 'CSS selector relative to the block root. Default is "> *".'} maxLength={cascadeSelectorMeta.maxLen || 80} />
 										</>
 									)}
 								</>
@@ -305,7 +299,7 @@ export function registerInspector() {
 				</>
 			);
 		};
-	}, "withSFAnimInspector");
+	}, "withWPInViewInspector");
 
-	wp.hooks.addFilter("editor.BlockEdit", "sf-anim/animation/inspector", withInspector);
+	wp.hooks.addFilter("editor.BlockEdit", "wp-inview/animation/inspector", withInspector);
 }

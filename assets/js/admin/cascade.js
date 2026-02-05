@@ -1,17 +1,17 @@
 (function (w) {
-	const Core = w.SFAnimAdminCore;
+	const Core = w.WPInViewAdminCore;
 	if (!Core) return;
 
 	const Cascade = {};
 
 	Cascade.init = (root) => {
-		const wrap = Core.qs('[data-sf-general-cascade="1"]', root);
+		const wrap = Core.qs('[data-wp-inview-general-cascade="1"]', root);
 		if (!wrap) return;
 
-		const modeSelect = Core.qs('[data-sf-cascade-mode="1"]', wrap);
-		const stepInput = Core.qs('[data-sf-cascade-step="1"]', wrap);
-		const stepWrap = Core.qs('[data-sf-cascade-step-wrap="1"]', wrap);
-		const presets = Core.qs('[data-sf-cascade-presets="1"]', wrap);
+		const modeSelect = Core.qs('[data-wp-inview-cascade-mode="1"]', wrap);
+		const stepInput = Core.qs('[data-wp-inview-cascade-step="1"]', wrap);
+		const stepWrap = Core.qs('[data-wp-inview-cascade-step-wrap="1"]', wrap);
+		const presets = Core.qs('[data-wp-inview-cascade-presets="1"]', wrap);
 
 		const syncModeUi = () => {
 			if (!modeSelect || !stepInput || !stepWrap) return;
@@ -25,11 +25,11 @@
 
 		if (presets && modeSelect && stepInput) {
 			Core.on(presets, "click", (e) => {
-				const btn = e.target && e.target.closest ? e.target.closest("[data-sf-cascade-preset]") : null;
+				const btn = e.target && e.target.closest ? e.target.closest("[data-wp-inview-cascade-preset]") : null;
 				if (!btn) return;
 				e.preventDefault();
 
-				const key = btn.getAttribute("data-sf-cascade-preset") || "";
+				const key = btn.getAttribute("data-wp-inview-cascade-preset") || "";
 				if (key === "useDelay") {
 					modeSelect.value = "useDelay";
 					syncModeUi();
@@ -47,5 +47,5 @@
 		}
 	};
 
-	w.SFAnimAdminCascade = Cascade;
+	w.WPInViewAdminCascade = Cascade;
 })(window);

@@ -1,12 +1,12 @@
-// Base editor-only styles for SF Animation UI
+// Base editor-only styles for WP InView UI
 
-.sf-anim {
+.wp-inview {
 	&__toggle-row {
 		margin-bottom: 12px;
 	}
 }
 
 // Optional: visually hint animated blocks in editor
-.wp-block[data-sf-anim-preview="true"] {
+.wp-block[data-wp-inview-preview="true"] {
 	outline: 1px dashed rgba(0, 0, 0, 0.1);
 }

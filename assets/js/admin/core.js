@@ -12,10 +12,10 @@
 			return Array.from((root || document).querySelectorAll(sel));
 		},
 		getRoot() {
-			return document.querySelector('[data-sf-anim-admin="1"]');
+			return document.querySelector('[data-wp-inview-admin="1"]');
 		},
 		getCtx() {
-			const g = w.SF_ANIM_GLOBALS || {};
+			const g = w.WP_INVIEW_GLOBALS || {};
 			const ui = g.ui && g.ui.animation ? g.ui.animation : {};
 			return { globals: g, ui };
 		},
@@ -30,11 +30,11 @@
 					m.init(root, ctx, this);
 				} catch (e) {
 					// Fail-safe: one module must not kill the whole admin
-					console.error("[SF Animation] Admin module failed:", m && m.name ? m.name : "unknown", e);
+					console.error("[WP InView] Admin module failed:", m && m.name ? m.name : "unknown", e);
 				}
 			});
 		},
 	};
 
-	w.SFAnimAdmin = Admin;
+	w.WPInViewAdmin = Admin;
 })(window);

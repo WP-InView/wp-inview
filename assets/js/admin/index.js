@@ -1,5 +1,5 @@
 (function () {
-	const Admin = window.SFAnimAdmin;
+	const Admin = window.WPInViewAdmin;
 	if (!Admin) return;
 
 	const boot = () => Admin.boot();

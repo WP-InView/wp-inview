@@ -13,7 +13,7 @@ export default function WrapperPanel({ attributes, setAttributes }) {
 	const { preset = "move", useGlobal = true, direction, distance, duration, delay, once = true } = attributes || {};
 
 	return (
-		<PanelBody title="SF Animation (Wrapper)" initialOpen={true}>
+		<PanelBody title="WP InView (Wrapper)" initialOpen={true}>
 			<SelectControl label="Preset" value={preset} options={PRESET_OPTIONS} onChange={(next) => setAttributes({ preset: next })} />
 
 			<ToggleControl label="Use global defaults" checked={useGlobal} onChange={(next) => setAttributes({ useGlobal: next })} />

@@ -3,9 +3,9 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-final class SF_Anim_Settings {
+final class WP_InView_Settings {
 
-	public const OPTION_KEY = 'sf_anim_settings';
+	public const OPTION_KEY = 'wp_inview_settings';
 
 	public static function register(): void {
 		add_action('admin_init', [self::class, 'register_settings']);
@@ -13,25 +13,25 @@ final class SF_Anim_Settings {
 
 	public static function register_settings(): void {
 		register_setting(
-			'sf_anim',
+			'wp_inview',
 			self::OPTION_KEY,
 			[
 				'type'              => 'array',
 				'sanitize_callback' => [self::class, 'sanitize'],
-				'default'           => SF_Anim_Schema::defaults(),
+				'default'           => WP_InView_Schema::defaults(),
 			]
 		);
 	}
 
 	public static function get(): array {
-		$defaults = SF_Anim_Schema::defaults();
+		$defaults = WP_InView_Schema::defaults();
 		$stored   = get_option(self::OPTION_KEY, []);
 		if (! is_array($stored)) {
 			$stored = [];
 		}
 
 		$merged = array_replace_recursive($defaults, $stored);
-		return SF_Anim_Schema::sanitize_settings($merged);
+		return WP_InView_Schema::sanitize_settings($merged);
 	}
 
 	public static function sanitize($input): array {
@@ -39,7 +39,7 @@ final class SF_Anim_Settings {
 			$input = [];
 		}
 
-		$merged = array_replace_recursive(SF_Anim_Schema::defaults(), $input);
-		return SF_Anim_Schema::sanitize_settings($merged);
+		$merged = array_replace_recursive(WP_InView_Schema::defaults(), $input);
+		return WP_InView_Schema::sanitize_settings($merged);
 	}
 }

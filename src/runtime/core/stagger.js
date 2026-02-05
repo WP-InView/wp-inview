@@ -23,7 +23,7 @@ export const prepareStaggerChildren = (el, cfg) => {
 	for (let i = 0; i < kids.length; i++) {
 		const child = kids[i];
 
-		child.classList.add("sf-anim", `sf-anim--preset-${cfg.preset}`);
+		child.classList.add("wp-inview", `wp-inview--preset-${cfg.preset}`);
 		child.classList.remove(CLASS_INVIEW);
 		child.classList.remove(CLASS_READY);
 

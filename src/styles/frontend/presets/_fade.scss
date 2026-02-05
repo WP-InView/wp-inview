@@ -1,24 +1,24 @@
 /* src/styles/frontend/presets/_fade.scss */
 /* Fade should NOT translate. Only opacity transition. */
 
-.sf-anim--preset-fade {
+.wp-inview--preset-fade {
 	/* ensure movement vars are irrelevant */
-	--sf-anim-x: 0px;
-	--sf-anim-y: 0px;
+	--wp-inview-x: 0px;
+	--wp-inview-y: 0px;
 
-	opacity: var(--sf-anim-opacity-from, 0);
+	opacity: var(--wp-inview-opacity-from, 0);
 	transform: none;
 	will-change: opacity;
 }
 
 /* Children-only cascade: do not fade the root container. */
-.sf-anim--preset-fade.sf-anim--cascade-root {
+.wp-inview--preset-fade.wp-inview--cascade-root {
 	opacity: 1;
 	transform: none;
 	will-change: auto;
 }
 
-.sf-anim--preset-fade.sf-anim--inview {
+.wp-inview--preset-fade.wp-inview--inview {
 	opacity: 1;
 	transform: none;
 }

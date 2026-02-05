@@ -5,7 +5,7 @@ import WrapperPanel from "../../ui/panels/WrapperPanel";
 
 export default function Edit({ attributes, setAttributes }) {
 	const blockProps = useBlockProps({
-		className: "sf-anim",
+		className: "wp-inview",
 	});
 
 	// Disallow nesting sf/animation inside sf/animation

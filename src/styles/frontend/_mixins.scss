@@ -1,6 +1,6 @@
-// SF Animation, reusable mixins
+// WP InView, reusable mixins
 
-@mixin sf-anim-reduced-motion {
+@mixin wp-inview-reduced-motion {
 	@media (prefers-reduced-motion: reduce) {
 		@content;
 	}

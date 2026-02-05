@@ -5,7 +5,7 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-final class SF_Anim_Admin {
+final class WP_InView_Admin {
 
 	public static function register(): void {
 		add_action('admin_menu', [self::class, 'register_page']);
@@ -14,42 +14,44 @@ final class SF_Anim_Admin {
 
 	public static function register_page(): void {
 		add_options_page(
-			'SF Animation',
-			'SF Animation',
+			'WP InView',
+			'WP InView',
 			'manage_options',
-			'sf-animation',
+			'wp-inview',
 			[self::class, 'render_page']
 		);
 	}
 
 	public static function enqueue_assets(string $hook): void {
-		if ($hook !== 'settings_page_sf-animation') {
+		$is_plugin_page = isset($_GET['page']) && $_GET['page'] === 'wp-inview';
+
+		if ($hook !== 'settings_page_wp-inview' && ! $is_plugin_page) {
 			return;
 		}
 
 		wp_enqueue_style(
-			'sf-anim-admin',
-			trailingslashit(SF_ANIM_URL) . 'assets/css/admin/admin.css',
+			'wp-inview-admin',
+			trailingslashit(WP_INVIEW_URL) . 'assets/css/admin/admin.css',
 			[],
-			SF_ANIM_VERSION
+			WP_INVIEW_VERSION
 		);
 
-		$base = trailingslashit(SF_ANIM_URL) . 'assets/js/admin/';
+		$base = trailingslashit(WP_INVIEW_URL) . 'assets/js/admin/';
 
-		wp_enqueue_script('sf-anim-admin-core', $base . 'core.js', [], SF_ANIM_VERSION, true);
+		wp_enqueue_script('wp-inview-admin-core', $base . 'core.js', [], WP_INVIEW_VERSION, true);
 
-		wp_enqueue_script('sf-anim-admin-chips', $base . 'chips.js', ['sf-anim-admin-core'], SF_ANIM_VERSION, true);
-		wp_enqueue_script('sf-anim-admin-duration', $base . 'duration.js', ['sf-anim-admin-core'], SF_ANIM_VERSION, true);
-		wp_enqueue_script('sf-anim-admin-switches', $base . 'switches.js', ['sf-anim-admin-core'], SF_ANIM_VERSION, true);
+		wp_enqueue_script('wp-inview-admin-chips', $base . 'chips.js', ['wp-inview-admin-core'], WP_INVIEW_VERSION, true);
+		wp_enqueue_script('wp-inview-admin-duration', $base . 'duration.js', ['wp-inview-admin-core'], WP_INVIEW_VERSION, true);
+		wp_enqueue_script('wp-inview-admin-switches', $base . 'switches.js', ['wp-inview-admin-core'], WP_INVIEW_VERSION, true);
 
-		wp_enqueue_script('sf-anim-admin-index', $base . 'index.js', [
-			'sf-anim-admin-core',
-			'sf-anim-admin-chips',
-			'sf-anim-admin-duration',
-			'sf-anim-admin-switches',
-		], SF_ANIM_VERSION, true);
+		wp_enqueue_script('wp-inview-admin-index', $base . 'index.js', [
+			'wp-inview-admin-core',
+			'wp-inview-admin-chips',
+			'wp-inview-admin-duration',
+			'wp-inview-admin-switches',
+		], WP_INVIEW_VERSION, true);
 
-		wp_localize_script('sf-anim-admin-index', 'SF_ANIM_GLOBALS', SF_Anim_Schema::package());
+		wp_localize_script('wp-inview-admin-index', 'WP_INVIEW_GLOBALS', WP_InView_Schema::package());
 	}
 
 	public static function render_page(): void {
@@ -57,6 +59,6 @@ final class SF_Anim_Admin {
 			return;
 		}
 
-		SF_Anim_Admin_Page::render('sf-animation');
+		WP_InView_Admin_Page::render('wp-inview');
 	}
 }

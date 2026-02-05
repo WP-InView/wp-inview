@@ -3,7 +3,7 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-final class SF_Anim_Schema {
+final class WP_InView_Schema {
 
 	public static function presets_registry(): array {
 		return [
@@ -84,7 +84,7 @@ final class SF_Anim_Schema {
 						'label'      => 'Natural',
 						'desc'       => 'Clear entry into viewport, best default.',
 						'threshold'  => 0.15,
-						'rootMargin' => '0px 0px -10% 0px',
+						'rootMargin' => '0px 0px -6% 0px',
 						'type'       => 'preset',
 					],
 					[
@@ -92,7 +92,7 @@ final class SF_Anim_Schema {
 						'label'      => 'Early bird',
 						'desc'       => 'Starts a bit earlier, feels snappier.',
 						'threshold'  => 0.0,
-						'rootMargin' => '0px 0px -20% 0px',
+						'rootMargin' => '0px 0px -2% 0px',
 						'type'       => 'preset',
 					],
 					[
@@ -100,7 +100,7 @@ final class SF_Anim_Schema {
 						'label'      => 'On focus',
 						'desc'       => 'Triggers when it is more in view.',
 						'threshold'  => 0.4,
-						'rootMargin' => '0px 0px -5% 0px',
+						'rootMargin' => '0px 0px -4% 0px',
 						'type'       => 'preset',
 					],
 					[
@@ -115,8 +115,8 @@ final class SF_Anim_Schema {
 						'key'        => 'late_entrance',
 						'label'      => 'Late entrance',
 						'desc'       => 'Waits longer, more subtle.',
-						'threshold'  => 0.6,
-						'rootMargin' => '0px',
+						'threshold'  => 0.25,
+						'rootMargin' => '0px 0px -8% 0px',
 						'type'       => 'preset',
 					],
 					[

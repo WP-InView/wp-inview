@@ -34,11 +34,11 @@ export const prepareCascade = (rootEl, cfg) => {
 		const el = children[i];
 		if (!(el instanceof HTMLElement)) continue;
 
-		// Do not cascade into nested sf-anim targets.
-		if (el.closest(".sf-anim") && el.closest(".sf-anim") !== rootEl) continue;
-		if (el.classList.contains("sf-anim")) continue;
+		// Do not cascade into nested wp-inview targets.
+		if (el.closest(".wp-inview") && el.closest(".wp-inview") !== rootEl) continue;
+		if (el.classList.contains("wp-inview")) continue;
 
-		el.classList.add("sf-anim", `sf-anim--preset-${cfg.preset}`, "sf-anim--cascade-item");
+		el.classList.add("wp-inview", `wp-inview--preset-${cfg.preset}`, "wp-inview--cascade-item");
 
 		// Each child inherits the same config but gets an incremented delay.
 		const childCfg = { ...cfg, delay: baseDelay + i * step };

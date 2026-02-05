@@ -1,6 +1,6 @@
 export const getAnimElements = (selector) => Array.from(document.querySelectorAll(selector));
 
-export const attr = (el, name) => el.getAttribute(`data-sf-anim-${name}`);
+export const attr = (el, name) => el.getAttribute(`data-wp-inview-${name}`);
 
 export const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 

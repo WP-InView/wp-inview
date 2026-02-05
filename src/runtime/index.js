@@ -10,7 +10,7 @@ import { registerPresets } from "./presets/index.js";
 	if (isBlockedContext()) return;
 	if (prefersReducedMotion()) return;
 
-	const globals = window.SF_ANIM_GLOBALS || {};
+	const globals = window.WP_INVIEW_GLOBALS || {};
 	registerPresets(globals);
 
 	// Select all targets, including nested ones.
@@ -23,11 +23,11 @@ import { registerPresets } from "./presets/index.js";
 		if (!cfg) continue;
 
 		// Base marker (CSS reads vars from this).
-		el.classList.add("sf-anim");
+		el.classList.add("wp-inview");
 
 		if (cfg.cascade === true) {
 			// Children-only cascade: root is NOT animated and must NOT carry preset styles.
-			el.classList.add("sf-anim--cascade-root");
+			el.classList.add("wp-inview--cascade-root");
 
 			const childItems = prepareCascade(el, cfg);
 			for (const item of childItems) {
@@ -38,7 +38,7 @@ import { registerPresets } from "./presets/index.js";
 		}
 
 		// Normal mode: element animates itself.
-		el.classList.add(`sf-anim--preset-${cfg.preset}`);
+		el.classList.add(`wp-inview--preset-${cfg.preset}`);
 
 		prepareElement(el, cfg);
 		items.push({ el, cfg });

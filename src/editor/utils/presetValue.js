@@ -1,4 +1,4 @@
-export const getSfGlobals = () => window.SF_ANIM_GLOBALS || {};
+export const getSfGlobals = () => window.WP_INVIEW_GLOBALS || {};
 
 // Convenience accessors for schema-driven UI.
 export const getUI = () => getSfGlobals()?.ui || {};

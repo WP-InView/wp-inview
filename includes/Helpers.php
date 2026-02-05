@@ -3,13 +3,13 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-final class SF_Anim_Helpers {
+final class WP_InView_Helpers {
 	public static function path(string $rel): string {
-		return SF_ANIM_DIR . ltrim($rel, '/');
+		return WP_INVIEW_DIR . ltrim($rel, '/');
 	}
 
 	public static function url(string $rel): string {
-		return SF_ANIM_URL . ltrim($rel, '/');
+		return WP_INVIEW_URL . ltrim($rel, '/');
 	}
 
 	public static function file_exists(string $rel): bool {

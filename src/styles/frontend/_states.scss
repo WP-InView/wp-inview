@@ -1,12 +1,12 @@
 @import "variables";
 @import "mixins";
 
-.sf-anim {
+.wp-inview {
 	&--ready {
 		transition-property: opacity, transform;
-		transition-duration: var(--sf-anim-duration, #{$sf-anim-default-duration});
-		transition-delay: var(--sf-anim-delay, #{$sf-anim-default-delay});
-		transition-timing-function: var(--sf-anim-easing, #{$sf-anim-default-easing});
+		transition-duration: var(--wp-inview-duration, #{$wp-inview-default-duration});
+		transition-delay: var(--wp-inview-delay, #{$wp-inview-default-delay});
+		transition-timing-function: var(--wp-inview-easing, #{$wp-inview-default-easing});
 	}
 
 	&--inview {
@@ -15,10 +15,10 @@
 	}
 }
 
-@include sf-anim-reduced-motion {
-	.sf-anim,
-	.sf-anim--ready,
-	.sf-anim--inview {
+@include wp-inview-reduced-motion {
+	.wp-inview,
+	.wp-inview--ready,
+	.wp-inview--inview {
 		transition: none !important;
 		opacity: 1 !important;
 		transform: none !important;

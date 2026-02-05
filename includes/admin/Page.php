@@ -1,64 +1,87 @@
 <?php
+	// includes/admin/Page.php
+
 	if (! defined('ABSPATH')) {
 	exit;
 	}
 
 	final class SF_Anim_Admin_Page {
 
-	public static function render(string $slug): void {
-		$tab = self::current_tab();
+	public static function render(string $menu_slug): void {
+		$tabs = self::get_tabs();
+
+		$current_tab = isset($_GET['tab']) ? sanitize_key((string) $_GET['tab']) : 'animation';
+		if (! isset($tabs[$current_tab])) {
+			$current_tab = 'animation';
+		}
 		?>
-<div class="wrap sf-anim-admin" data-sf-anim-admin="1">
-  <div class="sf-anim__header">
-    <div class="sf-anim__brand">
-      <div class="sf-anim__logo">SF</div>
-      <div class="sf-anim__title">
-        <h1 class="sf-anim__h1">SF Animation</h1>
-        <div class="sf-anim__subtitle">Global presets and editor sidebar overrides.</div>
-      </div>
-    </div>
-    <div class="sf-anim__meta">
-      <span class="sf-anim__pill">Version <?php echo esc_html(SF_ANIM_VERSION); ?></span>
-    </div>
-  </div>
-
-  <nav class="nav-tab-wrapper">
-    <a class="nav-tab <?php echo $tab === 'animation' ? 'nav-tab-active' : ''; ?>"
-      href="<?php echo esc_url(self::tab_url($slug, 'animation')); ?>">Animation</a>
-    <a class="nav-tab <?php echo $tab === 'general' ? 'nav-tab-active' : ''; ?>"
-      href="<?php echo esc_url(self::tab_url($slug, 'general')); ?>">General</a>
-    <a class="nav-tab <?php echo $tab === 'transition' ? 'nav-tab-active' : ''; ?>"
-      href="<?php echo esc_url(self::tab_url($slug, 'transition')); ?>">Page transition</a>
-  </nav>
-
+<div class="wrap">
   <form method="post" action="options.php">
-    <?php settings_fields('sf_anim'); ?>
-
     <?php
-    	if ($tab === 'transition') {
-    				SF_Anim_Admin_Tab_Transition::render();
-    			} elseif ($tab === 'general') {
-    				SF_Anim_Admin_Tab_General::render();
-    			} else {
-    				SF_Anim_Admin_Tab_Animation::render();
-    			}
+    	// register_setting() uses group: 'sf_anim'
+    			// option key: 'sf_anim_settings'
+    			settings_fields('sf_anim');
     		?>
 
-    <div class="sf-anim__savebar">
-      <?php submit_button('Save changes', 'primary sf-anim__btn', 'submit', false); ?>
-      <div class="sf-anim__savehelp">Saves global defaults for runtime and editor sidebar.</div>
+    <div class="sf-anim-admin" data-sf-anim-admin="1">
+      <div class="sf-anim-admin__header">
+        <p class="sf-anim-admin__subtitle">Global settings for animations and presets.</p>
+        <h1 class="sf-anim-admin__title">SF Animation</h1>
+      </div>
+
+      <nav class="sf-anim-admin__tabs">
+        <?php foreach ($tabs as $key => $tab): ?>
+        <?php
+        	$url    = admin_url('options-general.php?page=' . $menu_slug . '&tab=' . $key);
+        			$active = ($key === $current_tab) ? ' is-active' : '';
+        		?>
+        <a class="sf-anim-admin__tab<?php echo esc_attr($active); ?>" href="<?php echo esc_url($url); ?>">
+          <?php echo esc_html($tab['label']); ?>
+        </a>
+        <?php endforeach; ?>
+      </nav>
+
+      <div class="sf-anim-admin__content">
+        <?php
+        	$render = $tabs[$current_tab]['render'];
+
+        			if (is_callable($render)) {
+        				call_user_func($render);
+        			} else {
+        				echo '<div class="notice notice-error"><p>Tab renderer not available.</p></div>';
+        			}
+        		?>
+
+        <div class="sf-anim-admin__footer">
+          <?php submit_button(__('Save changes'), 'sf-anim-admin__btn--save primary'); ?>
+        </div>
+      </div>
     </div>
   </form>
 </div>
 <?php
 	}
 
-	private static function current_tab(): string {
-		$tab = isset($_GET['tab']) ? sanitize_key($_GET['tab']) : 'animation';
-		return in_array($tab, ['animation', 'general', 'transition'], true) ? $tab : 'animation';
-	}
-
-	private static function tab_url(string $slug, string $tab): string {
-		return admin_url('options-general.php?page=' . $slug . '&tab=' . $tab);
+	private static function get_tabs(): array {
+		return [
+			'animation'  => [
+				'label'  => 'Animation',
+				'render' => (class_exists('SF_Anim_Admin_Tab_Animation') && method_exists('SF_Anim_Admin_Tab_Animation', 'render'))
+					? [SF_Anim_Admin_Tab_Animation::class, 'render']
+					: null,
+			],
+			'general'    => [
+				'label'  => 'General',
+				'render' => (class_exists('SF_Anim_Admin_Tab_General') && method_exists('SF_Anim_Admin_Tab_General', 'render'))
+					? [SF_Anim_Admin_Tab_General::class, 'render']
+					: null,
+			],
+			'transition' => [
+				'label'  => 'Page transition',
+				'render' => (class_exists('SF_Anim_Admin_Tab_Transition') && method_exists('SF_Anim_Admin_Tab_Transition', 'render'))
+					? [SF_Anim_Admin_Tab_Transition::class, 'render']
+					: null,
+			],
+		];
 	}
 }

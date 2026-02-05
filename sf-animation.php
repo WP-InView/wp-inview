@@ -10,7 +10,9 @@
 if (! defined('ABSPATH')) {
 	exit;
 }
-
+if (! defined('SF_ANIM_FILE')) {
+	define('SF_ANIM_FILE', __FILE__);
+}
 define('SF_ANIM_DIR', plugin_dir_path(__FILE__));
 define('SF_ANIM_URL', plugin_dir_url(__FILE__));
 define('SF_ANIM_VERSION', '0.2.0');
@@ -36,6 +38,7 @@ require_once SF_ANIM_DIR . 'includes/Admin.php';
 
 require_once SF_ANIM_DIR . 'includes/admin/Page.php';
 require_once SF_ANIM_DIR . 'includes/admin/Tabs/Animation.php';
+require_once SF_ANIM_DIR . 'includes/admin/Tabs/General.php';
 require_once SF_ANIM_DIR . 'includes/admin/Tabs/Transition.php';
 
 add_action('plugins_loaded', function () {

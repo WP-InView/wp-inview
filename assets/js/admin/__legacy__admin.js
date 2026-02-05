@@ -222,3 +222,121 @@
 		}
 	})();
 })();
+
+///
+
+// assets/js/admin/admin.js
+(function () {
+	const qsa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+	const setChipActive = (groupEl, value) => {
+		qsa(".sf-anim-chip", groupEl).forEach((chip) => {
+			chip.classList.toggle("is-active", String(chip.dataset.value) === String(value));
+		});
+	};
+
+	const initOpacityGroups = () => {
+		qsa('[data-sf-anim-opacity-group="1"]').forEach((group) => {
+			const hidden = group.querySelector('input[type="hidden"][data-role="opacity-value"]');
+			const customWrap = group.querySelector('[data-role="opacity-custom-wrap"]');
+			const customInput = group.querySelector('input[type="number"][data-role="opacity-custom"]');
+
+			if (!hidden) return;
+
+			const apply = (val) => {
+				hidden.value = val;
+				setChipActive(group, val);
+
+				const isCustom = String(val) === "custom";
+				if (customWrap) customWrap.classList.toggle("sf-anim-hidden", !isCustom);
+
+				if (isCustom && customInput) {
+					// If no value set yet, seed with 0.2
+					if (!customInput.value) customInput.value = "0.2";
+					hidden.value = String(customInput.value);
+				}
+			};
+
+			// initial
+			const current = hidden.value === "" ? "0" : hidden.value;
+			// if current doesn't match any chip, select custom
+			const hasExact = qsa(".sf-anim-chip", group).some((c) => c.dataset.value === String(current));
+			apply(hasExact ? current : "custom");
+
+			qsa(".sf-anim-chip", group).forEach((chip) => {
+				chip.addEventListener("click", (e) => {
+					e.preventDefault();
+					apply(chip.dataset.value);
+				});
+			});
+
+			if (customInput) {
+				customInput.addEventListener("input", () => {
+					const v = String(customInput.value || "").trim();
+					if (v) hidden.value = v;
+				});
+			}
+		});
+	};
+
+	const initEasingGroups = () => {
+		qsa('[data-sf-anim-easing-group="1"]').forEach((group) => {
+			const select = group.querySelector('select[data-role="easing-select"]');
+			const input = group.querySelector('input[type="text"][data-role="easing-custom"]');
+			const wrap = group.querySelector('[data-role="easing-custom-wrap"]');
+			const hidden = group.querySelector('input[type="hidden"][data-role="easing-value"]');
+
+			if (!select || !hidden) return;
+
+			const map = {};
+			qsa("option", select).forEach((opt) => {
+				const key = opt.value;
+				const val = opt.dataset.value;
+				if (val) map[key] = val;
+			});
+
+			const apply = (key) => {
+				const isCustom = String(key) === "custom";
+				if (wrap) wrap.classList.toggle("sf-anim-hidden", !isCustom);
+
+				if (!isCustom) {
+					const presetValue = map[key] || "";
+					if (presetValue) hidden.value = presetValue;
+				} else {
+					const v = String((input && input.value) || "").trim();
+					if (v) hidden.value = v;
+				}
+			};
+
+			select.addEventListener("change", () => apply(select.value));
+
+			if (input) {
+				input.addEventListener("input", () => {
+					if (select.value === "custom") {
+						const v = String(input.value || "").trim();
+						if (v) hidden.value = v;
+					}
+				});
+			}
+
+			// initial: pick matching preset or custom
+			const current = String(hidden.value || "").trim();
+			let matched = null;
+			Object.keys(map).forEach((k) => {
+				if (String(map[k]).trim() === current) matched = k;
+			});
+
+			select.value = matched || "custom";
+
+			// seed custom input from stored value if custom
+			if (select.value === "custom" && input && current) input.value = current;
+
+			apply(select.value);
+		});
+	};
+
+	document.addEventListener("DOMContentLoaded", () => {
+		initOpacityGroups();
+		initEasingGroups();
+	});
+})();

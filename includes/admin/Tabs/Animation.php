@@ -1,246 +1,338 @@
 <?php
+	// includes/admin/Tabs/Animation.php
+
 	if (! defined('ABSPATH')) {
 	exit;
 	}
 
 	final class SF_Anim_Admin_Tab_Animation {
 
+	private static function get_ui_num(array $ui_fields, string $key): array {
+		$field = $ui_fields[$key] ?? [];
+		return is_array($field) ? $field : [];
+	}
+
+	private static function num_attrs(array $field, bool $extended = false): string {
+		$min  = isset($field['min']) ? (float) $field['min'] : null;
+		$max  = null;
+		$step = isset($field['step']) ? (float) $field['step'] : null;
+
+		if ($extended && isset($field['extendedMax'])) {
+			$max = (float) $field['extendedMax'];
+		} elseif (isset($field['max'])) {
+			$max = (float) $field['max'];
+		}
+
+		$out = '';
+		if ($min !== null) {
+			$out .= ' min="' . esc_attr((string) $min) . '"';
+		}
+		if ($max !== null) {
+			$out .= ' max="' . esc_attr((string) $max) . '"';
+		}
+		if ($step !== null) {
+			$out .= ' step="' . esc_attr((string) $step) . '"';
+		}
+		return $out;
+	}
+
+	private static function text_attrs(array $field): string {
+		$maxLen = isset($field['maxLen']) ? (int) $field['maxLen'] : 0;
+		return $maxLen > 0 ? ' maxlength="' . esc_attr((string) $maxLen) . '"' : '';
+	}
+
 	public static function render(): void {
 		$settings = SF_Anim_Settings::get();
-		$ui       = SF_Anim_Schema::ui_schema();
 
-		$uiAnim   = is_array($ui['animation'] ?? null) ? $ui['animation'] : [];
-		$fields   = is_array($uiAnim['fields'] ?? null) ? $uiAnim['fields'] : [];
-		$easing   = is_array($uiAnim['easing'] ?? null) ? $uiAnim['easing'] : [];
-		$triggers = is_array($uiAnim['triggers'] ?? null) ? $uiAnim['triggers'] : [];
+		$presets = $settings['animation']['presets'] ?? [];
+		if (! is_array($presets)) {
+			$presets = [];
+		}
 
-		$presets  = is_array($settings['animation']['presets'] ?? null) ? $settings['animation']['presets'] : [];
-		$defaults = SF_Anim_Schema::defaults();
+		$order = ['move', 'fade'];
+		$keys  = array_values(array_unique(array_merge($order, array_keys($presets))));
+
+		$ui = SF_Anim_Schema::ui_schema();
+
+		$anim_ui       = $ui['animation'] ?? [];
+		$anim_fields   = is_array($anim_ui['fields'] ?? null) ? $anim_ui['fields'] : [];
+		$easing_rows   = is_array($anim_ui['easing'] ?? null) ? $anim_ui['easing'] : [];
+		$trigger_rows  = is_array($anim_ui['triggers'] ?? null) ? $anim_ui['triggers'] : [];
+		$opacity_chips = $anim_fields['opacityFrom']['chips'] ?? [];
+		if (! is_array($opacity_chips)) {
+			$opacity_chips = [];
+		}
+
+		// Numeric field configs from schema (single source of truth).
+		$ui_duration    = self::get_ui_num($anim_fields, 'duration');
+		$ui_delay       = self::get_ui_num($anim_fields, 'delay');
+		$ui_distance    = self::get_ui_num($anim_fields, 'distance');
+		$ui_opacityFrom = self::get_ui_num($anim_fields, 'opacityFrom');
+		$ui_threshold   = self::get_ui_num($anim_fields, 'threshold');
+		$ui_rootMargin  = is_array($anim_fields['rootMargin'] ?? null) ? $anim_fields['rootMargin'] : [];
 
 		?>
-<section class="sf-anim__section" id="sf-anim-module-animation">
-  <div class="sf-anim__section-head">
-    <h2 class="sf-anim__h2">Animation presets</h2>
-    <p class="sf-anim__hint">Global defaults used when a block uses global settings.</p>
+<div class="sf-anim-card-wrap">
+  <div class="sf-anim-card__head">
+    <div>
+      <h2 class="sf-anim-card__title">Animation presets</h2>
+      <p class="sf-anim-card__desc">Global defaults used when a block uses global settings.</p>
+    </div>
   </div>
 
-  <div class="sf-anim__cards">
-    <?php foreach (SF_Anim_Schema::presets_registry() as $presetKey => $presetDef): ?>
+  <div class="sf-anim-row">
+    <?php foreach ($keys as $preset_key): ?>
     <?php
-    	$isMove = $presetKey === 'move';
+    	$p = $presets[$preset_key] ?? [];
+    			if (! is_array($p)) {
+    				$p = [];
+    			}
 
-    			$preset         = is_array($presets[$presetKey] ?? null) ? $presets[$presetKey] : [];
-    			$defaultsPreset = is_array($defaults['defaults']['animation']['presets'][$presetKey] ?? null)
-    				? $defaults['defaults']['animation']['presets'][$presetKey]
-    				: [];
+    			$once = array_key_exists('once', $p) ? (bool) $p['once'] : false;
 
-    			$once = (bool) ($preset['once'] ?? $defaultsPreset['once'] ?? true);
+    			$direction = isset($p['direction']) ? (string) $p['direction'] : 'up';
+    			$distance  = isset($p['distance']) ? (int) $p['distance'] : (int) ($ui_distance['min'] ?? 24);
 
-    			$direction = (string) ($preset['direction'] ?? $defaultsPreset['direction'] ?? 'up');
-    			$distance  = (int) ($preset['distance'] ?? $defaultsPreset['distance'] ?? 24);
+    			$opacityFrom = isset($p['opacityFrom']) ? (string) $p['opacityFrom'] : '0';
+    			$duration    = isset($p['duration']) ? (int) $p['duration'] : (int) ($ui_duration['min'] ?? 650);
+    			$delay       = isset($p['delay']) ? (int) $p['delay'] : (int) ($ui_delay['min'] ?? 0);
 
-    			$opacityFrom = (float) ($preset['opacityFrom'] ?? $defaultsPreset['opacityFrom'] ?? 0);
-    			$duration    = (int) ($preset['duration'] ?? $defaultsPreset['duration'] ?? 650);
-    			$delay       = (int) ($preset['delay'] ?? $defaultsPreset['delay'] ?? 0);
-    			$easingValue = (string) ($preset['easing'] ?? $defaultsPreset['easing'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)');
-    			$threshold   = (float) ($preset['threshold'] ?? $defaultsPreset['threshold'] ?? 0.15);
-    			$rootMargin  = (string) ($preset['rootMargin'] ?? $defaultsPreset['rootMargin'] ?? '0px 0px -10% 0px');
+    			$easing     = isset($p['easing']) ? (string) $p['easing'] : 'cubic-bezier(0.22, 1, 0.36, 1)';
+    			$threshold  = isset($p['threshold']) ? (float) $p['threshold'] : (float) ($ui_threshold['min'] ?? 0.15);
+    			$rootMargin = isset($p['rootMargin']) ? (string) $p['rootMargin'] : (string) ($ui_rootMargin['example'] ?? '0px 0px -10% 0px');
 
-    			$extendedDuration = (bool) ($preset['extendedDuration'] ?? false);
-
-    			$durationMeta   = is_array($fields['duration'] ?? null) ? $fields['duration'] : ['min' => 100, 'max' => 1200, 'extendedMax' => 5000, 'step' => 50];
-    			$delayMeta      = is_array($fields['delay'] ?? null) ? $fields['delay'] : ['min' => 0, 'max' => 5000, 'step' => 50];
-    			$distanceMeta   = is_array($fields['distance'] ?? null) ? $fields['distance'] : ['min' => 0, 'max' => 200, 'step' => 1];
-    			$opacityMeta    = is_array($fields['opacityFrom'] ?? null) ? $fields['opacityFrom'] : ['min' => 0, 'max' => 1, 'step' => 0.05];
-    			$thresholdMeta  = is_array($fields['threshold'] ?? null) ? $fields['threshold'] : ['min' => 0, 'max' => 1, 'step' => 0.05];
-    			$rootMarginHelp = (string) ($fields['rootMargin']['help'] ?? 'IntersectionObserver rootMargin. Example: "0px 0px -10% 0px".');
+    			$title = ($preset_key === 'move') ? 'Move' : (($preset_key === 'fade') ? 'Fade' : strtoupper((string) $preset_key));
     		?>
-    <article class="sf-anim-card" data-sf-anim-card="1" data-sf-preset="<?php echo esc_attr($presetKey); ?>">
-      <header class="sf-anim-card__head">
-        <h3 class="sf-anim-card__title"><?php echo esc_html(ucfirst($presetKey)); ?></h3>
-        <p class="sf-anim-card__desc"><?php echo esc_html((string) ($presetDef['description'] ?? '')); ?></p>
-      </header>
 
-      <div class="sf-anim-card__body">
+    <div class="sf-anim-card" data-sf-anim-card="1" data-sf-preset="<?php echo esc_attr($preset_key); ?>">
+      <div class="sf-anim-card__head">
+        <div>
+          <h3 class="sf-anim-card__title"><?php echo esc_html($title); ?></h3>
+          <p class="sf-anim-card__desc">
+            Applies to blocks using preset <code><?php echo esc_html($preset_key); ?></code>.
+          </p>
+        </div>
+      </div>
 
-        <div class="sf-anim-row">
-          <label class="sf-anim-label">Animate once</label>
-          <div class="sf-anim-toggle">
-            <input type="hidden"
-              name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'once'])); ?>" value="0">
-            <input class="sf-anim-toggle__input" type="checkbox"
-              name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'once'])); ?>" value="1"
-              <?php checked($once); ?>>
-            <span class="sf-anim-toggle__text">Animate once</span>
-            <p class="sf-anim__help">When enabled, the animation runs once per page load. If disabled, it can replay
-              when the element re-enters the viewport.</p>
+      <div class="sf-anim-row">
+
+        <div class="sf-anim-field">
+          <div>
+            <div class="sf-anim-field__label">Animate once</div>
+            <p class="sf-anim-field__help">Run only on first view.</p>
+          </div>
+          <div>
+            <label class="sf-anim-switch">
+              <input type="hidden"
+                name="<?php echo esc_attr("sf_anim_settings[animation][presets][$preset_key][once]"); ?>" value="0" />
+              <input type="checkbox"
+                name="<?php echo esc_attr("sf_anim_settings[animation][presets][$preset_key][once]"); ?>" value="1"
+                <?php checked($once, true); ?> />
+              <span class="sf-anim-switch__control" aria-hidden="true"></span>
+              <span class="sf-anim-switch__text"><?php echo $once ? 'On' : 'Off'; ?></span>
+            </label>
           </div>
         </div>
 
-        <?php if ($isMove): ?>
-        <div class="sf-anim-row sf-anim-row--split">
+        <?php if ($preset_key === 'move'): ?>
+        <div class="sf-anim-field">
           <div>
-            <label class="sf-anim-label">Direction</label>
-            <select class="sf-anim-select"
-              name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'direction'])); ?>">
-              <option value="up" <?php selected($direction, 'up'); ?>>Up</option>
-              <option value="down" <?php selected($direction, 'down'); ?>>Down</option>
-              <option value="left" <?php selected($direction, 'left'); ?>>Left</option>
-              <option value="right" <?php selected($direction, 'right'); ?>>Right</option>
+            <div class="sf-anim-field__label">Direction</div>
+            <p class="sf-anim-field__help">Where the element comes from.</p>
+          </div>
+          <div>
+            <select name="<?php echo esc_attr("sf_anim_settings[animation][presets][$preset_key][direction]"); ?>">
+              <?php
+              	$dirs = ['up' => 'Up', 'down' => 'Down', 'left' => 'Left', 'right' => 'Right'];
+              			foreach ($dirs as $k => $label) {
+              				printf(
+              					'<option value="%s"%s>%s</option>',
+              					esc_attr($k),
+              					selected($direction, $k, false),
+              					esc_html($label)
+              				);
+              			}
+              		?>
             </select>
           </div>
+        </div>
 
+        <div class="sf-anim-field">
           <div>
-            <label class="sf-anim-label">Distance (px)</label>
-            <input class="sf-anim-input" type="number"
-              min="<?php echo esc_attr((string) ($distanceMeta['min'] ?? 0)); ?>"
-              max="<?php echo esc_attr((string) ($distanceMeta['max'] ?? 200)); ?>"
-              step="<?php echo esc_attr((string) ($distanceMeta['step'] ?? 1)); ?>"
-              name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'distance'])); ?>"
-              value="<?php echo esc_attr((string) $distance); ?>">
+            <div class="sf-anim-field__label">Distance</div>
+            <p class="sf-anim-field__help">How far the element moves (px).</p>
+          </div>
+          <div>
+            <input type="number" <?php echo self::num_attrs($ui_distance); ?>
+              name="<?php echo esc_attr("sf_anim_settings[animation][presets][$preset_key][distance]"); ?>"
+              value="<?php echo esc_attr((string) $distance); ?>" />
           </div>
         </div>
         <?php endif; ?>
 
-        <div class="sf-anim-row sf-anim-row--split">
+        <div class="sf-anim-field">
           <div>
-            <label class="sf-anim-label">Opacity from</label>
-            <input class="sf-anim-input" type="number"
-              min="<?php echo esc_attr((string) ($opacityMeta['min'] ?? 0)); ?>"
-              max="<?php echo esc_attr((string) ($opacityMeta['max'] ?? 1)); ?>"
-              step="<?php echo esc_attr((string) ($opacityMeta['step'] ?? 0.05)); ?>"
-              name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'opacityFrom'])); ?>"
-              value="<?php echo esc_attr((string) $opacityFrom); ?>">
+            <div class="sf-anim-field__label">Opacity from</div>
+            <p class="sf-anim-field__help">Pick a start transparency. Custom unlocks manual value.</p>
           </div>
+          <div data-sf-chip-group="opacity">
+            <input type="hidden" data-sf-value="1"
+              name="<?php echo esc_attr("sf_anim_settings[animation][presets][$preset_key][opacityFrom]"); ?>"
+              value="<?php echo esc_attr((string) $opacityFrom); ?>" />
 
-          <div>
-            <label class="sf-anim-label">Duration (ms)</label>
-            <input class="sf-anim-input" type="number" data-sf-duration-input="1"
-              min="<?php echo esc_attr((string) ($durationMeta['min'] ?? 100)); ?>"
-              max="<?php echo esc_attr((string) ($durationMeta['max'] ?? 1200)); ?>"
-              step="<?php echo esc_attr((string) ($durationMeta['step'] ?? 50)); ?>"
-              name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'duration'])); ?>"
-              value="<?php echo esc_attr((string) $duration); ?>">
-          </div>
-        </div>
-
-        <div class="sf-anim-row">
-          <label class="sf-anim-label">Extended duration</label>
-          <div class="sf-anim-toggle">
-            <input type="hidden"
-              name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'extendedDuration'])); ?>"
-              value="0">
-            <input class="sf-anim-toggle__input" type="checkbox" data-sf-extended-duration="1"
-              data-max-default="<?php echo esc_attr((string) ($durationMeta['max'] ?? 1200)); ?>"
-              data-max-extended="<?php echo esc_attr((string) ($durationMeta['extendedMax'] ?? 5000)); ?>"
-              name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'extendedDuration'])); ?>"
-              value="1" <?php checked($extendedDuration); ?>>
-            <span class="sf-anim-toggle__text">Allow up to
-              <?php echo esc_html((string) ($durationMeta['extendedMax'] ?? 5000)); ?>ms</span>
-          </div>
-        </div>
-
-        <div class="sf-anim-row">
-          <label class="sf-anim-label">Delay (ms)</label>
-          <input class="sf-anim-input" type="number" min="<?php echo esc_attr((string) ($delayMeta['min'] ?? 0)); ?>"
-            max="<?php echo esc_attr((string) ($delayMeta['max'] ?? 5000)); ?>"
-            step="<?php echo esc_attr((string) ($delayMeta['step'] ?? 50)); ?>"
-            name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'delay'])); ?>"
-            value="<?php echo esc_attr((string) $delay); ?>">
-        </div>
-
-        <div class="sf-anim-row">
-          <label class="sf-anim-label">Easing</label>
-          <select class="sf-anim-select" data-sf-easing-select="1">
-            <?php foreach ($easing as $row): ?>
-            <?php if (($row['type'] ?? '') !== 'preset') {
-            				continue;
-            			}
-            		?>
-            <option value="<?php echo esc_attr((string) ($row['value'] ?? '')); ?>">
-              <?php echo esc_html((string) ($row['label'] ?? '')); ?></option>
-            <?php endforeach; ?>
-            <option value="__custom__">Custom…</option>
-          </select>
-
-          <div data-sf-easing-custom-wrap="1" style="display:none; margin-top:8px;">
-            <input class="sf-anim-input" data-sf-easing-input="1" type="text"
-              name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'easing'])); ?>"
-              value="<?php echo esc_attr($easingValue); ?>">
-            <p class="sf-anim__help">Example: cubic-bezier(0.2, 0.9, 0.2, 1)</p>
-          </div>
-
-          <input type="hidden"
-            name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'easing'])); ?>"
-            value="<?php echo esc_attr($easingValue); ?>" data-sf-easing-input="1">
-        </div>
-
-        <div class="sf-anim-row">
-          <label class="sf-anim-label">Trigger</label>
-          <select class="sf-anim-select" data-sf-trigger-select="1">
-            <?php foreach ($triggers as $row): ?>
-            <?php if (($row['type'] ?? '') !== 'preset') {
-            				continue;
-            			}
-            		?>
-            <option value="<?php echo esc_attr((string) ($row['key'] ?? '')); ?>">
-              <?php echo esc_html((string) ($row['label'] ?? '')); ?></option>
-            <?php endforeach; ?>
-            <option value="__custom__">Custom…</option>
-          </select>
-
-          <div data-sf-trigger-custom-wrap="1" style="display:none; margin-top:8px;">
-            <div class="sf-anim-row sf-anim-row--split" style="margin:0;">
-              <div>
-                <label class="sf-anim-label">Threshold</label>
-                <input class="sf-anim-input" data-sf-trigger-threshold="1" type="number"
-                  min="<?php echo esc_attr((string) ($thresholdMeta['min'] ?? 0)); ?>"
-                  max="<?php echo esc_attr((string) ($thresholdMeta['max'] ?? 1)); ?>"
-                  step="<?php echo esc_attr((string) ($thresholdMeta['step'] ?? 0.05)); ?>"
-                  name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'threshold'])); ?>"
-                  value="<?php echo esc_attr((string) $threshold); ?>">
+            <div class="sf-anim-chips">
+              <?php foreach ($opacity_chips as $chip): ?>
+              <div class="sf-anim-chip" data-value="<?php echo esc_attr((string) ($chip['value'] ?? '')); ?>">
+                <span class="sf-anim-chip__dot" aria-hidden="true"></span>
+                <span><?php echo esc_html((string) ($chip['label'] ?? '')); ?></span>
               </div>
-              <div>
-                <label class="sf-anim-label">Root margin</label>
-                <input class="sf-anim-input" data-sf-trigger-rootMargin="1" type="text"
-                  name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'rootMargin'])); ?>"
-                  value="<?php echo esc_attr($rootMargin); ?>">
+              <?php endforeach; ?>
+            </div>
+
+            <div class="sf-anim-inline" data-sf-custom-wrap="1">
+              <input type="number" <?php echo self::num_attrs($ui_opacityFrom); ?> data-sf-custom-input="1"
+                value="<?php echo esc_attr((string) $opacityFrom); ?>" />
+              <div class="sf-anim-field__help">Example: 0.35</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sf-anim-field">
+          <div>
+            <div class="sf-anim-field__label">Duration</div>
+            <p class="sf-anim-field__help">Animation time (ms).</p>
+          </div>
+          <div class="sf-anim-inline">
+            <input type="number" <?php echo self::num_attrs($ui_duration, true); ?> data-sf-duration-input="1"
+              name="<?php echo esc_attr("sf_anim_settings[animation][presets][$preset_key][duration]"); ?>"
+              value="<?php echo esc_attr((string) $duration); ?>" />
+          </div>
+        </div>
+
+        <div class="sf-anim-field">
+          <div>
+            <div class="sf-anim-field__label">Delay</div>
+            <p class="sf-anim-field__help">Wait before starting (ms).</p>
+          </div>
+          <div>
+            <input type="number" <?php echo self::num_attrs($ui_delay); ?>
+              name="<?php echo esc_attr("sf_anim_settings[animation][presets][$preset_key][delay]"); ?>"
+              value="<?php echo esc_attr((string) $delay); ?>" />
+          </div>
+        </div>
+
+        <div class="sf-anim-field">
+          <div>
+            <div class="sf-anim-field__label">Easing</div>
+            <p class="sf-anim-field__help">Pick a feel. Custom unlocks the curve input.</p>
+          </div>
+          <div data-sf-chip-group="easing">
+            <input type="hidden" data-sf-value="1"
+              name="<?php echo esc_attr("sf_anim_settings[animation][presets][$preset_key][easing]"); ?>"
+              value="<?php echo esc_attr((string) $easing); ?>" />
+
+            <div class="sf-anim-chips">
+              <?php foreach ($easing_rows as $row): ?>
+              <?php
+              	$type = is_string($row['type'] ?? null) ? (string) $row['type'] : 'preset';
+              			if ($type === 'custom') {
+              				continue;
+              			}
+              			$val = (string) ($row['value'] ?? '');
+              			$lbl = (string) ($row['label'] ?? 'Preset');
+              		?>
+              <div class="sf-anim-chip" data-value="<?php echo esc_attr($val); ?>">
+                <span class="sf-anim-chip__dot" aria-hidden="true"></span>
+                <span><?php echo esc_html($lbl); ?></span>
+              </div>
+              <?php endforeach; ?>
+
+              <div class="sf-anim-chip" data-value="custom">
+                <span class="sf-anim-chip__dot" aria-hidden="true"></span>
+                <span>Custom…</span>
               </div>
             </div>
-            <p class="sf-anim__help"><?php echo esc_html($rootMarginHelp); ?></p>
-          </div>
 
-          <input type="hidden"
-            name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'threshold'])); ?>"
-            value="<?php echo esc_attr((string) $threshold); ?>" data-sf-trigger-threshold="1">
-          <input type="hidden"
-            name="<?php echo esc_attr(self::opt_name(['animation', 'presets', $presetKey, 'rootMargin'])); ?>"
-            value="<?php echo esc_attr($rootMargin); ?>" data-sf-trigger-rootMargin="1">
+            <div class="sf-anim-inline" data-sf-custom-wrap="1">
+              <input type="text" data-sf-custom-input="1" value="<?php echo esc_attr((string) $easing); ?>"
+                placeholder="cubic-bezier(0.22, 1, 0.36, 1)" <?php echo self::text_attrs(['maxLen' => 120]); ?> />
+            </div>
+
+            <p class="sf-anim-field__help sf-anim-field__help--spaced">
+              Tip: if you don’t know what to pick, choose <strong>Smooth</strong>.
+            </p>
+          </div>
         </div>
 
-        <div class="sf-anim-row">
-          <label class="sf-anim-label">Preview</label>
-          <div class="sf-anim-preview" data-sf-preview="1">
-            <div class="sf-anim-preview__stage">
-              <div class="sf-anim-preview__item">Preview</div>
+        <div class="sf-anim-field">
+          <div>
+            <div class="sf-anim-field__label">Trigger</div>
+            <p class="sf-anim-field__help">Choose when the animation starts. Custom unlocks manual values.</p>
+          </div>
+
+          <div data-sf-chip-group="trigger">
+            <div class="sf-anim-chips">
+              <?php foreach ($trigger_rows as $row): ?>
+              <?php
+              	$type = is_string($row['type'] ?? null) ? (string) $row['type'] : 'preset';
+              			if ($type !== 'preset') {
+              				continue;
+              			}
+
+              			$key = is_string($row['key'] ?? null) ? (string) $row['key'] : '';
+              			$lbl = is_string($row['label'] ?? null) ? (string) $row['label'] : 'Preset';
+              			if (! $key) {
+              				continue;
+              			}
+              		?>
+              <div class="sf-anim-chip" data-key="<?php echo esc_attr($key); ?>">
+                <span class="sf-anim-chip__dot" aria-hidden="true"></span>
+                <span><?php echo esc_html($lbl); ?></span>
+              </div>
+              <?php endforeach; ?>
+
+              <div class="sf-anim-chip" data-key="custom">
+                <span class="sf-anim-chip__dot" aria-hidden="true"></span>
+                <span>Custom…</span>
+              </div>
             </div>
-            <button type="button" class="button" data-sf-preview-replay="1">Replay</button>
+
+            <div class="sf-anim-row" data-sf-custom-wrap="1">
+              <div class="sf-anim-field">
+                <div>
+                  <div class="sf-anim-field__label">Trigger threshold</div>
+                  <p class="sf-anim-field__help">How much needs to be visible (0–1).</p>
+                </div>
+                <div>
+                  <input type="number" <?php echo self::num_attrs($ui_threshold); ?> data-sf-trigger-threshold="1"
+                    name="<?php echo esc_attr("sf_anim_settings[animation][presets][$preset_key][threshold]"); ?>"
+                    value="<?php echo esc_attr((string) $threshold); ?>" />
+                </div>
+              </div>
+
+              <div class="sf-anim-field">
+                <div>
+                  <div class="sf-anim-field__label">Root margin</div>
+                  <p class="sf-anim-field__help">Example:
+                    <code><?php echo esc_html((string) ($ui_rootMargin['example'] ?? '0px 0px -10% 0px')); ?></code>.
+                  </p>
+                </div>
+                <div>
+                  <input type="text" <?php echo self::text_attrs($ui_rootMargin); ?> data-sf-trigger-rootMargin="1"
+                    name="<?php echo esc_attr("sf_anim_settings[animation][presets][$preset_key][rootMargin]"); ?>"
+                    value="<?php echo esc_attr((string) $rootMargin); ?>"
+                    placeholder="<?php echo esc_attr((string) ($ui_rootMargin['example'] ?? '0px 0px -10% 0px')); ?>" />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
       </div>
-    </article>
+    </div>
     <?php endforeach; ?>
   </div>
-</section>
+</div>
 <?php
-	}
-
-	private static function opt_name(array $path): string {
-		$out = SF_Anim_Settings::OPTION_KEY;
-		foreach ($path as $p) {
-			$out .= '[' . (string) $p . ']';
-		}
-		return $out;
-	}
+}
 }

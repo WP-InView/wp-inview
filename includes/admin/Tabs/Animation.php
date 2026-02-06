@@ -49,7 +49,7 @@
 			$presets = [];
 		}
 
-		$order = ['move', 'fade'];
+		$order = ['move', 'fade', 'zoom'];
 		$keys  = array_values(array_unique(array_merge($order, array_keys($presets))));
 
 		$ui = WP_InView_Schema::ui_schema();
@@ -67,6 +67,9 @@
 		$ui_duration    = self::get_ui_num($anim_fields, 'duration');
 		$ui_delay       = self::get_ui_num($anim_fields, 'delay');
 		$ui_distance    = self::get_ui_num($anim_fields, 'distance');
+		$ui_scaleFrom   = self::get_ui_num($anim_fields, 'scaleFrom');
+		$ui_rubberMode  = is_array($anim_fields['rubberMode'] ?? null) ? $anim_fields['rubberMode'] : [];
+		$ui_rubberAmp   = self::get_ui_num($anim_fields, 'rubberAmp');
 		$ui_opacityFrom = self::get_ui_num($anim_fields, 'opacityFrom');
 		$ui_threshold   = self::get_ui_num($anim_fields, 'threshold');
 		$ui_rootMargin  = is_array($anim_fields['rootMargin'] ?? null) ? $anim_fields['rootMargin'] : [];
@@ -93,6 +96,17 @@
     			$direction = isset($p['direction']) ? (string) $p['direction'] : 'up';
     			$distance  = isset($p['distance']) ? (int) $p['distance'] : (int) ($ui_distance['min'] ?? 24);
 
+    			$zoomMode   = isset($p['zoomMode']) ? (string) $p['zoomMode'] : 'in';
+    			$scaleFrom  = isset($p['scaleFrom']) ? (float) $p['scaleFrom'] : 0.85;
+    			$rubberMode = isset($p['rubberMode']) ? (string) $p['rubberMode'] : 'off';
+    			$rubberAmp  = isset($p['rubberAmp']) ? (float) $p['rubberAmp'] : 0.035;
+    			$rubberBool = isset($p['rubber']) ? (bool) $p['rubber'] : false;
+
+    			// Keep backward compatibility. Rubber bool is derived from rubberMode.
+    			if ($preset_key === 'zoom') {
+    				$rubberBool = ($rubberMode !== 'off');
+    			}
+
     			$opacityFrom = isset($p['opacityFrom']) ? (string) $p['opacityFrom'] : '0';
     			$duration    = isset($p['duration']) ? (int) $p['duration'] : (int) ($ui_duration['min'] ?? 650);
     			$delay       = isset($p['delay']) ? (int) $p['delay'] : (int) ($ui_delay['min'] ?? 0);
@@ -101,7 +115,7 @@
     			$threshold  = isset($p['threshold']) ? (float) $p['threshold'] : (float) ($ui_threshold['min'] ?? 0.15);
     			$rootMargin = isset($p['rootMargin']) ? (string) $p['rootMargin'] : (string) ($ui_rootMargin['example'] ?? '0px 0px -10% 0px');
 
-    			$title = ($preset_key === 'move') ? 'Move' : (($preset_key === 'fade') ? 'Fade' : strtoupper((string) $preset_key));
+    			$title = ($preset_key === 'move') ? 'Move' : (($preset_key === 'fade') ? 'Fade' : (($preset_key === 'zoom') ? 'Zoom' : strtoupper((string) $preset_key)));
     		?>
 
     <div class="wp-inview-card" data-wp-inview-card="1" data-wp-inview-preset="<?php echo esc_attr($preset_key); ?>">
@@ -166,6 +180,95 @@
             <input type="number" <?php echo self::num_attrs($ui_distance); ?>
               name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][distance]"); ?>"
               value="<?php echo esc_attr((string) $distance); ?>" />
+          </div>
+        </div>
+        <?php endif; ?>
+
+        <?php if ($preset_key === 'zoom'): ?>
+        <div class="wp-inview-field">
+          <div>
+            <div class="wp-inview-field__label">Zoom mode</div>
+            <p class="wp-inview-field__help">In starts below 1, Out starts above 1. Always ends at 1.</p>
+          </div>
+          <div>
+            <select data-wp-inview-zoom-mode="1"
+              name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][zoomMode]"); ?>">
+              <?php
+              	$modes = ['in' => 'Zoom in', 'out' => 'Zoom out'];
+              			foreach ($modes as $k => $label) {
+              				printf(
+              					'<option value="%s"%s>%s</option>',
+              					esc_attr($k),
+              					selected($zoomMode, $k, false),
+              					esc_html($label)
+              				);
+              			}
+              		?>
+            </select>
+          </div>
+        </div>
+
+        <div class="wp-inview-field">
+          <div>
+            <div class="wp-inview-field__label">Scale start</div>
+            <p class="wp-inview-field__help">Shown as percent. Stored as scale. Example: 92% equals 0.92.</p>
+          </div>
+          <div class="wp-inview-inline" data-wp-inview-scale-wrap="1">
+            <input type="hidden" data-wp-inview-scale-value="1"
+              name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][scaleFrom]"); ?>"
+              value="<?php echo esc_attr((string) $scaleFrom); ?>" />
+
+            <input type="number" data-wp-inview-scale-percent="1"
+              value="<?php echo esc_attr((string) round($scaleFrom * 100)); ?>" min="50" max="150" step="1" />
+            <span class="wp-inview-suffix">%</span>
+            <span class="wp-inview-field__help">Saved as <code
+                data-wp-inview-scale-readout="1"><?php echo esc_html(number_format((float) $scaleFrom, 2, '.', '')); ?></code></span>
+          </div>
+        </div>
+
+        <div class="wp-inview-field">
+          <div>
+            <div class="wp-inview-field__label">Rubber</div>
+            <p class="wp-inview-field__help">Adds a small overshoot at the end. Custom unlocks amplitude.</p>
+          </div>
+
+          <div data-wp-inview-chip-group="rubber">
+            <input type="hidden" data-wp-inview-value="1"
+              name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][rubberMode]"); ?>"
+              value="<?php echo esc_attr((string) $rubberMode); ?>" />
+
+            <input type="hidden" data-wp-inview-rubber-amp="1"
+              name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][rubberAmp]"); ?>"
+              value="<?php echo esc_attr((string) $rubberAmp); ?>" />
+
+            <input type="hidden" data-wp-inview-rubber-bool="1"
+              name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][rubber]"); ?>"
+              value="<?php echo esc_attr($rubberBool ? '1' : '0'); ?>" />
+
+            <div class="wp-inview-chips">
+              <?php
+              	$rubberChips = is_array($ui_rubberMode['chips'] ?? null) ? $ui_rubberMode['chips'] : [];
+              			foreach ($rubberChips as $chip) {
+              				$val = (string) ($chip['value'] ?? '');
+              				$lbl = (string) ($chip['label'] ?? '');
+              				if ($val === '' || $lbl === '') {
+              					continue;
+              				}
+              				printf(
+              					'<div class="wp-inview-chip" data-key="%s"><span class="wp-inview-chip__dot" aria-hidden="true"></span><span>%s</span></div>',
+              					esc_attr($val),
+              					esc_html($lbl)
+              				);
+              			}
+              		?>
+            </div>
+
+            <div class="wp-inview-inline" data-wp-inview-custom-wrap="1">
+              <input type="number" data-wp-inview-rubber-amp-percent="1"
+                value="<?php echo esc_attr((string) round($rubberAmp * 1000) / 10); ?>" min="0" max="10" step="0.5" />
+              <span class="wp-inview-suffix">%</span>
+              <span class="wp-inview-field__help">Example: 3.5% equals 0.035</span>
+            </div>
           </div>
         </div>
         <?php endif; ?>

@@ -40,7 +40,9 @@ final class WP_InView_Schema {
 				'fields'      => [
 					'once'        => ['type' => 'bool', 'default' => true],
 					'zoomMode'    => ['type' => 'string', 'default' => 'in'],
-					'scaleFrom'   => ['type' => 'float', 'default' => 0.85],
+					'scaleFrom'   => ['type' => 'float', 'default' => 0.9],
+					'rubberMode'  => ['type' => 'string', 'default' => 'off'],
+					'rubberAmp'   => ['type' => 'float', 'default' => 0.035],
 					'rubber'      => ['type' => 'bool', 'default' => false],
 					'opacityFrom' => ['type' => 'float', 'default' => 0],
 					'duration'    => ['type' => 'int', 'default' => 650],
@@ -62,13 +64,36 @@ final class WP_InView_Schema {
 					'distance'    => ['min' => 0, 'max' => 200, 'step' => 1],
 					'zoomMode'    => ['allowed' => ['in', 'out']],
 					'scaleFrom'   => [
-						// UI will clamp per mode. This is the safe overall range.
-						'min'  => 0.05,
-						'max'  => 3.0,
-						'step' => 0.01,
+						// UI clamps per mode.
+						// This is the safe overall range for storage.
+						'min'   => 0.05,
+						'max'   => 3.0,
+						'step'  => 0.01,
+						'modes' => [
+							'in'  => ['min' => 0.75, 'max' => 0.99],
+							'out' => ['min' => 1.01, 'max' => 1.25],
+						],
 					],
-					'rubber'      => [
-						'help' => 'Adds a subtle overshoot. Use sparingly.',
+					'rubberMode'  => [
+						'allowed' => ['off', 'soft', 'medium', 'hard', 'custom'],
+						'chips'   => [
+							['label' => 'Off', 'value' => 'off'],
+							['label' => 'Soft', 'value' => 'soft'],
+							['label' => 'Medium', 'value' => 'medium'],
+							['label' => 'Hard', 'value' => 'hard'],
+							['label' => 'Custom…', 'value' => 'custom'],
+						],
+						'help'    => 'Adds an overshoot finish. Use sparingly.',
+					],
+					'rubberAmp'   => [
+						'min'   => 0,
+						'max'   => 0.1,
+						'step'  => 0.005,
+						'chips' => [
+							['label' => 'Soft', 'value' => '0.02'],
+							['label' => 'Medium', 'value' => '0.035'],
+							['label' => 'Hard', 'value' => '0.055'],
+						],
 					],
 					'opacityFrom' => [
 						'min'   => 0,
@@ -111,23 +136,12 @@ final class WP_InView_Schema {
 					['key' => 'late_entrance', 'label' => 'Late entrance', 'desc' => 'Waits longer, more subtle.', 'threshold' => 0, 'rootMargin' => '0px 0px -8% 0px', 'type' => 'preset'],
 					['key' => 'custom', 'label' => 'Custom…', 'desc' => 'Set values manually.', 'threshold' => 0.15, 'rootMargin' => '0px 0px -10% 0px', 'type' => 'custom'],
 				],
-				'cascade'  => [
-					'fields' => [
-						'mode'     => ['allowed' => ['useDelay', 'fixed']],
-						'step'     => ['min' => 0, 'max' => 2000, 'step' => 10],
-						'limit'    => ['min' => 1, 'max' => 200, 'step' => 1],
-						'selector' => [
-							'help'    => 'CSS selector relative to the block root. Default is "> *".',
-							'example' => '> *',
-							'maxLen'  => 80,
-						],
-					],
-				],
 			],
 			'pageTransition' => [
 				'fields' => [
-					'variant'  => ['allowed' => ['fade']],
-					'duration' => ['min' => 100, 'max' => 2000, 'step' => 50],
+					'variant'  => ['allowed' => ['fade', 'slide'], 'default' => 'fade'],
+					'duration' => ['min' => 100, 'max' => 4000, 'step' => 50],
+					'easing'   => ['default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
 				],
 			],
 		];
@@ -137,7 +151,6 @@ final class WP_InView_Schema {
 		$out = [
 			'animation'      => [
 				'presets' => [],
-				// Children-only cascade defaults (global parameters).
 				'cascade' => [
 					'mode'     => 'useDelay',
 					'step'     => 120,
@@ -153,8 +166,9 @@ final class WP_InView_Schema {
 		];
 
 		foreach (self::presets_registry() as $presetKey => $presetDef) {
+			$fields                                  = is_array($presetDef['fields'] ?? null) ? $presetDef['fields'] : [];
 			$out['animation']['presets'][$presetKey] = [];
-			foreach (($presetDef['fields'] ?? []) as $fieldKey => $fieldDef) {
+			foreach ($fields as $fieldKey => $fieldDef) {
 				$out['animation']['presets'][$presetKey][$fieldKey] = $fieldDef['default'] ?? null;
 			}
 		}
@@ -162,9 +176,6 @@ final class WP_InView_Schema {
 		return $out;
 	}
 
-	/**
-	 * Convenience bundle for consumers that want both runtime defaults and UI metadata.
-	 */
 	public static function package(): array {
 		return [
 			'defaults' => self::defaults(),
@@ -172,52 +183,36 @@ final class WP_InView_Schema {
 		];
 	}
 
-	private static function trigger_presets_map(): array {
-		$ui   = self::ui_schema();
-		$list = $ui['animation']['triggers'] ?? [];
+	private static function resolve_trigger_override(array $src): array {
+		$trigger = isset($src['triggerPreset']) ? trim((string) $src['triggerPreset']) : '';
+		if (! $trigger || $trigger === 'custom') {
+			return [null, null];
+		}
 
-		$out = [];
-		foreach ($list as $row) {
-			$key = (string) ($row['key'] ?? '');
-			if ($key === '' || ($row['type'] ?? '') === 'custom') {
+		$ui   = self::ui_schema();
+		$rows = $ui['animation']['triggers'] ?? [];
+		if (! is_array($rows)) {
+			return [null, null];
+		}
+
+		foreach ($rows as $row) {
+			if (! is_array($row)) {
 				continue;
 			}
-			$out[$key] = [
-				'threshold'  => (float) ($row['threshold'] ?? 0.15),
-				'rootMargin' => (string) ($row['rootMargin'] ?? '0px 0px -10% 0px'),
-			];
+			$type = (string) ($row['type'] ?? '');
+			$key  = (string) ($row['key'] ?? '');
+			if ($type !== 'preset' || $key !== $trigger) {
+				continue;
+			}
+			$thr = array_key_exists('threshold', $row) ? (float) $row['threshold'] : null;
+			$rm  = array_key_exists('rootMargin', $row) ? (string) $row['rootMargin'] : null;
+			return [$thr, $rm];
 		}
-		return $out;
+
+		return [null, null];
 	}
 
-	/**
-	 * UI-only field. If preset selected, force threshold/rootMargin to preset values.
-	 * Returns [$thresholdOverride, $rootMarginOverride] or [null, null] if no override.
-	 */
-	private static function resolve_trigger_override(array $src): array {
-		$key = isset($src['_triggerPreset']) && is_string($src['_triggerPreset'])
-			? trim($src['_triggerPreset'])
-			: '';
-
-		if ($key === '' || $key === 'custom') {
-			return [null, null];
-		}
-
-		$map = self::trigger_presets_map();
-		if (! isset($map[$key])) {
-			return [null, null];
-		}
-
-		return [
-			(float) ($map[$key]['threshold'] ?? 0.15),
-			(string) ($map[$key]['rootMargin'] ?? '0px 0px -10% 0px'),
-		];
-	}
-
-	/**
-	 * Normalize a single preset settings array, enforcing types, defaults and UI trigger presets.
-	 */
-	public static function normalize_preset_settings(string $presetKey, array $src, array $fallback = []): array {
+	private static function normalize_preset_settings(string $presetKey, array $src, array $fallback = []): array {
 		$registry = self::presets_registry();
 		$def      = $registry[$presetKey] ?? null;
 		$fields   = is_array($def['fields'] ?? null) ? $def['fields'] : [];
@@ -325,6 +320,7 @@ final class WP_InView_Schema {
 
 		return $out;
 	}
+
 	public static function sanitize_settings(array $src): array {
 		// Backward-compatible alias.
 		return self::normalize_settings($src);

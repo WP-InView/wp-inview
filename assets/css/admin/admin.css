@@ -30,6 +30,16 @@
 	color: inherit;
 }
 
+.wp-inview-field select:hover,
+.wp-inview-field select:focus {
+	color: var(--wp-inview-text);
+}
+
+.wp-inview-field option {
+	background: var(--wp-inview-bg);
+	color: var(--wp-inview-text);
+}
+
 .wp-inview-admin * {
 	box-sizing: border-box;
 }

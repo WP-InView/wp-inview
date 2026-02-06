@@ -1,4 +1,6 @@
 <?php
+// includes/Schema.php
+
 if (! defined('ABSPATH')) {
 	exit;
 }
@@ -8,7 +10,7 @@ final class WP_InView_Schema {
 	public static function presets_registry(): array {
 		return [
 			'move' => [
-				'description' => 'Move + fade-in from a direction.',
+				'description' => 'Move + fade-in (directional translate).',
 				'fields'      => [
 					'once'        => ['type' => 'bool', 'default' => true],
 					'direction'   => ['type' => 'string', 'default' => 'up'],
@@ -19,11 +21,10 @@ final class WP_InView_Schema {
 					'easing'      => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
 					'threshold'   => ['type' => 'float', 'default' => 0.15],
 					'rootMargin'  => ['type' => 'string', 'default' => '0px 0px -10% 0px'],
-
 				],
 			],
 			'fade' => [
-				'description' => 'Fade-in only.',
+				'description' => 'Fade-in only (no translate).',
 				'fields'      => [
 					'once'        => ['type' => 'bool', 'default' => true],
 					'opacityFrom' => ['type' => 'float', 'default' => 0],
@@ -32,7 +33,21 @@ final class WP_InView_Schema {
 					'easing'      => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
 					'threshold'   => ['type' => 'float', 'default' => 0.15],
 					'rootMargin'  => ['type' => 'string', 'default' => '0px 0px -10% 0px'],
-
+				],
+			],
+			'zoom' => [
+				'description' => 'Zoom + fade-in with optional rubber finish.',
+				'fields'      => [
+					'once'        => ['type' => 'bool', 'default' => true],
+					'zoomMode'    => ['type' => 'string', 'default' => 'in'],
+					'scaleFrom'   => ['type' => 'float', 'default' => 0.85],
+					'rubber'      => ['type' => 'bool', 'default' => false],
+					'opacityFrom' => ['type' => 'float', 'default' => 0],
+					'duration'    => ['type' => 'int', 'default' => 650],
+					'delay'       => ['type' => 'int', 'default' => 0],
+					'easing'      => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
+					'threshold'   => ['type' => 'float', 'default' => 0.15],
+					'rootMargin'  => ['type' => 'string', 'default' => '0px 0px -10% 0px'],
 				],
 			],
 		];
@@ -45,6 +60,16 @@ final class WP_InView_Schema {
 					'duration'    => ['min' => 100, 'max' => 6000, 'step' => 50],
 					'delay'       => ['min' => 0, 'max' => 5000, 'step' => 50],
 					'distance'    => ['min' => 0, 'max' => 200, 'step' => 1],
+					'zoomMode'    => ['allowed' => ['in', 'out']],
+					'scaleFrom'   => [
+						// UI will clamp per mode. This is the safe overall range.
+						'min'  => 0.05,
+						'max'  => 3.0,
+						'step' => 0.01,
+					],
+					'rubber'      => [
+						'help' => 'Adds a subtle overshoot. Use sparingly.',
+					],
 					'opacityFrom' => [
 						'min'   => 0,
 						'max'   => 1,
@@ -79,54 +104,12 @@ final class WP_InView_Schema {
 					['key' => 'custom', 'label' => 'Custom…', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'custom'],
 				],
 				'triggers' => [
-					[
-						'key'        => 'natural',
-						'label'      => 'Natural',
-						'desc'       => 'Clear entry into viewport, best default.',
-						'threshold'  => 0.15,
-						'rootMargin' => '0px 0px -6% 0px',
-						'type'       => 'preset',
-					],
-					[
-						'key'        => 'early_bird',
-						'label'      => 'Early bird',
-						'desc'       => 'Starts a bit earlier, feels snappier.',
-						'threshold'  => 0.0,
-						'rootMargin' => '0px 0px -2% 0px',
-						'type'       => 'preset',
-					],
-					[
-						'key'        => 'on_focus',
-						'label'      => 'On focus',
-						'desc'       => 'Triggers when it is more in view.',
-						'threshold'  => 0.4,
-						'rootMargin' => '0px 0px -4% 0px',
-						'type'       => 'preset',
-					],
-					[
-						'key'        => 'just_in_time',
-						'label'      => 'Just in time',
-						'desc'       => 'Triggers exactly on entry, very predictable.',
-						'threshold'  => 0.0,
-						'rootMargin' => '0px',
-						'type'       => 'preset',
-					],
-					[
-						'key'        => 'late_entrance',
-						'label'      => 'Late entrance',
-						'desc'       => 'Waits longer, more subtle.',
-						'threshold'  => 0.25,
-						'rootMargin' => '0px 0px -8% 0px',
-						'type'       => 'preset',
-					],
-					[
-						'key'        => 'custom',
-						'label'      => 'Custom…',
-						'desc'       => 'Set values manually.',
-						'threshold'  => 0.15,
-						'rootMargin' => '0px 0px -10% 0px',
-						'type'       => 'custom',
-					],
+					['key' => 'natural', 'label' => 'Natural', 'desc' => 'Clear entry into viewport, best default.', 'threshold' => 0.15, 'rootMargin' => '0px 0px -6% 0px', 'type' => 'preset'],
+					['key' => 'early_bird', 'label' => 'Early bird', 'desc' => 'Starts a bit earlier, feels snappier.', 'threshold' => 0, 'rootMargin' => '0px 0px -2% 0px', 'type' => 'preset'],
+					['key' => 'on_focus', 'label' => 'On focus', 'desc' => 'Triggers when it is more in view.', 'threshold' => 0.4, 'rootMargin' => '0px 0px -4% 0px', 'type' => 'preset'],
+					['key' => 'just_in_time', 'label' => 'Just in time', 'desc' => 'Triggers exactly on entry, very predictable.', 'threshold' => 0, 'rootMargin' => '0px', 'type' => 'preset'],
+					['key' => 'late_entrance', 'label' => 'Late entrance', 'desc' => 'Waits longer, more subtle.', 'threshold' => 0, 'rootMargin' => '0px 0px -8% 0px', 'type' => 'preset'],
+					['key' => 'custom', 'label' => 'Custom…', 'desc' => 'Set values manually.', 'threshold' => 0.15, 'rootMargin' => '0px 0px -10% 0px', 'type' => 'custom'],
 				],
 				'cascade'  => [
 					'fields' => [
@@ -188,6 +171,7 @@ final class WP_InView_Schema {
 			'ui'       => self::ui_schema(),
 		];
 	}
+
 	private static function trigger_presets_map(): array {
 		$ui   = self::ui_schema();
 		$list = $ui['animation']['triggers'] ?? [];
@@ -206,10 +190,10 @@ final class WP_InView_Schema {
 		return $out;
 	}
 
-/**
- * UI-only field. If preset selected, force threshold/rootMargin to preset values.
- * Returns [$thresholdOverride, $rootMarginOverride] or [null, null] if no override.
- */
+	/**
+	 * UI-only field. If preset selected, force threshold/rootMargin to preset values.
+	 * Returns [$thresholdOverride, $rootMarginOverride] or [null, null] if no override.
+	 */
 	private static function resolve_trigger_override(array $src): array {
 		$key = isset($src['_triggerPreset']) && is_string($src['_triggerPreset'])
 			? trim($src['_triggerPreset'])
@@ -224,99 +208,125 @@ final class WP_InView_Schema {
 			return [null, null];
 		}
 
-		return [$map[$key]['threshold'], $map[$key]['rootMargin']];
+		return [
+			(float) ($map[$key]['threshold'] ?? 0.15),
+			(string) ($map[$key]['rootMargin'] ?? '0px 0px -10% 0px'),
+		];
 	}
 
-	public static function sanitize_settings(array $input): array {
-		$out = self::defaults();
+	/**
+	 * Normalize a single preset settings array, enforcing types, defaults and UI trigger presets.
+	 */
+	public static function normalize_preset_settings(string $presetKey, array $src, array $fallback = []): array {
+		$registry = self::presets_registry();
+		$def      = $registry[$presetKey] ?? null;
+		$fields   = is_array($def['fields'] ?? null) ? $def['fields'] : [];
 
-		$anim = $input['animation'] ?? [];
-		if (! is_array($anim)) {
-			$anim = [];
+		$out = [];
+
+		// Apply trigger preset overrides (UI helper).
+		[$thresholdOverride, $rootMarginOverride] = self::resolve_trigger_override($src);
+
+		foreach ($fields as $fieldKey => $fieldDef) {
+			$type    = (string) ($fieldDef['type'] ?? 'string');
+			$default = $fieldDef['default'] ?? null;
+
+			// base value from src -> fallback -> default
+			$val = array_key_exists($fieldKey, $src)
+				? $src[$fieldKey]
+				: (array_key_exists($fieldKey, $fallback) ? $fallback[$fieldKey] : $default);
+
+			// Apply overrides if needed
+			if ($fieldKey === 'threshold' && $thresholdOverride !== null) {
+				$val = $thresholdOverride;
+			}
+			if ($fieldKey === 'rootMargin' && $rootMarginOverride !== null) {
+				$val = $rootMarginOverride;
+			}
+
+			switch ($type) {
+			case 'bool':
+				$out[$fieldKey] = (bool) $val;
+				break;
+			case 'int':
+				$out[$fieldKey] = (int) $val;
+				break;
+			case 'float':
+				$out[$fieldKey] = (float) $val;
+				break;
+			default:
+				$out[$fieldKey] = is_string($val) ? trim($val) : (string) $val;
+				break;
+			}
 		}
 
-		$presets = $anim['presets'] ?? [];
+		return $out;
+	}
+
+	/**
+	 * Normalize full settings array (admin).
+	 */
+	public static function normalize_settings(array $src): array {
+		$defaults = self::defaults();
+
+		$out = [
+			'animation'      => [
+				'presets' => [],
+				'cascade' => [
+					'mode'     => 'useDelay',
+					'step'     => 120,
+					'limit'    => 12,
+					'selector' => '> *',
+				],
+			],
+			'pageTransition' => [
+				'variant'  => 'fade',
+				'duration' => 450,
+				'easing'   => 'cubic-bezier(0.22, 1, 0.36, 1)',
+			],
+		];
+
+		$presets = $src['animation']['presets'] ?? [];
 		if (! is_array($presets)) {
 			$presets = [];
 		}
 
 		foreach (self::presets_registry() as $presetKey => $presetDef) {
-			$src                      = is_array($presets[$presetKey] ?? null) ? $presets[$presetKey] : [];
-			[$tOverride, $rmOverride] = self::resolve_trigger_override($src);
-
-			foreach (($presetDef['fields'] ?? []) as $fieldKey => $fieldDef) {
-				$raw = $src[$fieldKey] ?? null;
-
-				// If preset selected in UI, override only these two fields.
-				if ($fieldKey === 'threshold' && $tOverride !== null) {
-					$raw = $tOverride;
-				}
-				if ($fieldKey === 'rootMargin' && $rmOverride !== null) {
-					$raw = $rmOverride;
-				}
-
-				$out['animation']['presets'][$presetKey][$fieldKey] = self::sanitize_field($raw, $fieldDef);
-			}
-
+			$srcPreset                               = is_array($presets[$presetKey] ?? null) ? $presets[$presetKey] : [];
+			$out['animation']['presets'][$presetKey] = self::normalize_preset_settings(
+				$presetKey,
+				$srcPreset,
+				$defaults['animation']['presets'][$presetKey] ?? []
+			);
 		}
 
-		// Cascade globals
-		$cascade = $input['animation']['cascade'] ?? [];
+		$cascade = $src['animation']['cascade'] ?? [];
 		if (! is_array($cascade)) {
 			$cascade = [];
 		}
-		$mode                                    = is_string($cascade['mode'] ?? null) ? trim((string) $cascade['mode']) : '';
-		$out['animation']['cascade']['mode']     = in_array($mode, ['useDelay', 'fixed'], true) ? $mode : 'useDelay';
-		$out['animation']['cascade']['step']     = self::sanitize_field($cascade['step'] ?? null, ['type' => 'int', 'default' => 120, 'min' => 0, 'max' => 2000]);
-		$out['animation']['cascade']['limit']    = self::sanitize_field($cascade['limit'] ?? null, ['type' => 'int', 'default' => 12, 'min' => 1, 'max' => 200]);
-		$out['animation']['cascade']['selector'] = self::sanitize_field($cascade['selector'] ?? null, ['type' => 'string', 'default' => '> *', 'maxLen' => 80]);
 
-		$pt = $input['pageTransition'] ?? [];
+		$out['animation']['cascade'] = [
+			'mode'     => isset($cascade['mode']) ? (string) $cascade['mode'] : 'useDelay',
+			'step'     => isset($cascade['step']) ? (int) $cascade['step'] : 120,
+			'limit'    => isset($cascade['limit']) ? (int) $cascade['limit'] : 12,
+			'selector' => isset($cascade['selector']) ? (string) $cascade['selector'] : '> *',
+		];
+
+		$pt = $src['pageTransition'] ?? [];
 		if (! is_array($pt)) {
 			$pt = [];
 		}
 
-		$out['pageTransition']['variant']  = in_array(($pt['variant'] ?? ''), ['fade'], true) ? 'fade' : 'fade';
-		$out['pageTransition']['duration'] = self::sanitize_field($pt['duration'] ?? null, ['type' => 'int', 'default' => 450, 'min' => 100, 'max' => 2000]);
-		$out['pageTransition']['easing']   = self::sanitize_field($pt['easing'] ?? null, ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'maxLen' => 120]);
+		$out['pageTransition'] = [
+			'variant'  => isset($pt['variant']) ? (string) $pt['variant'] : 'fade',
+			'duration' => isset($pt['duration']) ? (int) $pt['duration'] : 450,
+			'easing'   => isset($pt['easing']) ? (string) $pt['easing'] : 'cubic-bezier(0.22, 1, 0.36, 1)',
+		];
 
 		return $out;
 	}
-
-	private static function sanitize_field($value, array $def) {
-		$type    = (string) ($def['type'] ?? 'string');
-		$default = $def['default'] ?? null;
-
-		if ($type === 'bool') {
-			return (bool) $value;
-		}
-
-		if ($type === 'int') {
-			$v = is_numeric($value) ? (int) $value : (int) $default;
-			if (isset($def['min'])) {
-				$v = max((int) $def['min'], $v);
-			}
-			if (isset($def['max'])) {
-				$v = min((int) $def['max'], $v);
-			}
-			return $v;
-		}
-
-		if ($type === 'float') {
-			$v = is_numeric($value) ? (float) $value : (float) $default;
-			if (isset($def['min'])) {
-				$v = max((float) $def['min'], $v);
-			}
-			if (isset($def['max'])) {
-				$v = min((float) $def['max'], $v);
-			}
-			return $v;
-		}
-
-		$v = is_string($value) ? trim($value) : (is_string($default) ? $default : '');
-		if (isset($def['maxLen'])) {
-			$v = mb_substr($v, 0, (int) $def['maxLen']);
-		}
-		return $v;
+	public static function sanitize_settings(array $src): array {
+		// Backward-compatible alias.
+		return self::normalize_settings($src);
 	}
 }

@@ -10,95 +10,157 @@ final class WP_InView_Render {
 		add_filter('render_block', [self::class, 'inject_animation'], 9999, 2);
 	}
 
+	private static function clamp_float($v, float $min, float $max, float $fallback): float {
+		if (! is_numeric($v)) {
+			return $fallback;
+		}
+		$n = (float) $v;
+		if ($n < $min) {
+			return $min;
+		}
+		if ($n > $max) {
+			return $max;
+		}
+		return $n;
+	}
+
+	private static function clamp_int($v, int $min, int $max, int $fallback): int {
+		if (! is_numeric($v)) {
+			return $fallback;
+		}
+		$n = (int) $v;
+		if ($n < $min) {
+			return $min;
+		}
+		if ($n > $max) {
+			return $max;
+		}
+		return $n;
+	}
+
+	private static function sanitize_key(string $s): string {
+		$s = strtolower(trim($s));
+		$s = preg_replace('/[^a-z0-9_-]+/', '', $s) ?? '';
+		return $s;
+	}
+
+	private static function sanitize_string($v, int $maxLen = 120): string {
+		$s = is_string($v) ? trim($v) : '';
+		if ($s === '') {
+			return '';
+		}
+		$s = wp_strip_all_tags($s);
+		if (function_exists('mb_substr')) {
+			$s = mb_substr($s, 0, $maxLen);
+		} else {
+			$s = substr($s, 0, $maxLen);
+		}
+		return trim($s);
+	}
+
+	private static function sanitize_bool($v, bool $fallback): bool {
+		if (is_bool($v)) {
+			return $v;
+		}
+		if ($v === 1 || $v === '1' || $v === 'true' || $v === 'yes') {
+			return true;
+		}
+		if ($v === 0 || $v === '0' || $v === 'false' || $v === 'no') {
+			return false;
+		}
+		return $fallback;
+	}
+
 	public static function inject_animation(string $content, array $block): string {
 		$attrs = $block['attrs'] ?? [];
-		$sf    = $attrs['sfAnim'] ?? null;
+		$cfg   = $attrs['sfAnim'] ?? null;
 
-		if (! is_array($sf) || empty($sf['enabled'])) {
+		if (! is_array($cfg) || empty($cfg['enabled'])) {
 			return $content;
 		}
 
-		$preset    = self::sanitize_preset($sf['preset'] ?? null);
-		$useGlobal = ! isset($sf['useGlobal']) || $sf['useGlobal'] !== false;
-
-		if ($useGlobal) {
-			// Hard rule: never output per-block overrides when using globals.
-			unset(
-				$sf['once'],
-				$sf['direction'],
-				$sf['distance'],
-				$sf['opacityFrom'],
-				$sf['duration'],
-				$sf['delay'],
-				$sf['easing'],
-				$sf['threshold'],
-				$sf['rootMargin']
-			);
+		$registry = WP_InView_Schema::presets_registry();
+		$preset   = isset($cfg['preset']) ? self::sanitize_key((string) $cfg['preset']) : 'move';
+		if (! isset($registry[$preset])) {
+			$preset = 'move';
 		}
 
+		$useGlobal = ! isset($cfg['useGlobal']) || $cfg['useGlobal'] !== false;
+
+		// Base data output.
 		$data = [
 			'data-wp-inview-preset' => $preset,
 		];
 
-		// "once" can still be output even in global mode (it's a safe boolean),
-		// but keep it strictly boolean.
-		if (array_key_exists('once', $sf) && is_bool($sf['once'])) {
-			$data['data-wp-inview-once'] = $sf['once'] ? '1' : '0';
+		// Once can be used even with globals.
+		if (array_key_exists('once', $cfg)) {
+			$data['data-wp-inview-once'] = self::sanitize_bool($cfg['once'], true) ? '1' : '0';
 		}
 
+		// Cascade toggle only. Params remain global.
+		if (! empty($cfg['cascade'])) {
+			$data['data-wp-inview-cascade'] = '1';
+		}
+
+		// Per-block overrides (only when custom mode).
 		if (! $useGlobal) {
-
-			if ($preset === 'move') {
-				$dir = self::sanitize_direction($sf['direction'] ?? null);
-				if ($dir !== '') {
-					$data['data-wp-inview-direction'] = $dir;
-				}
-
-				if (array_key_exists('distance', $sf)) {
-					$dist                            = self::sanitize_int($sf['distance'], 24, 0, 200);
-					$data['data-wp-inview-distance'] = (string) $dist;
-				}
+			// Shared fields.
+			if (array_key_exists('opacityFrom', $cfg)) {
+				$data['data-wp-inview-opacity-from'] = (string) self::clamp_float($cfg['opacityFrom'], 0.0, 1.0, 0.0);
 			}
-
-			if (array_key_exists('opacityFrom', $sf)) {
-				$op = self::sanitize_float($sf['opacityFrom'], 0.0, 0.0, 1.0);
-				// Keep stable string formatting for data-attrs.
-				$data['data-wp-inview-opacity-from'] = rtrim(rtrim(sprintf('%.4F', $op), '0'), '.');
+			if (array_key_exists('duration', $cfg)) {
+				$data['data-wp-inview-duration'] = (string) self::clamp_int($cfg['duration'], 100, 6000, 650);
 			}
-
-			if (array_key_exists('duration', $sf)) {
-				$dur                             = self::sanitize_int($sf['duration'], 650, 100, 6000);
-				$data['data-wp-inview-duration'] = (string) $dur;
+			if (array_key_exists('delay', $cfg)) {
+				$data['data-wp-inview-delay'] = (string) self::clamp_int($cfg['delay'], 0, 5000, 0);
 			}
-
-			if (array_key_exists('delay', $sf)) {
-				$del                          = self::sanitize_int($sf['delay'], 0, 0, 5000);
-				$data['data-wp-inview-delay'] = (string) $del;
-			}
-
-			if (! empty($sf['easing'])) {
-				$easing = self::sanitize_easing($sf['easing']);
+			if (array_key_exists('easing', $cfg)) {
+				$easing = self::sanitize_string($cfg['easing'], 120);
 				if ($easing !== '') {
 					$data['data-wp-inview-easing'] = $easing;
 				}
 			}
-
-			if (array_key_exists('threshold', $sf)) {
-				$thr                              = self::sanitize_float($sf['threshold'], 0.15, 0.0, 1.0);
-				$data['data-wp-inview-threshold'] = rtrim(rtrim(sprintf('%.4F', $thr), '0'), '.');
+			if (array_key_exists('threshold', $cfg)) {
+				$data['data-wp-inview-threshold'] = (string) self::clamp_float($cfg['threshold'], 0.0, 1.0, 0.15);
 			}
-
-			if (! empty($sf['rootMargin'])) {
-				$rm = self::sanitize_root_margin($sf['rootMargin']);
+			if (array_key_exists('rootMargin', $cfg)) {
+				$rm = self::sanitize_string($cfg['rootMargin'], 80);
 				if ($rm !== '') {
 					$data['data-wp-inview-rootmargin'] = $rm;
 				}
 			}
-		}
 
-		// Cascade toggle only. Params are global (for now).
-		if (! empty($sf['cascade'])) {
-			$data['data-wp-inview-cascade'] = '1';
+			// Preset-specific fields.
+			if ($preset === 'move') {
+				if (array_key_exists('direction', $cfg)) {
+					$dir = self::sanitize_key((string) $cfg['direction']);
+					if (in_array($dir, ['up', 'down', 'left', 'right'], true)) {
+						$data['data-wp-inview-direction'] = $dir;
+					}
+				}
+				if (array_key_exists('distance', $cfg)) {
+					$data['data-wp-inview-distance'] = (string) self::clamp_int($cfg['distance'], 0, 200, 24);
+				}
+			}
+
+			if ($preset === 'zoom') {
+				$mode = array_key_exists('zoomMode', $cfg) ? self::sanitize_key((string) $cfg['zoomMode']) : 'in';
+				if (! in_array($mode, ['in', 'out'], true)) {
+					$mode = 'in';
+				}
+				$data['data-wp-inview-zoom-mode'] = $mode;
+
+				// Clamp scaleFrom depending on mode.
+				if (array_key_exists('scaleFrom', $cfg)) {
+					$min                               = ($mode === 'in') ? 0.05 : 1.01;
+					$max                               = ($mode === 'in') ? 0.99 : 3.0;
+					$data['data-wp-inview-scale-from'] = (string) self::clamp_float($cfg['scaleFrom'], $min, $max, ($mode === 'in') ? 0.85 : 1.15);
+				}
+
+				if (array_key_exists('rubber', $cfg)) {
+					$data['data-wp-inview-rubber'] = self::sanitize_bool($cfg['rubber'], false) ? '1' : '0';
+				}
+			}
 		}
 
 		if (! class_exists('WP_HTML_Tag_Processor')) {
@@ -122,78 +184,12 @@ final class WP_InView_Render {
 			$p->set_attribute('class', trim(implode(' ', $classes)));
 
 			foreach ($data as $k => $v) {
-				$p->set_attribute($k, (string) $v);
+				$p->set_attribute($k, $v);
 			}
 
 			return $p->get_updated_html();
 		}
 
 		return $content;
-	}
-
-	/**
-	 * Allowed presets are hard-coded by design for now.
-	 * This keeps output stable even if someone manually edits block JSON in post_content.
-	 */
-	private static function sanitize_preset($value): string {
-		$v = is_string($value) ? trim($value) : '';
-		return in_array($v, ['move', 'fade'], true) ? $v : 'move';
-	}
-
-	private static function sanitize_direction($value): string {
-		$v = is_string($value) ? trim($value) : '';
-		return in_array($v, ['up', 'down', 'left', 'right'], true) ? $v : '';
-	}
-
-	private static function sanitize_int($value, int $default, int $min, int $max): int {
-		$v = is_numeric($value) ? (int) $value : $default;
-		if ($v < $min) {
-			return $min;
-		}
-		if ($v > $max) {
-			return $max;
-		}
-		return $v;
-	}
-
-	private static function sanitize_float($value, float $default, float $min, float $max): float {
-		$v = is_numeric($value) ? (float) $value : $default;
-		if ($v < $min) {
-			return $min;
-		}
-		if ($v > $max) {
-			return $max;
-		}
-		return $v;
-	}
-
-	private static function sanitize_string($value, int $maxLen): string {
-		$v = is_string($value) ? $value : '';
-		$v = sanitize_text_field($v);
-		$v = trim($v);
-		if ($v === '') {
-			return '';
-		}
-		if (function_exists('mb_substr')) {
-			return mb_substr($v, 0, $maxLen);
-		}
-		return substr($v, 0, $maxLen);
-	}
-
-	/**
-	 * Easing: allow safe, short strings.
-	 * We don't fully validate CSS syntax here to avoid breaking legitimate custom curves,
-	 * but we cap length and strip unsafe chars/tags.
-	 */
-	private static function sanitize_easing($value): string {
-		return self::sanitize_string($value, 120);
-	}
-
-	/**
-	 * rootMargin: keep short, sanitized string.
-	 * Clamp length to schema maxLen (80).
-	 */
-	private static function sanitize_root_margin($value): string {
-		return self::sanitize_string($value, 80);
 	}
 }

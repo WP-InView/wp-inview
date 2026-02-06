@@ -6,6 +6,7 @@ import { getPresetGlobals, seedPresetMissingFromGlobals } from "../../utils/pres
 const PRESET_OPTIONS = [
 	{ label: "Move", value: "move" },
 	{ label: "Fade", value: "fade" },
+	{ label: "Zoom", value: "zoom" },
 ];
 
 const DIRECTION_OPTIONS = [
@@ -41,6 +42,7 @@ export default function AnimationPanel({ value, onChange }) {
 	const useGlobal = v.useGlobal !== false;
 	const isCustom = !useGlobal;
 	const isMove = preset === "move";
+	const isZoom = preset === "zoom";
 
 	const ui = getUI();
 	const fields = pickMeta(ui.fields, {});
@@ -54,10 +56,19 @@ export default function AnimationPanel({ value, onChange }) {
 	const distanceMeta = getField("distance", { min: 0, max: 200, step: 1 });
 	const opacityMeta = getField("opacityFrom", { min: 0, max: 1, step: 0.05 });
 	const thresholdMeta = getField("threshold", { min: 0, max: 1, step: 0.05 });
+	const scaleMeta = getField("scaleFrom", { min: 0.05, max: 3, step: 0.01 });
 
 	const rootMarginHelp = String(fields?.rootMargin?.help || 'IntersectionObserver rootMargin. Example "0px 0px -10% 0px".');
 
 	const defaults = useMemo(() => getPresetGlobals(preset), [preset]);
+
+	const zoomModeValue = String(v.zoomMode ?? defaults.zoomMode ?? "in").trim() || "in";
+	const rubberValue = typeof v.rubber === "boolean" ? v.rubber : !!defaults.rubber;
+	const scaleFromValue = Number(typeof v.scaleFrom === "number" ? v.scaleFrom : defaults.scaleFrom);
+
+	const zoomScaleMin = zoomModeValue === "out" ? 1.01 : 0.05;
+	const zoomScaleMax = zoomModeValue === "out" ? 3.0 : 0.99;
+	const zoomScaleStep = Number(scaleMeta.step) || 0.01;
 
 	const easingValue = String(v.easing ?? defaults.easing ?? "").trim();
 	const thresholdValue = Number(v.threshold ?? defaults.threshold ?? 0);
@@ -120,6 +131,34 @@ export default function AnimationPanel({ value, onChange }) {
 								</>
 							)}
 
+							{isZoom && (
+								<>
+									<SelectControl
+										label="Zoom mode"
+										value={zoomModeValue}
+										options={[
+											{ label: "Zoom in", value: "in" },
+											{ label: "Zoom out", value: "out" },
+										]}
+										onChange={(next) => {
+											const mode = String(next || "in").trim() || "in";
+											onChange({ zoomMode: mode });
+
+											// Keep the value within the new bounds so UI does not jump to NaN.
+											const n = Number.isFinite(scaleFromValue) ? scaleFromValue : mode === "out" ? 1.15 : 0.85;
+											const min = mode === "out" ? 1.01 : 0.05;
+											const max = mode === "out" ? 3.0 : 0.99;
+											const clamped = Math.min(max, Math.max(min, n));
+											onChange({ scaleFrom: clamped });
+										}}
+									/>
+
+									<RangeControl label="Scale from" value={Number.isFinite(scaleFromValue) ? scaleFromValue : zoomModeValue === "out" ? 1.15 : 0.85} onChange={(next) => onChange({ scaleFrom: Number(next) })} min={zoomScaleMin} max={zoomScaleMax} step={zoomScaleStep} />
+
+									<ToggleControl label="Rubber" checked={!!rubberValue} onChange={(next) => onChange({ rubber: !!next })} help="Subtle overshoot on finish. Looks nice once. Looks messy everywhere." />
+								</>
+							)}
+
 							<Divider />
 
 							<RangeControl label="Opacity from" value={Number(typeof v.opacityFrom === "number" ? v.opacityFrom : defaults.opacityFrom)} onChange={(next) => onChange({ opacityFrom: Number(next) })} min={Number(opacityMeta.min)} max={Number(opacityMeta.max)} step={Number(opacityMeta.step)} />
@@ -169,9 +208,13 @@ export default function AnimationPanel({ value, onChange }) {
 								}}
 							/>
 
-							<RangeControl label="Threshold" value={thresholdValue} onChange={(next) => onChange({ threshold: Number(next) })} min={Number(thresholdMeta.min)} max={Number(thresholdMeta.max)} step={Number(thresholdMeta.step)} />
+							{triggerMode === "custom" && (
+								<>
+									<RangeControl label="Threshold" value={Number(thresholdValue)} onChange={(next) => onChange({ threshold: Number(next) })} min={Number(thresholdMeta.min)} max={Number(thresholdMeta.max)} step={Number(thresholdMeta.step)} />
 
-							<TextControl label="Root margin" value={rootMarginValue} onChange={(next) => onChange({ rootMargin: String(next || "").trim() })} help={rootMarginHelp} />
+									<TextControl label="rootMargin" value={rootMarginValue} onChange={(next) => onChange({ rootMargin: String(next || "").trim() })} help={rootMarginHelp} />
+								</>
+							)}
 						</>
 					)}
 				</>

@@ -36,6 +36,12 @@ const normalizeDirection = (value, fallback) => {
 	return fallback;
 };
 
+const normalizeZoomMode = (value, fallback) => {
+	const v = (value || "").trim();
+	if (v && ["in", "out"].includes(v)) return v;
+	return fallback;
+};
+
 const normalizeString = (value, fallback) => {
 	const v = typeof value === "string" ? value.trim() : "";
 	return v ? v : fallback;
@@ -62,6 +68,10 @@ export const resolveElementConfig = (el, globals) => {
 		once: bool(base.once) ?? true,
 		threshold: Number.isFinite(base.threshold) ? base.threshold : 0.15,
 		rootMargin: normalizeString(base.rootMargin, "0px 0px -10% 0px"),
+		// zoom-only
+		zoomMode: normalizeZoomMode(base.zoomMode, "in"),
+		scaleFrom: Number.isFinite(base.scaleFrom) ? base.scaleFrom : 0.85,
+		rubber: bool(base.rubber) ?? false,
 		// cascade (children-only)
 		cascade: bool(attr(el, "cascade")) ?? false,
 		cascadeMode: normalizeString(globals?.animation?.cascade?.mode, "useDelay"),
@@ -71,6 +81,7 @@ export const resolveElementConfig = (el, globals) => {
 		// resolved
 		x: 0,
 		y: 0,
+		scale: 1,
 	};
 
 	// Element-level overrides (only when attribute exists and is parseable)
@@ -101,15 +112,39 @@ export const resolveElementConfig = (el, globals) => {
 	const rootMarginAttr = attr(el, "rootmargin");
 	if (rootMarginAttr && rootMarginAttr.trim()) cfg.rootMargin = rootMarginAttr.trim();
 
+	// Zoom element-level overrides.
+	const zoomModeAttr = attr(el, "zoom-mode");
+	if (zoomModeAttr) cfg.zoomMode = normalizeZoomMode(zoomModeAttr, cfg.zoomMode);
+
+	const scaleFromAttr = num(attr(el, "scale-from"));
+	if (scaleFromAttr !== undefined) {
+		// Mode-specific clamping (plus a sane hard cap).
+		if (cfg.zoomMode === "out") {
+			cfg.scaleFrom = clamp(scaleFromAttr, 1.01, 3.0);
+		} else {
+			cfg.scaleFrom = clamp(scaleFromAttr, 0.05, 0.99);
+		}
+	}
+
+	const rubberAttr = bool(attr(el, "rubber"));
+	if (rubberAttr !== undefined) cfg.rubber = rubberAttr;
+
 	// Resolve translation vector only for move preset.
 	cfg.x = 0;
 	cfg.y = 0;
+	cfg.scale = 1;
 
 	if (cfg.preset === "move") {
 		if (cfg.direction === "up") cfg.y = cfg.distance;
 		if (cfg.direction === "down") cfg.y = -cfg.distance;
 		if (cfg.direction === "left") cfg.x = cfg.distance;
 		if (cfg.direction === "right") cfg.x = -cfg.distance;
+	}
+
+	if (cfg.preset === "zoom") {
+		cfg.x = 0;
+		cfg.y = 0;
+		cfg.scale = Number.isFinite(cfg.scaleFrom) ? cfg.scaleFrom : cfg.zoomMode === "out" ? 1.15 : 0.85;
 	}
 
 	return cfg;

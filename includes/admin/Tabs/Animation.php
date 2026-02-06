@@ -114,7 +114,7 @@
         </div>
       </div>
 
-      <div class="wp-inview-row">
+      <div class="wp-inview-row wp-inview-card__content">
 
         <div class="wp-inview-field">
           <div>

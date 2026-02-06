@@ -72,5 +72,12 @@ export const seedPresetMissingFromGlobals = (presetKey, cfg) => {
 		fill("distance");
 	}
 
+	// Zoom-only fields
+	if (presetKey === "zoom") {
+		fill("zoomMode");
+		fill("scaleFrom");
+		fill("rubber");
+	}
+
 	return out;
 };

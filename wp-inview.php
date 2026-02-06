@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP InView
  * Description: Lightweight, modern animations for blocks via sidebar controls.
- * Version: 0.2.0
+ * Version: 0.2.1
  * Author: Social Factory
  * Text Domain: wp-inview
  */
@@ -15,7 +15,7 @@ if (! defined('WP_INVIEW_FILE')) {
 }
 define('WP_INVIEW_DIR', plugin_dir_path(__FILE__));
 define('WP_INVIEW_URL', plugin_dir_url(__FILE__));
-define('WP_INVIEW_VERSION', '0.2.0');
+define('WP_INVIEW_VERSION', '0.2.1');
 
 // Back-compat alias used by some files.
 if (! defined('WP_INVIEW_PATH')) {

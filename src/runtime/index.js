@@ -40,6 +40,11 @@ import { registerPresets } from "./presets/index.js";
 		// Normal mode: element animates itself.
 		el.classList.add(`wp-inview--preset-${cfg.preset}`);
 
+		if (cfg.preset === "zoom") {
+			el.classList.add(cfg.zoomMode === "out" ? "wp-inview--zoom-out" : "wp-inview--zoom-in");
+			if (cfg.rubber === true) el.classList.add("wp-inview--rubber");
+		}
+
 		prepareElement(el, cfg);
 		items.push({ el, cfg });
 	}

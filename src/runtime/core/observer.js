@@ -1,5 +1,5 @@
 import { enterView, leaveView } from "./states.js";
-
+import { validateRootMargin } from "../utils/validators.js";
 /**
  * Initialize IntersectionObservers for items.
  * Groups items by (threshold + rootMargin) so we don't create one observer per element.
@@ -31,7 +31,7 @@ export const initObservers = (items) => {
 					else leaveView(el, c);
 				}
 			},
-			{ threshold: cfg.threshold, rootMargin: cfg.rootMargin },
+			{ threshold: cfg.threshold, rootMargin: validateRootMargin(cfg.rootMargin, "0px 0px -10% 0px") },
 		);
 
 		for (const { el } of groupItems) observer.observe(el);

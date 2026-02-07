@@ -1,15 +1,15 @@
-export const getSfGlobals = () => window.WP_INVIEW_GLOBALS || {};
+export const getWpInViewGlobals = () => window.WP_INVIEW_GLOBALS || {};
 
 // Convenience accessors for schema-driven UI.
-export const getUI = () => getSfGlobals()?.ui || {};
+export const getUI = () => getWpInViewGlobals()?.ui || {};
 
 export const getPresetDefaults = (presetKey) => {
-	const g = getSfGlobals();
+	const g = getWpInViewGlobals();
 	return g?.defaults?.animation?.presets?.[presetKey] || {};
 };
 
 export const getPresetGlobals = (presetKey) => {
-	const g = getSfGlobals();
+	const g = getWpInViewGlobals();
 	const def = g?.defaults?.animation?.presets?.[presetKey] || {};
 	const cur = g?.settings?.animation?.presets?.[presetKey] || {};
 	return { ...def, ...cur };

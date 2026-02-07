@@ -11,7 +11,7 @@ export const addAttributes = (settings, name) => {
 		...settings,
 		attributes: {
 			...settings.attributes,
-			sfAnim: {
+			wpInView: {
 				type: "object",
 				default: {
 					enabled: false,

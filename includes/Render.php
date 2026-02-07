@@ -73,7 +73,7 @@ final class WP_InView_Render {
 
 	public static function inject_animation(string $content, array $block): string {
 		$attrs = $block['attrs'] ?? [];
-		$cfg   = $attrs['sfAnim'] ?? null;
+		$cfg   = $attrs['wpInView'] ?? null;
 
 		if (! is_array($cfg) || empty($cfg['enabled'])) {
 			return $content;

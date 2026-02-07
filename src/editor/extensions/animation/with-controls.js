@@ -8,16 +8,16 @@ const withControls = createHigherOrderComponent((BlockEdit) => {
 	return (props) => {
 		const { name, attributes, setAttributes, isSelected } = props;
 
-		const sfAnim = attributes.sfAnim || {};
+		const wpInView = attributes.wpInView || {};
 
 		const applyChange = (patch, removeKeys = []) => {
-			const next = { ...sfAnim, ...(patch || {}) };
+			const next = { ...wpInView, ...(patch || {}) };
 
 			for (const k of removeKeys) {
 				delete next[k];
 			}
 
-			setAttributes({ sfAnim: next });
+			setAttributes({ wpInView: next });
 		};
 
 		return (
@@ -28,7 +28,7 @@ const withControls = createHigherOrderComponent((BlockEdit) => {
 					<InspectorControls>
 						<AnimationPanel
 							blockName={name}
-							value={sfAnim}
+							value={wpInView}
 							onChange={(patch, meta) => {
 								const removeKeys = Array.isArray(meta?.removeKeys) ? meta.removeKeys : [];
 
@@ -46,6 +46,6 @@ const withControls = createHigherOrderComponent((BlockEdit) => {
 			</Fragment>
 		);
 	};
-}, "withSfAnimationControls");
+}, "withwpInViewationControls");
 
 export default withControls;

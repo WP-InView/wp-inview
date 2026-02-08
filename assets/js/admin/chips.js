@@ -19,10 +19,16 @@
 				const type = String(group.getAttribute("data-wp-inview-chip-group") || "").trim();
 				if (!type) return;
 
-				if (type === "opacity") this.initValueGroup(group, api, { kind: "opacity", seed: "0.2" });
-				if (type === "easing") this.initValueGroup(group, api, { kind: "easing", seed: "cubic-bezier(0.22, 1, 0.36, 1)" });
+				if (type === "opacity") this.initValueGroup(group, api, { seed: "0.2", prefillCustomFromLastPreset: true });
+				if (type === "easing") this.initValueGroup(group, api, { seed: "cubic-bezier(0.22, 1, 0.36, 1)", prefillCustomFromLastPreset: true });
 				if (type === "trigger") this.initTriggerGroup(group, api, triggerMap);
 				if (type === "rubber") this.initRubberGroup(group, api, ctx.ui);
+
+				// chips-only groups (no "custom" state)
+				if (type === "direction") this.initValueGroupNoCustom(group, api, { seed: "up" });
+
+				// zoomMode chips + sync to hidden <select data-wp-inview-zoom-mode="1">
+				if (type === "zoomMode") this.initZoomModeGroup(group, api);
 			});
 
 			// zoom scale sync (percent ↔ scale)
@@ -49,6 +55,15 @@
 			});
 		},
 
+		getFirstChipValue(group, api, attr) {
+			const chip = api.qs(".wp-inview-chip[" + attr + "]", group);
+			return chip ? String(chip.getAttribute(attr) || "").trim() : "";
+		},
+
+		/**
+		 * Generic group with optional "custom".
+		 * Used by opacity + easing.
+		 */
 		initValueGroup(group, api, opts) {
 			const chips = api.qsa(".wp-inview-chip[data-value]", group);
 			const hidden = api.qs('[data-wp-inview-value="1"]', group);
@@ -56,6 +71,8 @@
 			const input = api.qs('[data-wp-inview-custom-input="1"]', group);
 
 			if (!hidden || !chips.length) return;
+
+			const seed = opts && opts.seed ? String(opts.seed) : this.getFirstChipValue(group, api, "data-value") || "";
 
 			const isPresetValue = (val) => chips.some((c) => String(c.getAttribute("data-value")) === String(val) && String(val) !== "custom");
 
@@ -73,12 +90,27 @@
 				}
 
 				const current = String(hidden.value || "").trim();
-				if (input) {
-					if (!String(input.value || "").trim()) {
-						input.value = isPresetValue(current) ? String(opts.seed) : current || String(opts.seed);
-					}
-					hidden.value = String(input.value || "").trim();
+
+				if (!input) {
+					// No custom input, but chip says "custom" -> keep current or seed.
+					if (!current && seed) hidden.value = seed;
+					return;
 				}
+
+				const prefill = !!(opts && opts.prefillCustomFromLastPreset);
+
+				if (prefill) {
+					// Always prefill custom with last selected preset (or current saved value).
+					input.value = isPresetValue(current) ? current : current || seed;
+				} else {
+					// Default behavior: fill only if empty.
+					if (!String(input.value || "").trim()) {
+						input.value = isPresetValue(current) ? seed : current || seed;
+					}
+				}
+
+				const next = String(input.value || "").trim();
+				if (next) hidden.value = next;
 			};
 
 			// initial
@@ -89,8 +121,9 @@
 			chips.forEach((chip) => {
 				chip.addEventListener("click", (e) => {
 					e.preventDefault();
-					apply(String(chip.getAttribute("data-value") || ""));
-					if (String(chip.getAttribute("data-value")) === "custom" && input) input.focus();
+					const v = String(chip.getAttribute("data-value") || "");
+					apply(v);
+					if (v === "custom" && input) input.focus();
 				});
 			});
 
@@ -101,6 +134,126 @@
 					if (v) hidden.value = v;
 				});
 			}
+		},
+
+		/**
+		 * chips-only group, no custom support.
+		 * Used by direction.
+		 */
+		initValueGroupNoCustom(group, api, opts) {
+			const chips = api.qsa(".wp-inview-chip[data-value]", group);
+			const hidden = api.qs('[data-wp-inview-value="1"]', group);
+			if (!hidden || !chips.length) return;
+
+			const isAllowed = (val) => chips.some((c) => String(c.getAttribute("data-value") || "") === String(val));
+
+			const first = this.getFirstChipValue(group, api, "data-value");
+			const seed = (opts && opts.seed ? String(opts.seed) : "") || first;
+
+			const apply = (val) => {
+				const v = String(val || "").trim();
+				const current = String(hidden.value || "").trim();
+
+				let next = v && isAllowed(v) ? v : "";
+				if (!next && current && isAllowed(current)) next = current;
+				if (!next && seed && isAllowed(seed)) next = seed;
+				if (!next && first && isAllowed(first)) next = first;
+
+				if (!next) return;
+
+				hidden.value = next;
+				this.setActive(group, next, api, "data-value");
+			};
+
+			// initial
+			apply(String(hidden.value || "").trim());
+
+			// clicks
+			chips.forEach((chip) => {
+				chip.addEventListener("click", (e) => {
+					e.preventDefault();
+					apply(String(chip.getAttribute("data-value") || ""));
+				});
+			});
+		},
+
+		/**
+		 * zoomMode as chips, plus sync to hidden select
+		 * (initScaleSync reads select.value).
+		 *
+		 * Expected HTML:
+		 * - hidden input: [data-wp-inview-value="1"] holding "in" | "out"
+		 * - hidden select: [data-wp-inview-zoom-mode="1"] inside the card (no name)
+		 */
+		initZoomModeGroup(group, api) {
+			const chips = api.qsa(".wp-inview-chip[data-value]", group);
+			const hidden = api.qs('[data-wp-inview-value="1"]', group);
+			if (!hidden || !chips.length) return;
+
+			const card = group.closest('[data-wp-inview-card="1"]');
+			const modeSelect = card ? api.qs('[data-wp-inview-zoom-mode="1"]', card) : null;
+
+			const isAllowed = (val) => chips.some((c) => String(c.getAttribute("data-value") || "") === String(val));
+
+			const firstChip = this.getFirstChipValue(group, api, "data-value");
+
+			const safeMode = (raw) => {
+				const v = String(raw || "").trim();
+				if (v && isAllowed(v)) return v;
+
+				const current = String(hidden.value || "").trim();
+				if (current && isAllowed(current)) return current;
+
+				if (firstChip && isAllowed(firstChip)) return firstChip;
+
+				// last resort, keep old behavior
+				return "in";
+			};
+
+			const dispatchChange = (el) => {
+				if (!el) return;
+				try {
+					el.dispatchEvent(new Event("change", { bubbles: true }));
+					return;
+				} catch (e) {}
+
+				try {
+					const ev = document.createEvent("Event");
+					ev.initEvent("change", true, false);
+					el.dispatchEvent(ev);
+				} catch (e) {}
+			};
+
+			const syncSelect = (val) => {
+				if (!modeSelect) return;
+
+				const v = String(val || "").trim();
+				const exists = modeSelect.querySelector('option[value="' + CSS.escape(v) + '"]');
+				if (exists) {
+					modeSelect.value = v;
+				} else if (modeSelect.options && modeSelect.options.length) {
+					modeSelect.value = String(modeSelect.options[0].value || "");
+				}
+				dispatchChange(modeSelect);
+			};
+
+			const apply = (val) => {
+				const safe = safeMode(val);
+				hidden.value = safe;
+				this.setActive(group, safe, api, "data-value");
+				syncSelect(safe);
+			};
+
+			// initial
+			apply(String(hidden.value || "").trim());
+
+			// clicks
+			chips.forEach((chip) => {
+				chip.addEventListener("click", (e) => {
+					e.preventDefault();
+					apply(String(chip.getAttribute("data-value") || ""));
+				});
+			});
 		},
 
 		initRubberGroup(group, api, ui) {

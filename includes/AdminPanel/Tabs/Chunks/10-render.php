@@ -103,6 +103,24 @@
 <?php endif; ?>
 
 <?php require $__pbase . '40-common-rest.php'; ?>
+<?php require $__pbase . '50-trigger.php'; ?>
 <?php require $__pbase . '99-card-close.php'; ?>
 
 <?php endforeach; ?>
+
+<?php
+	$blur      = is_array($ui_ph['blur'] ?? null) ? $ui_ph['blur'] : [];
+	$blurLabel = (string) ($blur['label'] ?? 'Blur');
+	$blurHelp  = (string) ($blur['help'] ?? 'Placeholder. Feature will be added after refactor.');
+	$blurText  = (string) ($blur['text'] ?? 'Coming soon');
+?>
+
+<div class="">
+  <div>
+    <div class="wp-inview-field__label"><?php echo esc_html($blurLabel); ?></div>
+    <p class="wp-inview-field__help"><?php echo esc_html($blurHelp); ?></p>
+  </div>
+  <div>
+    <em><?php echo esc_html($blurText); ?></em>
+  </div>
+</div>

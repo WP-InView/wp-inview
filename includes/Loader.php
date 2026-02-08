@@ -11,7 +11,7 @@ final class WP_InView_Loader {
 		require_once WP_INVIEW_DIR . 'includes/Assets.php';
 		require_once WP_INVIEW_DIR . 'includes/Render.php';
 		require_once WP_INVIEW_DIR . 'includes/Admin.php';
-
+		require_once WP_INVIEW_DIR . 'includes/AdminPanel/Render.php';
 		require_once WP_INVIEW_DIR . 'includes/AdminPanel/Page/Page.php';
 		require_once WP_INVIEW_DIR . 'includes/AdminPanel/Tabs/Animation.php';
 		require_once WP_INVIEW_DIR . 'includes/AdminPanel/Tabs/General.php';

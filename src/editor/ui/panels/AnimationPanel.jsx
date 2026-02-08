@@ -96,7 +96,7 @@ export default function AnimationPanel({ value, onChange }) {
 				<>
 					<SelectControl label="Effect" value={preset} options={PRESET_OPTIONS} onChange={(next) => onChange({ preset: String(next || "move").trim() || "move" })} />
 
-					<ToggleControl label="Cascade" checked={!!v.cascade} onChange={(next) => onChange({ cascade: !!next })} help="Staggers the animation across direct children. The container itself is not animated. Use another wrapper if you also want the parent to animate." />
+					<ToggleControl title=" Cascade settings are available in the plugin settings." label="Cascade" checked={!!v.cascade} onChange={(next) => onChange({ cascade: !!next })} help="Animate inner elements in a cascade." />
 
 					<Divider />
 
@@ -110,7 +110,6 @@ export default function AnimationPanel({ value, onChange }) {
 								onChange({ useGlobal: true }, { removeKeys: [] });
 								return;
 							}
-
 							const seeded = seedPresetMissingFromGlobals(preset, v);
 							onChange({ useGlobal: false, ...seeded });
 						}}
@@ -120,13 +119,11 @@ export default function AnimationPanel({ value, onChange }) {
 					{isCustom && (
 						<>
 							<Divider />
-
 							<ToggleControl label="Animate once" checked={typeof v.once === "boolean" ? v.once : !!defaults.once} onChange={(next) => onChange({ once: !!next })} help="If disabled, the animation can replay when the block re-enters the viewport." />
 
 							{isMove && (
 								<>
 									<SelectControl label="Direction" value={String(v.direction || defaults.direction || "up")} options={DIRECTION_OPTIONS} onChange={(next) => onChange({ direction: next })} />
-
 									<RangeControl label="Distance (px)" value={Number(typeof v.distance === "number" ? v.distance : defaults.distance)} onChange={(next) => onChange({ distance: Number(next) })} min={Number(distanceMeta.min)} max={Number(distanceMeta.max)} step={Number(distanceMeta.step)} />
 								</>
 							)}

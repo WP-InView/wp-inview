@@ -16,7 +16,7 @@ final class WP_InView_Schema {
 					'once'        => ['type' => 'bool', 'default' => true],
 					'direction'   => ['type' => 'string', 'default' => 'up'],
 					'distance'    => ['type' => 'int', 'default' => 24],
-					'opacityFrom' => ['type' => 'float', 'default' => 1],
+					'opacityFrom' => ['type' => 'float', 'default' => 0.8],
 					'duration'    => ['type' => 'int', 'default' => 650],
 					'delay'       => ['type' => 'int', 'default' => 0],
 					'easing'      => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
@@ -29,7 +29,7 @@ final class WP_InView_Schema {
 				'description' => 'Fade-in only (no translate).',
 				'fields'      => [
 					'once'        => ['type' => 'bool', 'default' => true],
-					'opacityFrom' => ['type' => 'float', 'default' => 1],
+					'opacityFrom' => ['type' => 'float', 'default' => 0.2],
 					'duration'    => ['type' => 'int', 'default' => 650],
 					'delay'       => ['type' => 'int', 'default' => 0],
 					'easing'      => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
@@ -219,9 +219,9 @@ final class WP_InView_Schema {
 				'easing'       => [
 					['key' => 'smooth', 'label' => 'Smooth', 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'preset'],
 					['key' => 'standard', 'label' => 'Standard', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'preset'],
-					['key' => 'easeOut', 'label' => 'Ease out', 'value' => 'ease-out', 'type' => 'preset'],
-					['key' => 'easeIO', 'label' => 'Ease in-out', 'value' => 'ease-in-out', 'type' => 'preset'],
-					['key' => 'linear', 'label' => 'Linear', 'value' => 'linear', 'type' => 'preset'],
+					['key' => 'easeOut', 'label' => 'Ease out', 'value' => 'cubic-bezier(0, 0, 0.58, 1)', 'type' => 'preset'],
+					['key' => 'easeIO', 'label' => 'Ease in-out', 'value' => 'cubic-bezier(0.42, 0, 0.58, 1)', 'type' => 'preset'],
+					['key' => 'linear', 'label' => 'Linear', 'value' => 'cubic-bezier(0, 0, 1, 1)', 'type' => 'preset'],
 					['key' => 'custom', 'label' => 'Custom…', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'custom'],
 				],
 				'triggers'     => [

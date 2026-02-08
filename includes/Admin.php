@@ -10,6 +10,19 @@ final class WP_InView_Admin {
 	public static function register(): void {
 		add_action('admin_menu', [self::class, 'register_page']);
 		add_action('admin_enqueue_scripts', [self::class, 'enqueue_assets']);
+		add_action('admin_post_wp_inview_reset', [self::class, 'handle_reset']);
+	}
+	public static function handle_reset(): void {
+		if (! current_user_can('manage_options')) {
+			wp_die('Forbidden');
+		}
+
+		check_admin_referer('wp_inview_reset', '_wpnonce_wp_inview_reset');
+
+		update_option(WP_InView_Settings::OPTION_KEY, WP_InView_Schema::defaults());
+
+		wp_safe_redirect(wp_get_referer() ?: admin_url('options-general.php?page=wp-inview&tab=general'));
+		exit;
 	}
 
 	public static function register_page(): void {

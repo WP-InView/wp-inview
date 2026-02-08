@@ -17,29 +17,18 @@ final class WP_InView_Settings {
 			self::OPTION_KEY,
 			[
 				'type'              => 'array',
-				'sanitize_callback' => [self::class, 'sanitize'],
+				'sanitize_callback' => [WP_InView_Schema::class, 'sanitize_settings'],
 				'default'           => WP_InView_Schema::defaults(),
 			]
 		);
 	}
 
 	public static function get(): array {
-		$defaults = WP_InView_Schema::defaults();
-		$stored   = get_option(self::OPTION_KEY, []);
+		$stored = get_option(self::OPTION_KEY, []);
 		if (! is_array($stored)) {
 			$stored = [];
 		}
 
-		$merged = array_replace_recursive($defaults, $stored);
-		return WP_InView_Schema::sanitize_settings($merged);
-	}
-
-	public static function sanitize($input): array {
-		if (! is_array($input)) {
-			$input = [];
-		}
-
-		$merged = array_replace_recursive(WP_InView_Schema::defaults(), $input);
-		return WP_InView_Schema::sanitize_settings($merged);
+		return WP_InView_Schema::sanitize_settings($stored);
 	}
 }

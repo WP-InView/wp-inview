@@ -1,9 +1,16 @@
 <?php
+// includes/Assets.php
+
+declare (strict_types = 1);
+
 if (! defined('ABSPATH')) {
 	exit;
 }
 
 final class WP_InView_Assets {
+
+	/** @var array<string,mixed>|null */
+	private static $globals_cache = null;
 
 	public static function register(): void {
 		add_action('enqueue_block_editor_assets', [self::class, 'enqueue_editor']);
@@ -18,16 +25,26 @@ final class WP_InView_Assets {
 
 		$asset = require $asset_file;
 
+		$deps    = isset($asset['dependencies']) && is_array($asset['dependencies']) ? $asset['dependencies'] : [];
+		$version = isset($asset['version']) ? (string) $asset['version'] : (string) WP_INVIEW_VERSION;
+
 		wp_enqueue_script(
 			'wp-inview-editor',
-			WP_INVIEW_URL . 'build/index.js',
-			$asset['dependencies'] ?? [],
-			$asset['version'] ?? WP_INVIEW_VERSION,
+			trailingslashit(WP_INVIEW_URL) . 'build/index.js',
+			$deps,
+			$version,
 			true
 		);
 
-		if (file_exists(WP_INVIEW_DIR . 'build/editor.css')) {
-			wp_enqueue_style('wp-inview-editor', WP_INVIEW_URL . 'build/editor.css', [], filemtime(WP_INVIEW_DIR . 'build/editor.css'));
+		$editor_css_path = WP_INVIEW_DIR . 'build/editor.css';
+		if (file_exists($editor_css_path)) {
+			$css_ver = (string) @filemtime($editor_css_path);
+			wp_enqueue_style(
+				'wp-inview-editor',
+				trailingslashit(WP_INVIEW_URL) . 'build/editor.css',
+				[],
+				$css_ver ?: $version
+			);
 		}
 
 		wp_add_inline_script(
@@ -38,12 +55,29 @@ final class WP_InView_Assets {
 	}
 
 	public static function enqueue_frontend(): void {
-		if (file_exists(WP_INVIEW_DIR . 'build/style.css')) {
-			wp_enqueue_style('wp-inview', WP_INVIEW_URL . 'build/style.css', [], filemtime(WP_INVIEW_DIR . 'build/style.css'));
+		$style_path = WP_INVIEW_DIR . 'build/style.css';
+		if (file_exists($style_path)) {
+			$css_ver = (string) @filemtime($style_path);
+			wp_enqueue_style(
+				'wp-inview',
+				trailingslashit(WP_INVIEW_URL) . 'build/style.css',
+				[],
+				$css_ver ?: (string) WP_INVIEW_VERSION
+			);
 		}
 
-		if (file_exists(WP_INVIEW_DIR . 'build/runtime.js')) {
-			wp_enqueue_script('wp-inview-runtime', WP_INVIEW_URL . 'build/runtime.js', [], WP_INVIEW_VERSION, true);
+		$runtime_path = WP_INVIEW_DIR . 'build/runtime.js';
+		if (file_exists($runtime_path)) {
+			$js_ver = (string) @filemtime($runtime_path);
+
+			wp_enqueue_script(
+				'wp-inview-runtime',
+				trailingslashit(WP_INVIEW_URL) . 'build/runtime.js',
+				[],
+				$js_ver ?: (string) WP_INVIEW_VERSION,
+				true
+			);
+
 			wp_add_inline_script(
 				'wp-inview-runtime',
 				'window.WP_INVIEW_GLOBALS=' . wp_json_encode(self::get_globals()) . ';',
@@ -52,10 +86,30 @@ final class WP_InView_Assets {
 		}
 	}
 
+	/**
+	 * Single globals payload for editor and frontend.
+	 * Cached per request.
+	 *
+	 * @return array<string,mixed>
+	 */
 	private static function get_globals(): array {
-		$globals             = WP_InView_Settings::get();
-		$globals['ui']       = WP_InView_Schema::ui_schema();
-		$globals['defaults'] = WP_InView_Schema::defaults();
-		return $globals;
+		if (is_array(self::$globals_cache)) {
+			return self::$globals_cache;
+		}
+
+		$settings = [];
+		if (class_exists('WP_InView_Settings') && method_exists('WP_InView_Settings', 'get')) {
+			$settings = (array) WP_InView_Settings::get();
+		}
+
+		self::$globals_cache = [
+			'schemaVersion' => defined('WP_InView_Schema::SCHEMA_VERSION') ? (int) WP_InView_Schema::SCHEMA_VERSION : 1,
+			'settings'      => $settings,
+			'ui'            => (array) WP_InView_Schema::ui_schema(),
+			'defaults'      => (array) WP_InView_Schema::defaults(),
+			'pluginVersion' => defined('WP_INVIEW_VERSION') ? (string) WP_INVIEW_VERSION : '',
+		];
+
+		return self::$globals_cache;
 	}
 }

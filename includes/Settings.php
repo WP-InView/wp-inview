@@ -18,7 +18,10 @@ final class WP_InView_Settings {
 	private static $cache = null;
 
 	public static function register(): void {
-		add_action('admin_init', [self::class, 'register_settings'], 5);
+		if (is_admin()) {
+			add_action('admin_init', [self::class, 'register_settings'], 5);
+		}
+
 		add_action('update_option_' . self::OPTION_KEY, [self::class, 'flush_cache'], 10, 0);
 		add_action('add_option_' . self::OPTION_KEY, [self::class, 'flush_cache'], 10, 0);
 	}
@@ -47,7 +50,11 @@ final class WP_InView_Settings {
 	public static function sanitize_callback($raw): array {
 		try {
 			$posted = is_array($raw) ? $raw : [];
-			update_option(self::DEBUG_OPT_POSTED, $posted, false);
+
+			// Debug only when explicitly enabled.
+			if (defined('WP_INVIEW_DEBUG') && WP_INVIEW_DEBUG) {
+				update_option(self::DEBUG_OPT_POSTED, $posted, false);
+			}
 
 			$current = get_option(self::OPTION_KEY, null);
 			$current = is_array($current) ? $current : [];
@@ -55,18 +62,23 @@ final class WP_InView_Settings {
 			$base   = self::merge_recursive(WP_InView_Schema::defaults(), $current);
 			$merged = self::merge_recursive($base, $posted);
 
-			// Single source of truth: Schema.
-			$san = WP_InView_Schema::sanitize_settings($merged);
+			$san = (array) WP_InView_Schema::sanitize_settings($merged);
 
-			update_option(self::DEBUG_OPT_SANITIZE, $san, false);
+			if (defined('WP_INVIEW_DEBUG') && WP_INVIEW_DEBUG) {
+				update_option(self::DEBUG_OPT_SANITIZE, $san, false);
+			}
+
 			return $san;
 
 		} catch (\Throwable $e) {
 			error_log('[WP InView] Settings sanitize FAILED: ' . $e->getMessage());
-			error_log($e->getTraceAsString());
 
-			$fallback = WP_InView_Schema::defaults();
-			update_option(self::DEBUG_OPT_SANITIZE, $fallback, false);
+			$fallback = (array) WP_InView_Schema::defaults();
+
+			if (defined('WP_INVIEW_DEBUG') && WP_INVIEW_DEBUG) {
+				update_option(self::DEBUG_OPT_SANITIZE, $fallback, false);
+			}
+
 			return $fallback;
 		}
 	}
@@ -84,8 +96,10 @@ final class WP_InView_Settings {
 		$raw = get_option(self::OPTION_KEY, null);
 		$raw = is_array($raw) ? $raw : [];
 
-		$merged      = self::merge_recursive(WP_InView_Schema::defaults(), $raw);
-		self::$cache = WP_InView_Schema::sanitize_settings($merged);
+		// Fast path: if schemaVersion matches, still sanitize (for safety),
+		// but we keep the cost minimal by merging defaults first (idempotent).
+		$merged      = self::merge_recursive((array) WP_InView_Schema::defaults(), $raw);
+		self::$cache = (array) WP_InView_Schema::sanitize_settings($merged);
 
 		return self::$cache;
 	}
@@ -98,6 +112,10 @@ final class WP_InView_Settings {
 	 * Deep merge arrays (PATCH semantics).
 	 * - associative arrays: merge recursively
 	 * - numeric arrays: replaced by patch
+	 *
+	 * @param array<string|int,mixed> $base
+	 * @param array<string|int,mixed> $patch
+	 * @return array<string|int,mixed>
 	 */
 	private static function merge_recursive(array $base, array $patch): array {
 		foreach ($patch as $k => $v) {

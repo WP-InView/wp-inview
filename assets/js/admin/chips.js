@@ -418,77 +418,82 @@
 			});
 		},
 
-		initTriggerGroup(group, api, on, markDirty, triggerMap) {
+		initTriggerGroup(group, api, triggerMap) {
 			const chips = api.qsa(".wp-inview-chip[data-key]", group);
 			const wrap = api.qs('[data-wp-inview-custom-wrap="1"]', group);
 			const thr = api.qs('[data-wp-inview-trigger-threshold="1"]', group);
 			const rm = api.qs('[data-wp-inview-trigger-rootMargin="1"]', group);
-			const preset = api.qs('[data-wp-inview-trigger-preset="1"]', group);
 
-			if (!chips.length || !thr || !rm) return;
+			// NEW: hidden preset field (must be kept in sync with chips selection)
+			const presetHidden = api.qs('[data-wp-inview-trigger-preset="1"]', group) || api.qs('[data-wp-inview-value="1"]', group);
 
-			const setPresetValue = (k) => {
-				if (!preset) return;
-				const next = String(k || "custom");
-				if (preset.value !== next) {
-					preset.value = next;
-					markDirty();
-				}
-			};
+			if (!chips.length || !thr || !rm || !presetHidden) return;
+
+			const normalizeRM = (v) => String(v || "").trim();
 
 			const matchPreset = () => {
-				const threshold = Number(parseFloat(thr.value));
-				const rootMargin = String(rm.value || "");
+				const threshold = Number(parseFloat(String(thr.value || "")));
+				const rootMargin = normalizeRM(rm.value);
 
 				let found = "custom";
 				Object.keys(triggerMap).forEach((k) => {
 					const row = triggerMap[k];
-					if (Number(row.threshold) === threshold && String(row.rootMargin) === rootMargin) found = k;
+					if (!row) return;
+
+					const rowThr = Number(row.threshold);
+					const rowRm = normalizeRM(row.rootMargin);
+
+					if (rowThr === threshold && rowRm === rootMargin) {
+						found = k;
+					}
 				});
 				return found;
 			};
 
 			const apply = (key) => {
-				const k = String(key || "custom");
+				const k = String(key || "custom").trim() || "custom";
+
+				// keep hidden preset in sync (this is what Normalize uses!)
+				presetHidden.value = k;
 
 				this.setActive(group, k, api, "data-key");
 
 				const isCustom = k === "custom";
 				if (wrap) wrap.classList.toggle("wp-inview-hidden", !isCustom);
 
-				setPresetValue(k);
-
 				if (isCustom) return;
 
 				const row = triggerMap[k];
 				if (!row) return;
 
-				if (thr.value !== String(row.threshold)) {
-					thr.value = String(row.threshold);
-					markDirty();
-				}
-				if (rm.value !== String(row.rootMargin)) {
-					rm.value = String(row.rootMargin);
-					markDirty();
-				}
+				thr.value = String(row.threshold);
+				rm.value = String(row.rootMargin);
 			};
 
-			const initial = preset ? String(preset.value || "").trim() : "";
-			if (initial && initial !== "custom" && triggerMap[initial]) {
-				apply(initial);
+			// initial: prefer hidden preset if valid, else derive from values
+			const initialPreset = String(presetHidden.value || "").trim();
+			if (initialPreset && initialPreset !== "custom" && triggerMap[initialPreset]) {
+				apply(initialPreset);
 			} else {
 				apply(matchPreset());
 			}
 
+			// clicks
 			chips.forEach((chip) => {
-				on(chip, "click", (e) => {
+				chip.addEventListener("click", (e) => {
 					e.preventDefault();
 					apply(String(chip.getAttribute("data-key") || "custom"));
 				});
 			});
 
-			on(thr, "input", () => apply(matchPreset()));
-			on(rm, "input", () => apply(matchPreset()));
+			// manual changes => force custom + recompute best match
+			const onManual = () => {
+				// user is typing, so treat as custom unless it matches a preset exactly
+				apply(matchPreset());
+			};
+
+			thr.addEventListener("input", onManual);
+			rm.addEventListener("input", onManual);
 		},
 	};
 

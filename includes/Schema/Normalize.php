@@ -9,9 +9,14 @@ if (! defined('ABSPATH')) {
 
 trait WP_InView_Schema_Normalize {
 
+	/**
+	 * If triggerPreset points to a preset trigger (not custom), override threshold/rootMargin.
+	 *
+	 * @return array{0: float|null, 1: string|null}
+	 */
 	private static function resolve_trigger_override(array $src): array {
 		$trigger = isset($src['triggerPreset']) ? trim((string) $src['triggerPreset']) : '';
-		if (! $trigger || $trigger === 'custom') {
+		if ($trigger === '' || $trigger === 'custom') {
 			return [null, null];
 		}
 
@@ -61,6 +66,7 @@ trait WP_InView_Schema_Normalize {
 				? $src[$fieldKey]
 				: (array_key_exists($fieldKey, $fallback) ? $fallback[$fieldKey] : $default);
 
+			// Trigger preset overrides (UI helper field must be preserved in registry)
 			if ($fieldKey === 'threshold' && $thresholdOverride !== null) {
 				$val = $thresholdOverride;
 			}
@@ -116,7 +122,6 @@ trait WP_InView_Schema_Normalize {
 		$defaults = self::defaults();
 
 		$out = [
-			// NEW: schema version marker
 			'schemaVersion'  => (int) self::SCHEMA_VERSION,
 
 			'animation'      => [
@@ -128,6 +133,8 @@ trait WP_InView_Schema_Normalize {
 					'selector' => '> *',
 				],
 			],
+
+			// Placeholder tab for now, but data must be sanitized anyway.
 			'pageTransition' => [
 				'variant'  => 'fade',
 				'duration' => 450,
@@ -135,32 +142,67 @@ trait WP_InView_Schema_Normalize {
 			],
 		];
 
+		// -------------------------
+		// Presets
+		// -------------------------
 		$presets = $src['animation']['presets'] ?? [];
 		if (! is_array($presets)) {
 			$presets = [];
 		}
 
-		foreach (self::presets_registry() as $presetKey => $presetDef) {
+		foreach (self::presets_registry() as $presetKey => $_presetDef) {
 			$srcPreset                               = is_array($presets[$presetKey] ?? null) ? $presets[$presetKey] : [];
 			$out['animation']['presets'][$presetKey] = self::normalize_preset_settings(
-				$presetKey,
+				(string) $presetKey,
 				$srcPreset,
 				$defaults['animation']['presets'][$presetKey] ?? []
 			);
 		}
 
+		// -------------------------
+		// Cascade (global)
+		// -------------------------
 		$cascade = $src['animation']['cascade'] ?? [];
 		if (! is_array($cascade)) {
 			$cascade = [];
 		}
 
+		$ui        = self::ui_schema();
+		$animUi    = is_array($ui['animation'] ?? null) ? $ui['animation'] : [];
+		$cascadeUi = is_array($animUi['cascade']['fields'] ?? null) ? $animUi['cascade']['fields'] : [];
+
+		$modeAllowed = ['useDelay', 'fixed'];
+		$mode        = isset($cascade['mode']) ? trim((string) $cascade['mode']) : 'useDelay';
+		if (! in_array($mode, $modeAllowed, true)) {
+			$mode = 'useDelay';
+		}
+
+		$limitMin = isset($cascadeUi['limit']['min']) ? (int) $cascadeUi['limit']['min'] : 1;
+		$limitMax = isset($cascadeUi['limit']['max']) ? (int) $cascadeUi['limit']['max'] : 200;
+
+		$stepMin = isset($cascadeUi['step']['min']) ? (int) $cascadeUi['step']['min'] : 0;
+		$stepMax = isset($cascadeUi['step']['max']) ? (int) $cascadeUi['step']['max'] : 2000;
+
+		$limit = isset($cascade['limit']) ? self::clamp_int($cascade['limit'], $limitMin, $limitMax) : 12;
+		$step  = isset($cascade['step']) ? self::clamp_int($cascade['step'], $stepMin, $stepMax) : 120;
+
+		$selectorRaw = isset($cascade['selector']) ? (string) $cascade['selector'] : '> *';
+		$selectorRaw = trim($selectorRaw) === '' ? '> *' : $selectorRaw;
+		$selector    = self::sanitize_text_maxlen(wp_strip_all_tags($selectorRaw), 120);
+		if ($selector === '') {
+			$selector = '> *';
+		}
+
 		$out['animation']['cascade'] = [
-			'mode'     => isset($cascade['mode']) ? (string) $cascade['mode'] : 'useDelay',
-			'step'     => isset($cascade['step']) ? (int) $cascade['step'] : 120,
-			'limit'    => isset($cascade['limit']) ? (int) $cascade['limit'] : 12,
-			'selector' => isset($cascade['selector']) ? (string) $cascade['selector'] : '> *',
+			'mode'     => $mode,
+			'step'     => $step,
+			'limit'    => $limit,
+			'selector' => $selector,
 		];
 
+		// -------------------------
+		// Page transition (placeholder, but sanitize)
+		// -------------------------
 		$pt = $src['pageTransition'] ?? [];
 		if (! is_array($pt)) {
 			$pt = [];
@@ -175,7 +217,13 @@ trait WP_InView_Schema_Normalize {
 		$ptMax        = isset($ptDurationUi['max']) ? (int) $ptDurationUi['max'] : 60000;
 		$ptDuration   = isset($pt['duration']) ? self::clamp_int($pt['duration'], $ptMin, $ptMax) : 450;
 
-		$ptEasing = isset($pt['easing']) ? trim((string) $pt['easing']) : 'cubic-bezier(0.22, 1, 0.36, 1)';
+		$ptEasingUi     = self::ui_pt_field('easing');
+		$ptEasingMaxLen = isset($ptEasingUi['maxLen']) ? (int) $ptEasingUi['maxLen'] : 120;
+		$ptEasing       = isset($pt['easing']) ? trim((string) $pt['easing']) : 'cubic-bezier(0.22, 1, 0.36, 1)';
+		$ptEasing       = self::sanitize_text_maxlen(wp_strip_all_tags($ptEasing), $ptEasingMaxLen);
+		if ($ptEasing === '') {
+			$ptEasing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+		}
 
 		$out['pageTransition'] = [
 			'variant'  => $ptVariant,

@@ -1,6 +1,8 @@
 <?php
 	// includes/AdminPanel/Tabs/Chunks/10-render.php
 
+	declare (strict_types = 1);
+
 	if (! defined('ABSPATH')) {
 	exit;
 	}
@@ -9,18 +11,28 @@
  * Expects (from Tab_Animation::render scope):
  * - $keys, $presets
  * - $__base (path to current Chunks dir)
- * - UI vars prepared in Animation.php: $ui_duration, $ui_delay, $ui_distance, $ui_scaleFrom, $ui_rubberMode, $ui_rubberAmp, $ui_opacityFrom, $ui_threshold, $ui_rootMargin
+ * - $ui (full ui schema)
+ * - prepared UI vars: $ui_duration, $ui_delay, $ui_distance, $ui_scaleFrom, $ui_rubberMode, $ui_rubberAmp, $ui_opacityFrom, $ui_threshold, $ui_rootMargin
+ * - prepared rows: $easing_rows, $trigger_rows
+ * - prepared chips: $opacity_chips
  */
 
-	$__pbase       = rtrim((string) $__base, '/\\') . '/Presets/';
-	$anim_ui       = is_array($ui['animation'] ?? null) ? $ui['animation'] : [];
-	$ui_ph         = is_array($anim_ui['placeholders'] ?? null) ? $anim_ui['placeholders'] : [];
-	$registry_all  = WP_InView_Schema::presets_registry();
-	$defaults_all  = WP_InView_Schema::defaults();
+	$__pbase = rtrim((string) $__base, "/\\") . '/Presets/';
+
+	$anim_ui = is_array($ui['animation'] ?? null) ? $ui['animation'] : [];
+	$ui_ph   = is_array($anim_ui['placeholders'] ?? null) ? $anim_ui['placeholders'] : [];
+
+	// Schema sources of truth
+	$registry_all = WP_InView_Schema::presets_registry();
+	$defaults_all = WP_InView_Schema::defaults();
+
 	$defaults_pres = $defaults_all['animation']['presets'] ?? [];
 	if (! is_array($defaults_pres)) {
 	$defaults_pres = [];
 	}
+
+	// Alias for chunks, so we don’t recompute everywhere.
+	$ui_fields = is_array($anim_ui['fields'] ?? null) ? $anim_ui['fields'] : [];
 ?>
 
 <?php foreach ($keys as $preset_key): ?>
@@ -46,22 +58,48 @@
 	? (string) $presetDef['description']
 	: '';
 
-	// --- Fields (single source of truth: Schema::defaults) ---
-	$once = array_key_exists('once', $p) ? (bool) $p['once'] : (bool) ($defaults_preset['once'] ?? false);
+	/**
+ * IMPORTANT: defaults come from Schema::defaults(), never from UI min/max.
+ * UI min/max is for constraints only.
+ */
+
+	// Base
+	$once = array_key_exists('once', $p) ? (bool) $p['once'] : (bool) ($defaults_preset['once'] ?? true);
+
+	// Trigger preset helper (must exist for chips + normalize overrides)
+	$triggerPreset = array_key_exists('triggerPreset', $p)
+	? (string) $p['triggerPreset']
+	: (string) ($defaults_preset['triggerPreset'] ?? 'natural');
 
 	// Move
-	$direction = isset($p['direction']) ? (string) $p['direction'] : (string) ($defaults_preset['direction'] ?? 'up');
-	$distance  = isset($p['distance'])
+	$direction = array_key_exists('direction', $p)
+	? (string) $p['direction']
+	: (string) ($defaults_preset['direction'] ?? 'up');
+
+	$distance = array_key_exists('distance', $p)
 	? (int) $p['distance']
-	: (int) ($defaults_preset['distance'] ?? (int) ($ui_distance['min'] ?? 24));
+	: (int) ($defaults_preset['distance'] ?? 24);
 
 	// Zoom
-	$zoomMode  = isset($p['zoomMode']) ? (string) $p['zoomMode'] : (string) ($defaults_preset['zoomMode'] ?? 'in');
-	$scaleFrom = isset($p['scaleFrom']) ? (float) $p['scaleFrom'] : (float) ($defaults_preset['scaleFrom'] ?? 0.9);
+	$zoomMode = array_key_exists('zoomMode', $p)
+	? (string) $p['zoomMode']
+	: (string) ($defaults_preset['zoomMode'] ?? 'in');
 
-	$rubberMode = isset($p['rubberMode']) ? (string) $p['rubberMode'] : (string) ($defaults_preset['rubberMode'] ?? 'off');
-	$rubberAmp  = isset($p['rubberAmp']) ? (float) $p['rubberAmp'] : (float) ($defaults_preset['rubberAmp'] ?? 0.035);
-	$rubberBool = isset($p['rubber']) ? (bool) $p['rubber'] : (bool) ($defaults_preset['rubber'] ?? false);
+	$scaleFrom = array_key_exists('scaleFrom', $p)
+	? (float) $p['scaleFrom']
+	: (float) ($defaults_preset['scaleFrom'] ?? 0.95);
+
+	$rubberMode = array_key_exists('rubberMode', $p)
+	? (string) $p['rubberMode']
+	: (string) ($defaults_preset['rubberMode'] ?? 'off');
+
+	$rubberAmp = array_key_exists('rubberAmp', $p)
+	? (float) $p['rubberAmp']
+	: (float) ($defaults_preset['rubberAmp'] ?? 0.035);
+
+	$rubberBool = array_key_exists('rubber', $p)
+	? (bool) $p['rubber']
+	: (bool) ($defaults_preset['rubber'] ?? false);
 
 	// Keep backward compatibility. Rubber bool is derived from rubberMode.
 	if ($preset_key === 'zoom') {
@@ -69,27 +107,29 @@
 	}
 
 	// Common
-	$opacityFrom = isset($p['opacityFrom']) ? (string) $p['opacityFrom'] : (string) ($defaults_preset['opacityFrom'] ?? '0');
+	$opacityFrom = array_key_exists('opacityFrom', $p)
+	? (string) $p['opacityFrom']
+	: (string) ($defaults_preset['opacityFrom'] ?? '0');
 
-	$duration = isset($p['duration'])
+	$duration = array_key_exists('duration', $p)
 	? (int) $p['duration']
-	: (int) ($defaults_preset['duration'] ?? (int) ($ui_duration['min'] ?? 650));
+	: (int) ($defaults_preset['duration'] ?? 650);
 
-	$delay = isset($p['delay'])
+	$delay = array_key_exists('delay', $p)
 	? (int) $p['delay']
-	: (int) ($defaults_preset['delay'] ?? (int) ($ui_delay['min'] ?? 0));
+	: (int) ($defaults_preset['delay'] ?? 0);
 
-	$easing = isset($p['easing'])
+	$easing = array_key_exists('easing', $p)
 	? (string) $p['easing']
 	: (string) ($defaults_preset['easing'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)');
 
-	$threshold = isset($p['threshold'])
+	$threshold = array_key_exists('threshold', $p)
 	? (float) $p['threshold']
-	: (float) ($defaults_preset['threshold'] ?? (float) ($ui_threshold['min'] ?? 0.15));
+	: (float) ($defaults_preset['threshold'] ?? 0.15);
 
-	$rootMargin = isset($p['rootMargin'])
+	$rootMargin = array_key_exists('rootMargin', $p)
 	? (string) $p['rootMargin']
-	: (string) ($defaults_preset['rootMargin'] ?? (string) ($ui_rootMargin['example'] ?? '0px 0px -10% 0px'));
+	: (string) ($defaults_preset['rootMargin'] ?? '0px 0px -6% 0px');
 ?>
 
 <?php require $__pbase . '00-card-open.php'; ?>
@@ -116,12 +156,16 @@
 	$blurText  = (string) ($blur['text'] ?? 'Coming soon');
 ?>
 
-<div class="">
-  <div>
-    <div class="wp-inview-field__label"><?php echo esc_html($blurLabel); ?></div>
-    <p class="wp-inview-field__help"><?php echo esc_html($blurHelp); ?></p>
-  </div>
-  <div>
-    <em><?php echo esc_html($blurText); ?></em>
+<div class="wp-inview-card-wrap">
+  <div class="wp-inview-card">
+    <div class="wp-inview-field">
+      <div>
+        <div class="wp-inview-field__label"><?php echo esc_html($blurLabel); ?></div>
+        <p class="wp-inview-field__help"><?php echo esc_html($blurHelp); ?></p>
+      </div>
+      <div>
+        <em><?php echo esc_html($blurText); ?></em>
+      </div>
+    </div>
   </div>
 </div>

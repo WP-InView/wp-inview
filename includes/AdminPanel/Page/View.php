@@ -1,4 +1,8 @@
 <?php
+	// includes/AdminPanel/Page/View.php
+
+	declare (strict_types = 1);
+
 	if (! defined('ABSPATH')) {
 	exit;
 	}
@@ -6,13 +10,12 @@
 	/** @var array  $tabs */
 	/** @var string $current_tab */
 	/** @var string $menu_slug */
+
+	$logo = WP_INVIEW_URL . 'assets/img/inview_logo.png';
 ?>
 <div class="wrap">
-  <form method="post" action="options.php">
-    <?php
-    	settings_fields('wp_inview');
-    	$logo = WP_INVIEW_URL . 'assets/img/inview_logo.png';
-    ?>
+  <form method="post" action="options.php" data-wp-inview-form="1">
+    <?php settings_fields('wp_inview'); ?>
 
     <div class="wp-inview-admin" data-wp-inview-admin="1">
       <div></div>
@@ -39,7 +42,7 @@
 
       <div class="wp-inview-admin__content">
         <?php
-        	$render = $tabs[$current_tab]['render'];
+        	$render = $tabs[$current_tab]['render'] ?? null;
 
         	if (is_callable($render)) {
         		call_user_func($render);
@@ -49,7 +52,9 @@
         ?>
 
         <div class="wp-inview-admin__footer">
-          <?php submit_button(__('Save changes'), 'wp-inview-admin__btn--save primary'); ?>
+          <button type="submit" class="button button-primary wp-inview-admin__btn--save">
+            <?php esc_html_e('Save changes'); ?>
+          </button>
         </div>
       </div>
     </div>

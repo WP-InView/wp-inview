@@ -1,15 +1,191 @@
 <?php
 // includes/Render.php
 
+declare (strict_types = 1);
+
 if (! defined('ABSPATH')) {
 	exit;
 }
 
 final class WP_InView_Render {
 
+	private const CLASS_MARKER = 'wp-inview';
+
 	public static function register(): void {
 		// Very late, so other render_block filters don't overwrite our injected attrs.
 		add_filter('render_block', [self::class, 'inject_animation'], 9999, 2);
+	}
+
+	public static function inject_animation(string $content, array $block): string {
+		$attrs = isset($block['attrs']) && is_array($block['attrs']) ? $block['attrs'] : [];
+		$cfg   = $attrs['wpInView'] ?? null;
+
+		if (! is_array($cfg) || empty($cfg['enabled'])) {
+			return $content;
+		}
+
+		$registry = WP_InView_Schema::presets_registry();
+
+		$preset = isset($cfg['preset']) ? self::sanitize_key((string) $cfg['preset']) : 'move';
+		if (! isset($registry[$preset])) {
+			$preset = 'move';
+		}
+
+		$use_global = ! isset($cfg['useGlobal']) || $cfg['useGlobal'] !== false;
+
+		// Base always present.
+		$data = [
+			'data-wp-inview-preset' => $preset,
+		];
+
+		// Once can be used even with globals.
+		if (array_key_exists('once', $cfg)) {
+			$data['data-wp-inview-once'] = self::sanitize_bool($cfg['once'], true) ? '1' : '0';
+		}
+
+		// Cascade toggle only. Params remain global.
+		if (! empty($cfg['cascade'])) {
+			$data['data-wp-inview-cascade'] = '1';
+		}
+
+		if (! $use_global) {
+			// UI schema is the single source for ranges/allowed.
+			$ui        = WP_InView_Schema::ui_schema();
+			$anim_ui   = is_array($ui['animation'] ?? null) ? $ui['animation'] : [];
+			$fields_ui = is_array($anim_ui['fields'] ?? null) ? $anim_ui['fields'] : [];
+
+			// Common fields (applied to all presets if present in cfg).
+			self::apply_float($data, $cfg, $fields_ui, 'opacityFrom', 'data-wp-inview-opacity-from', 0.0);
+			self::apply_int($data, $cfg, $fields_ui, 'duration', 'data-wp-inview-duration', 650);
+			self::apply_int($data, $cfg, $fields_ui, 'delay', 'data-wp-inview-delay', 0);
+			self::apply_float($data, $cfg, $fields_ui, 'threshold', 'data-wp-inview-threshold', 0.15);
+
+			if (array_key_exists('easing', $cfg)) {
+				$easing = self::sanitize_string($cfg['easing'], (int) ($fields_ui['easing']['maxLen'] ?? 120));
+				if ($easing !== '') {
+					$data['data-wp-inview-easing'] = $easing;
+				}
+			}
+
+			if (array_key_exists('rootMargin', $cfg)) {
+				$rm = self::sanitize_string($cfg['rootMargin'], (int) ($fields_ui['rootMargin']['maxLen'] ?? 80));
+				if ($rm !== '') {
+					$data['data-wp-inview-rootmargin'] = $rm;
+				}
+			}
+
+			// Preset-specific fields.
+			if ($preset === 'move') {
+				// Direction from UI allowed.
+				if (array_key_exists('direction', $cfg)) {
+					$dir     = self::sanitize_key((string) $cfg['direction']);
+					$allowed = self::ui_allowed($fields_ui, 'direction', ['up', 'down', 'left', 'right']);
+					if (in_array($dir, $allowed, true)) {
+						$data['data-wp-inview-direction'] = $dir;
+					}
+				}
+
+				self::apply_int($data, $cfg, $fields_ui, 'distance', 'data-wp-inview-distance', 24);
+			}
+
+			if ($preset === 'zoom') {
+				$allowed_modes = self::ui_allowed($fields_ui, 'zoomMode', ['in', 'out']);
+				$mode          = array_key_exists('zoomMode', $cfg) ? self::sanitize_key((string) $cfg['zoomMode']) : 'in';
+				if (! in_array($mode, $allowed_modes, true)) {
+					$mode = 'in';
+				}
+				$data['data-wp-inview-zoom-mode'] = $mode;
+
+				// Clamp scaleFrom per mode if UI defines modes ranges.
+				if (array_key_exists('scaleFrom', $cfg)) {
+					$range                             = self::ui_scale_range($fields_ui, $mode);
+					$val                               = self::clamp_float($cfg['scaleFrom'], $range['min'], $range['max'], ($mode === 'in') ? 0.9 : 1.15);
+					$data['data-wp-inview-scale-from'] = (string) $val;
+				}
+
+				if (array_key_exists('rubber', $cfg)) {
+					$data['data-wp-inview-rubber'] = self::sanitize_bool($cfg['rubber'], false) ? '1' : '0';
+				}
+			}
+		}
+
+		// If we cannot parse HTML safely, do nothing.
+		if (! class_exists('WP_HTML_Tag_Processor')) {
+			return $content;
+		}
+
+		$p = new WP_HTML_Tag_Processor($content);
+
+		// Find first meaningful tag to annotate.
+		while ($p->next_tag()) {
+			$tag = strtoupper((string) $p->get_tag());
+			if ($tag === 'SCRIPT' || $tag === 'STYLE' || $tag === 'NOSCRIPT') {
+				continue;
+			}
+
+			$existing = (string) $p->get_attribute('class');
+			$classes  = preg_split('/\s+/', trim($existing)) ?: [];
+			if (! in_array(self::CLASS_MARKER, $classes, true)) {
+				$classes[] = self::CLASS_MARKER;
+			}
+			$p->set_attribute('class', trim(implode(' ', array_filter($classes))));
+
+			foreach ($data as $k => $v) {
+				$p->set_attribute($k, $v);
+			}
+
+			return $p->get_updated_html();
+		}
+
+		return $content;
+	}
+
+	// -------------------------
+	// UI helpers
+	// -------------------------
+
+	/**
+	 * @param array<string,mixed> $fields_ui
+	 * @return array<int,string>
+	 */
+	private static function ui_allowed(array $fields_ui, string $key, array $fallback): array {
+		$f = $fields_ui[$key] ?? null;
+		if (! is_array($f)) {
+			return $fallback;
+		}
+		$a = $f['allowed'] ?? null;
+		if (! is_array($a) || ! $a) {
+			return $fallback;
+		}
+		return array_values(array_map('strval', $a));
+	}
+
+	/**
+	 * scaleFrom ranges can depend on zoomMode.
+	 *
+	 * @param array<string,mixed> $fields_ui
+	 * @return array{min:float,max:float}
+	 */
+	private static function ui_scale_range(array $fields_ui, string $mode): array {
+		$f = $fields_ui['scaleFrom'] ?? null;
+		if (! is_array($f)) {
+			return [
+				'min' => ($mode === 'out') ? 1.01 : 0.85,
+				'max' => ($mode === 'out') ? 1.20 : 0.99,
+			];
+		}
+
+		$min = isset($f['min']) ? (float) $f['min'] : 0.05;
+		$max = isset($f['max']) ? (float) $f['max'] : 3.0;
+
+		$modes = $f['modes'] ?? null;
+		if (is_array($modes) && is_array($modes[$mode] ?? null)) {
+			$mr  = $modes[$mode];
+			$min = isset($mr['min']) ? (float) $mr['min'] : $min;
+			$max = isset($mr['max']) ? (float) $mr['max'] : $max;
+		}
+
+		return ['min' => $min, 'max' => $max];
 	}
 
 	// -------------------------
@@ -30,9 +206,9 @@ final class WP_InView_Render {
 		$s = wp_strip_all_tags($s);
 
 		if (function_exists('mb_substr')) {
-			$s = mb_substr($s, 0, $maxLen);
+			$s = (string) mb_substr($s, 0, $maxLen);
 		} else {
-			$s = substr($s, 0, $maxLen);
+			$s = (string) substr($s, 0, $maxLen);
 		}
 
 		return trim($s);
@@ -79,202 +255,41 @@ final class WP_InView_Render {
 		return $n;
 	}
 
-	private static function ui_num(array $fields, string $key, float $fallbackMin, float $fallbackMax, float $fallbackStep = 0.0): array {
-		$f = $fields[$key] ?? [];
-		if (! is_array($f)) {
-			return ['min' => $fallbackMin, 'max' => $fallbackMax, 'step' => $fallbackStep];
+	// -------------------------
+	// Apply helpers
+	// -------------------------
+
+	/**
+	 * @param array<string,string> $data
+	 * @param array<string,mixed>  $cfg
+	 * @param array<string,mixed>  $fields_ui
+	 */
+	private static function apply_float(array &$data, array $cfg, array $fields_ui, string $key, string $attr, float $fallback): void {
+		if (! array_key_exists($key, $cfg)) {
+			return;
 		}
 
-		$min  = isset($f['min']) ? (float) $f['min'] : $fallbackMin;
-		$max  = isset($f['max']) ? (float) $f['max'] : $fallbackMax;
-		$step = isset($f['step']) ? (float) $f['step'] : $fallbackStep;
+		$f   = $fields_ui[$key] ?? null;
+		$min = is_array($f) && isset($f['min']) ? (float) $f['min'] : -PHP_FLOAT_MAX;
+		$max = is_array($f) && isset($f['max']) ? (float) $f['max'] : PHP_FLOAT_MAX;
 
-		return ['min' => $min, 'max' => $max, 'step' => $step];
+		$data[$attr] = (string) self::clamp_float($cfg[$key], $min, $max, $fallback);
 	}
 
-	// -------------------------
-	// Main hook
-	// -------------------------
-
-	public static function inject_animation(string $content, array $block): string {
-		$attrs = $block['attrs'] ?? [];
-		$cfg   = $attrs['wpInView'] ?? null;
-
-		if (! is_array($cfg) || empty($cfg['enabled'])) {
-			return $content;
+	/**
+	 * @param array<string,string> $data
+	 * @param array<string,mixed>  $cfg
+	 * @param array<string,mixed>  $fields_ui
+	 */
+	private static function apply_int(array &$data, array $cfg, array $fields_ui, string $key, string $attr, int $fallback): void {
+		if (! array_key_exists($key, $cfg)) {
+			return;
 		}
 
-		$schema_ui = WP_InView_Schema::ui_schema();
-		$anim_ui   = is_array($schema_ui['animation'] ?? null) ? $schema_ui['animation'] : [];
-		$fields_ui = is_array($anim_ui['fields'] ?? null) ? $anim_ui['fields'] : [];
+		$f   = $fields_ui[$key] ?? null;
+		$min = is_array($f) && isset($f['min']) ? (int) $f['min'] : PHP_INT_MIN;
+		$max = is_array($f) && isset($f['max']) ? (int) $f['max'] : PHP_INT_MAX;
 
-		$registry = WP_InView_Schema::presets_registry();
-
-		$preset = isset($cfg['preset']) ? self::sanitize_key((string) $cfg['preset']) : 'move';
-		if (! isset($registry[$preset])) {
-			$preset = 'move';
-		}
-
-		$useGlobal = ! isset($cfg['useGlobal']) || $cfg['useGlobal'] !== false;
-
-		// Base output.
-		$data = [
-			'data-wp-inview-preset' => $preset,
-		];
-
-		// Once can be used even with globals.
-		if (array_key_exists('once', $cfg)) {
-			$data['data-wp-inview-once'] = self::sanitize_bool($cfg['once'], true) ? '1' : '0';
-		}
-
-		// Cascade toggle only. Params remain global.
-		if (! empty($cfg['cascade'])) {
-			$data['data-wp-inview-cascade'] = '1';
-		}
-
-		// Per-block overrides only when custom mode.
-		if (! $useGlobal) {
-			// Common ranges from schema ui (fallbacks keep backwards behavior).
-			$ui_opacity   = self::ui_num($fields_ui, 'opacityFrom', 0.0, 1.0, 0.05);
-			$ui_duration  = self::ui_num($fields_ui, 'duration', 100.0, 6000.0, 50.0);
-			$ui_delay     = self::ui_num($fields_ui, 'delay', 0.0, 5000.0, 50.0);
-			$ui_threshold = self::ui_num($fields_ui, 'threshold', 0.0, 1.0, 0.05);
-
-			if (array_key_exists('opacityFrom', $cfg)) {
-				$data['data-wp-inview-opacity-from'] = (string) self::clamp_float(
-					$cfg['opacityFrom'],
-					(float) $ui_opacity['min'],
-					(float) $ui_opacity['max'],
-					0.0
-				);
-			}
-
-			if (array_key_exists('duration', $cfg)) {
-				$data['data-wp-inview-duration'] = (string) self::clamp_int(
-					$cfg['duration'],
-					(int) $ui_duration['min'],
-					(int) $ui_duration['max'],
-					650
-				);
-			}
-
-			if (array_key_exists('delay', $cfg)) {
-				$data['data-wp-inview-delay'] = (string) self::clamp_int(
-					$cfg['delay'],
-					(int) $ui_delay['min'],
-					(int) $ui_delay['max'],
-					0
-				);
-			}
-
-			if (array_key_exists('easing', $cfg)) {
-				$easing = self::sanitize_string($cfg['easing'], 120);
-				if ($easing !== '') {
-					$data['data-wp-inview-easing'] = $easing;
-				}
-			}
-
-			if (array_key_exists('threshold', $cfg)) {
-				$data['data-wp-inview-threshold'] = (string) self::clamp_float(
-					$cfg['threshold'],
-					(float) $ui_threshold['min'],
-					(float) $ui_threshold['max'],
-					0.15
-				);
-			}
-
-			if (array_key_exists('rootMargin', $cfg)) {
-				$rm = self::sanitize_string($cfg['rootMargin'], 80);
-				if ($rm !== '') {
-					$data['data-wp-inview-rootmargin'] = $rm;
-				}
-			}
-
-			// Preset-specific overrides.
-			if ($preset === 'move') {
-				// TODO after refactor: move allowed direction list into schema.
-				if (array_key_exists('direction', $cfg)) {
-					$dir = self::sanitize_key((string) $cfg['direction']);
-					if (in_array($dir, ['up', 'down', 'left', 'right'], true)) {
-						$data['data-wp-inview-direction'] = $dir;
-					}
-				}
-
-				$ui_distance = self::ui_num($fields_ui, 'distance', 0.0, 200.0, 1.0);
-				if (array_key_exists('distance', $cfg)) {
-					$data['data-wp-inview-distance'] = (string) self::clamp_int(
-						$cfg['distance'],
-						(int) $ui_distance['min'],
-						(int) $ui_distance['max'],
-						24
-					);
-				}
-			}
-
-			if ($preset === 'zoom') {
-				$allowed_modes = [];
-				if (is_array($fields_ui['zoomMode']['allowed'] ?? null)) {
-					$allowed_modes = array_values($fields_ui['zoomMode']['allowed']);
-				}
-				if (! $allowed_modes) {
-					$allowed_modes = ['in', 'out'];
-				}
-
-				$mode = array_key_exists('zoomMode', $cfg) ? self::sanitize_key((string) $cfg['zoomMode']) : 'in';
-				if (! in_array($mode, $allowed_modes, true)) {
-					$mode = 'in';
-				}
-				$data['data-wp-inview-zoom-mode'] = $mode;
-
-				// Clamp scaleFrom per mode when schema provides modes.
-				$scale_field = is_array($fields_ui['scaleFrom'] ?? null) ? $fields_ui['scaleFrom'] : [];
-				$min         = isset($scale_field['min']) ? (float) $scale_field['min'] : 0.05;
-				$max         = isset($scale_field['max']) ? (float) $scale_field['max'] : 3.0;
-
-				$modes = is_array($scale_field['modes'] ?? null) ? $scale_field['modes'] : [];
-				if (is_array($modes[$mode] ?? null)) {
-					$min = isset($modes[$mode]['min']) ? (float) $modes[$mode]['min'] : $min;
-					$max = isset($modes[$mode]['max']) ? (float) $modes[$mode]['max'] : $max;
-				}
-
-				if (array_key_exists('scaleFrom', $cfg)) {
-					$fallback                          = ($mode === 'in') ? 0.9 : 1.15;
-					$data['data-wp-inview-scale-from'] = (string) self::clamp_float($cfg['scaleFrom'], $min, $max, $fallback);
-				}
-
-				if (array_key_exists('rubber', $cfg)) {
-					$data['data-wp-inview-rubber'] = self::sanitize_bool($cfg['rubber'], false) ? '1' : '0';
-				}
-			}
-		}
-
-		if (! class_exists('WP_HTML_Tag_Processor')) {
-			return $content;
-		}
-
-		$p = new WP_HTML_Tag_Processor($content);
-
-		// Find first meaningful tag to annotate.
-		while ($p->next_tag()) {
-			$tag = strtoupper((string) $p->get_tag());
-			if ($tag === 'SCRIPT' || $tag === 'STYLE' || $tag === 'NOSCRIPT') {
-				continue;
-			}
-
-			$existing = (string) $p->get_attribute('class');
-			$classes  = preg_split('/\s+/', trim($existing)) ?: [];
-			if (! in_array('wp-inview', $classes, true)) {
-				$classes[] = 'wp-inview';
-			}
-			$p->set_attribute('class', trim(implode(' ', $classes)));
-
-			foreach ($data as $k => $v) {
-				$p->set_attribute($k, $v);
-			}
-
-			return $p->get_updated_html();
-		}
-
-		return $content;
+		$data[$attr] = (string) self::clamp_int($cfg[$key], $min, $max, $fallback);
 	}
 }

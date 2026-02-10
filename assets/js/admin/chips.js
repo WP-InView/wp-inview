@@ -7,10 +7,38 @@
 		name: "chips",
 
 		init(root, ctx, api) {
+			const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+			const off = [];
+
+			const on = (el, type, fn, opts) => {
+				if (!el) return;
+
+				if (controller && controller.signal) {
+					try {
+						el.addEventListener(type, fn, Object.assign({ signal: controller.signal }, opts || {}));
+						return;
+					} catch (e) {}
+				}
+
+				el.addEventListener(type, fn, opts || false);
+				off.push(() => {
+					try {
+						el.removeEventListener(type, fn, opts || false);
+					} catch (e) {}
+				});
+			};
+
+			const markDirty = () => {
+				Admin.setDirty(true);
+			};
+
 			const groups = api.qsa("[data-wp-inview-chip-group]", root);
 			if (!groups.length) {
-				this.initScaleSync(root, api, ctx.ui);
-				return;
+				this.initScaleSync(root, api, ctx.ui, on, markDirty);
+				return () => {
+					if (controller) controller.abort();
+					off.forEach((fn) => fn());
+				};
 			}
 
 			const triggerMap = this.buildTriggerMap(ctx.ui);
@@ -19,20 +47,21 @@
 				const type = String(group.getAttribute("data-wp-inview-chip-group") || "").trim();
 				if (!type) return;
 
-				if (type === "opacity") this.initValueGroup(group, api, { seed: "0.2", prefillCustomFromLastPreset: true });
-				if (type === "easing") this.initValueGroup(group, api, { seed: "cubic-bezier(0.22, 1, 0.36, 1)", prefillCustomFromLastPreset: true });
-				if (type === "trigger") this.initTriggerGroup(group, api, triggerMap);
-				if (type === "rubber") this.initRubberGroup(group, api, ctx.ui);
+				if (type === "opacity") this.initValueGroup(group, api, on, markDirty, { seed: "0.2", prefillCustomFromLastPreset: true });
+				if (type === "easing") this.initValueGroup(group, api, on, markDirty, { seed: "cubic-bezier(0.22, 1, 0.36, 1)", prefillCustomFromLastPreset: true });
+				if (type === "trigger") this.initTriggerGroup(group, api, on, markDirty, triggerMap);
+				if (type === "rubber") this.initRubberGroup(group, api, on, markDirty);
 
-				// chips-only groups (no "custom" state)
-				if (type === "direction") this.initValueGroupNoCustom(group, api, { seed: "up" });
-
-				// zoomMode chips + sync to hidden <select data-wp-inview-zoom-mode="1">
-				if (type === "zoomMode") this.initZoomModeGroup(group, api);
+				if (type === "direction") this.initValueGroupNoCustom(group, api, on, markDirty, { seed: "up" });
+				if (type === "zoomMode") this.initZoomModeGroup(group, api, on, markDirty);
 			});
 
-			// zoom scale sync (percent ↔ scale)
-			this.initScaleSync(root, api, ctx.ui);
+			this.initScaleSync(root, api, ctx.ui, on, markDirty);
+
+			return () => {
+				if (controller) controller.abort();
+				off.forEach((fn) => fn());
+			};
 		},
 
 		buildTriggerMap(ui) {
@@ -60,11 +89,7 @@
 			return chip ? String(chip.getAttribute(attr) || "").trim() : "";
 		},
 
-		/**
-		 * Generic group with optional "custom".
-		 * Used by opacity + easing.
-		 */
-		initValueGroup(group, api, opts) {
+		initValueGroup(group, api, on, markDirty, opts) {
 			const chips = api.qsa(".wp-inview-chip[data-value]", group);
 			const hidden = api.qs('[data-wp-inview-value="1"]', group);
 			const wrap = api.qs('[data-wp-inview-custom-wrap="1"]', group);
@@ -73,7 +98,6 @@
 			if (!hidden || !chips.length) return;
 
 			const seed = opts && opts.seed ? String(opts.seed) : this.getFirstChipValue(group, api, "data-value") || "";
-
 			const isPresetValue = (val) => chips.some((c) => String(c.getAttribute("data-value")) === String(val) && String(val) !== "custom");
 
 			const apply = (val) => {
@@ -85,41 +109,45 @@
 				if (wrap) wrap.classList.toggle("wp-inview-hidden", !isCustom);
 
 				if (!isCustom) {
-					hidden.value = v;
+					if (hidden.value !== v) {
+						hidden.value = v;
+						markDirty();
+					}
 					return;
 				}
 
 				const current = String(hidden.value || "").trim();
 
 				if (!input) {
-					// No custom input, but chip says "custom" -> keep current or seed.
-					if (!current && seed) hidden.value = seed;
+					if (!current && seed) {
+						hidden.value = seed;
+						markDirty();
+					}
 					return;
 				}
 
 				const prefill = !!(opts && opts.prefillCustomFromLastPreset);
 
 				if (prefill) {
-					// Always prefill custom with last selected preset (or current saved value).
 					input.value = isPresetValue(current) ? current : current || seed;
 				} else {
-					// Default behavior: fill only if empty.
 					if (!String(input.value || "").trim()) {
 						input.value = isPresetValue(current) ? seed : current || seed;
 					}
 				}
 
 				const next = String(input.value || "").trim();
-				if (next) hidden.value = next;
+				if (next && hidden.value !== next) {
+					hidden.value = next;
+					markDirty();
+				}
 			};
 
-			// initial
 			const current = String(hidden.value || "").trim();
 			apply(isPresetValue(current) ? current : "custom");
 
-			// clicks
 			chips.forEach((chip) => {
-				chip.addEventListener("click", (e) => {
+				on(chip, "click", (e) => {
 					e.preventDefault();
 					const v = String(chip.getAttribute("data-value") || "");
 					apply(v);
@@ -127,26 +155,23 @@
 				});
 			});
 
-			// custom typing
 			if (input) {
-				input.addEventListener("input", () => {
+				on(input, "input", () => {
 					const v = String(input.value || "").trim();
-					if (v) hidden.value = v;
+					if (v && hidden.value !== v) {
+						hidden.value = v;
+						markDirty();
+					}
 				});
 			}
 		},
 
-		/**
-		 * chips-only group, no custom support.
-		 * Used by direction.
-		 */
-		initValueGroupNoCustom(group, api, opts) {
+		initValueGroupNoCustom(group, api, on, markDirty, opts) {
 			const chips = api.qsa(".wp-inview-chip[data-value]", group);
 			const hidden = api.qs('[data-wp-inview-value="1"]', group);
 			if (!hidden || !chips.length) return;
 
 			const isAllowed = (val) => chips.some((c) => String(c.getAttribute("data-value") || "") === String(val));
-
 			const first = this.getFirstChipValue(group, api, "data-value");
 			const seed = (opts && opts.seed ? String(opts.seed) : "") || first;
 
@@ -161,31 +186,24 @@
 
 				if (!next) return;
 
-				hidden.value = next;
+				if (hidden.value !== next) {
+					hidden.value = next;
+					markDirty();
+				}
 				this.setActive(group, next, api, "data-value");
 			};
 
-			// initial
 			apply(String(hidden.value || "").trim());
 
-			// clicks
 			chips.forEach((chip) => {
-				chip.addEventListener("click", (e) => {
+				on(chip, "click", (e) => {
 					e.preventDefault();
 					apply(String(chip.getAttribute("data-value") || ""));
 				});
 			});
 		},
 
-		/**
-		 * zoomMode as chips, plus sync to hidden select
-		 * (initScaleSync reads select.value).
-		 *
-		 * Expected HTML:
-		 * - hidden input: [data-wp-inview-value="1"] holding "in" | "out"
-		 * - hidden select: [data-wp-inview-zoom-mode="1"] inside the card (no name)
-		 */
-		initZoomModeGroup(group, api) {
+		initZoomModeGroup(group, api, on, markDirty) {
 			const chips = api.qsa(".wp-inview-chip[data-value]", group);
 			const hidden = api.qs('[data-wp-inview-value="1"]', group);
 			if (!hidden || !chips.length) return;
@@ -194,7 +212,6 @@
 			const modeSelect = card ? api.qs('[data-wp-inview-zoom-mode="1"]', card) : null;
 
 			const isAllowed = (val) => chips.some((c) => String(c.getAttribute("data-value") || "") === String(val));
-
 			const firstChip = this.getFirstChipValue(group, api, "data-value");
 
 			const safeMode = (raw) => {
@@ -205,8 +222,6 @@
 				if (current && isAllowed(current)) return current;
 
 				if (firstChip && isAllowed(firstChip)) return firstChip;
-
-				// last resort, keep old behavior
 				return "in";
 			};
 
@@ -214,13 +229,6 @@
 				if (!el) return;
 				try {
 					el.dispatchEvent(new Event("change", { bubbles: true }));
-					return;
-				} catch (e) {}
-
-				try {
-					const ev = document.createEvent("Event");
-					ev.initEvent("change", true, false);
-					el.dispatchEvent(ev);
 				} catch (e) {}
 			};
 
@@ -239,24 +247,26 @@
 
 			const apply = (val) => {
 				const safe = safeMode(val);
-				hidden.value = safe;
+
+				if (hidden.value !== safe) {
+					hidden.value = safe;
+					markDirty();
+				}
 				this.setActive(group, safe, api, "data-value");
 				syncSelect(safe);
 			};
 
-			// initial
 			apply(String(hidden.value || "").trim());
 
-			// clicks
 			chips.forEach((chip) => {
-				chip.addEventListener("click", (e) => {
+				on(chip, "click", (e) => {
 					e.preventDefault();
 					apply(String(chip.getAttribute("data-value") || ""));
 				});
 			});
 		},
 
-		initRubberGroup(group, api, ui) {
+		initRubberGroup(group, api, on, markDirty) {
 			const chips = api.qsa(".wp-inview-chip[data-key]", group);
 			const hiddenMode = api.qs('[data-wp-inview-value="1"]', group);
 			const hiddenAmp = api.qs('[data-wp-inview-rubber-amp="1"]', group);
@@ -266,29 +276,35 @@
 
 			if (!hiddenMode || !chips.length) return;
 
-			const ampPresets = {
-				off: 0,
-				soft: 0.02,
-				medium: 0.035,
-				hard: 0.055,
-			};
-
+			const ampPresets = { off: 0, soft: 0.02, medium: 0.035, hard: 0.055 };
 			const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
 			const setAmp = (amp) => {
 				const a = Number(amp);
 				if (!hiddenAmp) return;
-				hiddenAmp.value = String(clamp(isFinite(a) ? a : 0, 0, 0.1));
+				const next = String(clamp(isFinite(a) ? a : 0, 0, 0.1));
+				if (hiddenAmp.value !== next) {
+					hiddenAmp.value = next;
+					markDirty();
+				}
 			};
 
 			const setBool = (mode) => {
 				if (!hiddenBool) return;
-				hiddenBool.value = mode && mode !== "off" ? "1" : "0";
+				const next = mode && mode !== "off" ? "1" : "0";
+				if (hiddenBool.value !== next) {
+					hiddenBool.value = next;
+					markDirty();
+				}
 			};
 
 			const apply = (mode) => {
 				const m = String(mode || "off");
-				hiddenMode.value = m;
+
+				if (hiddenMode.value !== m) {
+					hiddenMode.value = m;
+					markDirty();
+				}
 
 				this.setActive(group, m, api, "data-key");
 
@@ -310,7 +326,6 @@
 					return;
 				}
 
-				// custom
 				if (input) {
 					const current = Number(parseFloat(String(input.value || "").replace(",", ".")));
 					const fallback = hiddenAmp ? Number(parseFloat(String(hiddenAmp.value || ""))) : 0.035;
@@ -320,12 +335,10 @@
 				}
 			};
 
-			// initial
-			const currentMode = String(hiddenMode.value || "").trim() || "off";
-			apply(currentMode);
+			apply(String(hiddenMode.value || "").trim() || "off");
 
 			chips.forEach((chip) => {
-				chip.addEventListener("click", (e) => {
+				on(chip, "click", (e) => {
 					e.preventDefault();
 					const k = String(chip.getAttribute("data-key") || "off");
 					apply(k);
@@ -334,7 +347,7 @@
 			});
 
 			if (input) {
-				input.addEventListener("input", () => {
+				on(input, "input", () => {
 					const pct = Number(parseFloat(String(input.value || "").replace(",", ".")));
 					if (!isFinite(pct)) return;
 					setAmp(clamp(pct / 100, 0, 0.1));
@@ -342,7 +355,7 @@
 			}
 		},
 
-		initScaleSync(root, api, ui) {
+		initScaleSync(root, api, ui, on, markDirty) {
 			const wraps = api.qsa('[data-wp-inview-scale-wrap="1"]', root);
 			if (!wraps.length) return;
 
@@ -370,29 +383,58 @@
 
 				const syncFromPercent = () => {
 					const ranges = getRanges();
-					const pct = Number(parseInt(String(percentInput.value || "100"), 10));
+
+					const minPct = Math.round(ranges.min * 100);
+					const maxPct = Math.round(ranges.max * 100);
+					try {
+						percentInput.min = String(minPct);
+						percentInput.max = String(maxPct);
+					} catch (e) {}
+
+					const raw = Number(String(percentInput.value || "100").replace(",", "."));
+					const pct = isFinite(raw) ? raw : 100;
+
 					const scale = clamp(pct / 100, ranges.min, ranges.max);
 
-					hiddenScale.value = String(scale);
-					percentInput.value = String(Math.round(scale * 100));
+					const nextScale = String(scale);
+					if (hiddenScale.value !== nextScale) {
+						hiddenScale.value = nextScale;
+						markDirty();
+					}
+
+					const nextPct = String(Math.round(scale * 100));
+					if (String(percentInput.value || "") !== nextPct) {
+						percentInput.value = nextPct;
+						// tu nie markDirty, bo to jest korekta UI po clampie
+					}
+
 					if (readout) readout.textContent = scale.toFixed(2);
 				};
 
-				percentInput.addEventListener("input", syncFromPercent);
-				if (modeSelect) modeSelect.addEventListener("change", syncFromPercent);
+				on(percentInput, "input", syncFromPercent);
+				if (modeSelect) on(modeSelect, "change", syncFromPercent);
 
-				// initial
 				syncFromPercent();
 			});
 		},
 
-		initTriggerGroup(group, api, triggerMap) {
+		initTriggerGroup(group, api, on, markDirty, triggerMap) {
 			const chips = api.qsa(".wp-inview-chip[data-key]", group);
 			const wrap = api.qs('[data-wp-inview-custom-wrap="1"]', group);
 			const thr = api.qs('[data-wp-inview-trigger-threshold="1"]', group);
 			const rm = api.qs('[data-wp-inview-trigger-rootMargin="1"]', group);
+			const preset = api.qs('[data-wp-inview-trigger-preset="1"]', group);
 
 			if (!chips.length || !thr || !rm) return;
+
+			const setPresetValue = (k) => {
+				if (!preset) return;
+				const next = String(k || "custom");
+				if (preset.value !== next) {
+					preset.value = next;
+					markDirty();
+				}
+			};
 
 			const matchPreset = () => {
 				const threshold = Number(parseFloat(thr.value));
@@ -407,36 +449,46 @@
 			};
 
 			const apply = (key) => {
-				const k = String(key);
+				const k = String(key || "custom");
 
 				this.setActive(group, k, api, "data-key");
 
 				const isCustom = k === "custom";
 				if (wrap) wrap.classList.toggle("wp-inview-hidden", !isCustom);
 
+				setPresetValue(k);
+
 				if (isCustom) return;
 
 				const row = triggerMap[k];
 				if (!row) return;
 
-				thr.value = String(row.threshold);
-				rm.value = String(row.rootMargin);
+				if (thr.value !== String(row.threshold)) {
+					thr.value = String(row.threshold);
+					markDirty();
+				}
+				if (rm.value !== String(row.rootMargin)) {
+					rm.value = String(row.rootMargin);
+					markDirty();
+				}
 			};
 
-			// initial
-			apply(matchPreset());
+			const initial = preset ? String(preset.value || "").trim() : "";
+			if (initial && initial !== "custom" && triggerMap[initial]) {
+				apply(initial);
+			} else {
+				apply(matchPreset());
+			}
 
-			// clicks
 			chips.forEach((chip) => {
-				chip.addEventListener("click", (e) => {
+				on(chip, "click", (e) => {
 					e.preventDefault();
 					apply(String(chip.getAttribute("data-key") || "custom"));
 				});
 			});
 
-			// manual changes => recompute selected chip
-			thr.addEventListener("input", () => apply(matchPreset()));
-			rm.addEventListener("input", () => apply(matchPreset()));
+			on(thr, "input", () => apply(matchPreset()));
+			on(rm, "input", () => apply(matchPreset()));
 		},
 	};
 

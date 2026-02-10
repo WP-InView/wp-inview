@@ -1,6 +1,8 @@
 <?php
 // includes/AdminPanel/Tabs/Animation.php
 
+declare (strict_types = 1);
+
 if (! defined('ABSPATH')) {
 	exit;
 }
@@ -49,15 +51,17 @@ final class WP_InView_Admin_Tab_Animation {
 			$presets = [];
 		}
 
-		$order = ['move', 'fade', 'zoom'];
-		$keys  = array_values(array_unique(array_merge($order, array_keys($presets))));
+		$registry = WP_InView_Schema::presets_registry();
+		$keys     = array_keys($registry);
 
 		$ui = WP_InView_Schema::ui_schema();
 
-		$anim_ui       = $ui['animation'] ?? [];
-		$anim_fields   = is_array($anim_ui['fields'] ?? null) ? $anim_ui['fields'] : [];
-		$easing_rows   = is_array($anim_ui['easing'] ?? null) ? $anim_ui['easing'] : [];
-		$trigger_rows  = is_array($anim_ui['triggers'] ?? null) ? $anim_ui['triggers'] : [];
+		$anim_ui     = is_array($ui['animation'] ?? null) ? $ui['animation'] : [];
+		$anim_fields = is_array($anim_ui['fields'] ?? null) ? $anim_ui['fields'] : [];
+
+		$easing_rows  = is_array($anim_ui['easing'] ?? null) ? $anim_ui['easing'] : [];
+		$trigger_rows = is_array($anim_ui['triggers'] ?? null) ? $anim_ui['triggers'] : [];
+
 		$opacity_chips = $anim_fields['opacityFrom']['chips'] ?? [];
 		if (! is_array($opacity_chips)) {
 			$opacity_chips = [];

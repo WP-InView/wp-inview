@@ -1,6 +1,8 @@
 <?php
 	// includes/AdminPanel/Tabs/Chunks/Presets/50-trigger.php
 
+	declare (strict_types = 1);
+
 	if (! defined('ABSPATH')) {
 	exit;
 	}
@@ -13,60 +15,83 @@
 	$thr_ui = is_array($ui_fields['threshold'] ?? null) ? $ui_fields['threshold'] : [];
 	$rm_ui  = is_array($ui_fields['rootMargin'] ?? null) ? $ui_fields['rootMargin'] : [];
 
+	$tp_ui = is_array($ui_fields['triggerPreset'] ?? null) ? $ui_fields['triggerPreset'] : [];
+
 	$thr_label = (string) (($thr_ui['label'] ?? 'Trigger threshold'));
 	$thr_help  = (string) (($thr_ui['help'] ?? 'How much needs to be visible (0–1).'));
 
 	$rm_label = (string) (($rm_ui['label'] ?? 'Root margin'));
 	$rm_help  = (string) (($rm_ui['help'] ?? 'Adjusts how early the animation can trigger. Negative bottom starts earlier.'));
-	$rm_ex    = (string) (($rm_ui['example'] ?? '0px 0px -10% 0px'));
+	$rm_ex    = (string) (($rm_ui['example'] ?? '0px 0px -6% 0px'));
 
 	// Trigger rows come from Animation.php scope (already prepared as $trigger_rows)
 	$rows = isset($trigger_rows) && is_array($trigger_rows) ? $trigger_rows : [];
 
+	// Resolve current triggerPreset (must exist in POST, otherwise normalize will override manual values)
+	$defaults_all  = WP_InView_Schema::defaults();
+	$defaults_pres = $defaults_all['animation']['presets'] ?? [];
+	if (! is_array($defaults_pres)) {
+	$defaults_pres = [];
+	}
+	$defaults_preset = $defaults_pres[$preset_key] ?? [];
+	if (! is_array($defaults_preset)) {
+	$defaults_preset = [];
+	}
+
+	$triggerPreset = isset($p['triggerPreset'])
+	? (string) $p['triggerPreset']
+	: (string) ($defaults_preset['triggerPreset'] ?? 'natural');
+
+	if ($triggerPreset === '') {
+	$triggerPreset = 'natural';
+	}
+
 	// Map schema rows -> chips
-	$chips = [];
+	$chip_items = [];
 	foreach ($rows as $row) {
 	if (! is_array($row)) {
 		continue;
 	}
-	$key  = (string) ($row['key'] ?? '');
-	$lbl  = (string) ($row['label'] ?? '');
-	$type = (string) ($row['type'] ?? '');
 
+	$key = (string) ($row['key'] ?? '');
+	$lbl = (string) ($row['label'] ?? '');
 	if ($key === '' || $lbl === '') {
 		continue;
 	}
 
-	// Keep keys stable; 'custom' must exist for chips.js toggle.
-	$chips[] = [
-		'label' => $lbl,
-		'value' => $key,
-		'type'  => $type,
-		'desc'  => (string) ($row['desc'] ?? ''),
-	];
+	// Must include "custom" to unlock manual inputs.
+	$chip_items[] = ['label' => $lbl, 'value' => $key];
+	}
+
+	// Ensure "custom" exists even if missing in schema (safety)
+	$has_custom = false;
+	foreach ($chip_items as $ci) {
+	if (($ci['value'] ?? '') === 'custom') {
+		$has_custom = true;
+		break;
+	}
+	}
+	if (! $has_custom) {
+	$chip_items[] = ['label' => 'Custom…', 'value' => 'custom'];
 	}
 ?>
 
 <div class="wp-inview-field">
   <div>
     <div class="wp-inview-field__label">
-      <?php echo esc_html((string) (($ui_fields['trigger']['label'] ?? 'Trigger'))); ?>
+      <?php echo esc_html((string) ($tp_ui['label'] ?? 'Trigger preset')); ?>
     </div>
     <p class="wp-inview-field__help">
-      <?php echo esc_html((string) (($ui_fields['trigger']['help'] ?? 'Choose when the animation starts. Custom unlocks manual values.'))); ?>
+      <?php echo esc_html((string) ($tp_ui['help'] ?? 'Pick a trigger profile. Custom lets you set threshold and root margin manually.')); ?>
     </p>
-
   </div>
 
   <div data-wp-inview-chip-group="trigger">
-    <?php
-    	// Chips row
-    	$chip_items = [];
-    	foreach ($chips as $c) {
-    		$chip_items[] = ['label' => (string) $c['label'], 'value' => (string) $c['value']];
-    	}
-    	WP_InView_Admin_Render::chips_list($chip_items, 'data-key', '');
-    ?>
+    <input type="hidden" data-wp-inview-trigger-preset="1"
+      name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][triggerPreset]"); ?>"
+      value="<?php echo esc_attr($triggerPreset); ?>" />
+
+    <?php WP_InView_Admin_Render::chips_list($chip_items, 'data-key', ''); ?>
 
     <div class="wp-inview-row wp-inview-hidden" data-wp-inview-custom-wrap="1">
       <div class="wp-inview-field">
@@ -96,10 +121,5 @@
         </div>
       </div>
     </div>
-
-    <?php
-    	// Optional: descriptions under chips (schema-driven), if you want it.
-    	// Na razie nie renderuję opisów per-chip, żeby nie zmienić layoutu.
-    ?>
   </div>
 </div>

@@ -14,48 +14,194 @@ trait WP_InView_Schema_Registry {
 			return self::$cache_registry;
 		}
 
+		// NOTE: triggerPreset is a UI helper field used to override threshold/rootMargin
+		// during normalization. It must be present in registry, otherwise sanitize drops it.
 		self::$cache_registry = [
 			'move' => [
+				'label'       => 'Move',
 				'description' => 'Move + fade-in (directional translate).',
+				'order'       => 10,
 				'fields'      => [
-					'once'        => ['type' => 'bool', 'default' => true],
-					'direction'   => ['type' => 'string', 'default' => 'up'],
-					'distance'    => ['type' => 'int', 'default' => 24],
-					'opacityFrom' => ['type' => 'float', 'default' => 0],
-					'duration'    => ['type' => 'int', 'default' => 650],
-					'delay'       => ['type' => 'int', 'default' => 0],
-					'easing'      => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
-					'threshold'   => ['type' => 'float', 'default' => 0.15],
-					'rootMargin'  => ['type' => 'string', 'default' => '0px 0px -6% 0px'],
+					'once'          => [
+						'type'    => 'bool',
+						'default' => true,
+						'group'   => 'base',
+					],
+					'triggerPreset' => [
+						'type'    => 'string',
+						'default' => 'natural',
+						'group'   => 'trigger',
+					],
+
+					'direction'     => [
+						'type'    => 'string',
+						'default' => 'up',
+						'group'   => 'motion',
+					],
+					'distance'      => [
+						'type'    => 'int',
+						'default' => 24,
+						'group'   => 'motion',
+					],
+
+					'opacityFrom'   => [
+						'type'    => 'float',
+						'default' => 0,
+						'group'   => 'timing',
+					],
+					'duration'      => [
+						'type'    => 'int',
+						'default' => 650,
+						'group'   => 'timing',
+					],
+					'delay'         => [
+						'type'    => 'int',
+						'default' => 0,
+						'group'   => 'timing',
+					],
+					'easing'        => [
+						'type'    => 'string',
+						'default' => 'cubic-bezier(0.22, 1, 0.36, 1)',
+						'group'   => 'timing',
+					],
+
+					'threshold'     => [
+						'type'    => 'float',
+						'default' => 0.15,
+						'group'   => 'trigger',
+					],
+					'rootMargin'    => [
+						'type'    => 'string',
+						'default' => '0px 0px -6% 0px',
+						'group'   => 'trigger',
+					],
 				],
 			],
+
 			'fade' => [
+				'label'       => 'Fade',
 				'description' => 'Fade-in only (no translate).',
+				'order'       => 20,
 				'fields'      => [
-					'once'        => ['type' => 'bool', 'default' => true],
-					'opacityFrom' => ['type' => 'float', 'default' => 0],
-					'duration'    => ['type' => 'int', 'default' => 650],
-					'delay'       => ['type' => 'int', 'default' => 0],
-					'easing'      => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
-					'threshold'   => ['type' => 'float', 'default' => 0.15],
-					'rootMargin'  => ['type' => 'string', 'default' => '0px 0px -6% 0px'],
+					'once'          => [
+						'type'    => 'bool',
+						'default' => true,
+						'group'   => 'base',
+					],
+					'triggerPreset' => [
+						'type'    => 'string',
+						'default' => 'natural',
+						'group'   => 'trigger',
+					],
+
+					'opacityFrom'   => [
+						'type'    => 'float',
+						'default' => 0,
+						'group'   => 'timing',
+					],
+					'duration'      => [
+						'type'    => 'int',
+						'default' => 650,
+						'group'   => 'timing',
+					],
+					'delay'         => [
+						'type'    => 'int',
+						'default' => 0,
+						'group'   => 'timing',
+					],
+					'easing'        => [
+						'type'    => 'string',
+						'default' => 'cubic-bezier(0.22, 1, 0.36, 1)',
+						'group'   => 'timing',
+					],
+
+					'threshold'     => [
+						'type'    => 'float',
+						'default' => 0.15,
+						'group'   => 'trigger',
+					],
+					'rootMargin'    => [
+						'type'    => 'string',
+						'default' => '0px 0px -6% 0px',
+						'group'   => 'trigger',
+					],
 				],
 			],
+
 			'zoom' => [
+				'label'       => 'Zoom',
 				'description' => 'Zoom + fade-in with optional rubber finish.',
+				'order'       => 30,
 				'fields'      => [
-					'once'        => ['type' => 'bool', 'default' => true],
-					'zoomMode'    => ['type' => 'string', 'default' => 'in'],
-					'scaleFrom'   => ['type' => 'float', 'default' => 0.95],
-					'rubberMode'  => ['type' => 'string', 'default' => 'off'],
-					'rubberAmp'   => ['type' => 'float', 'default' => 0.035],
-					'rubber'      => ['type' => 'bool', 'default' => false],
-					'opacityFrom' => ['type' => 'float', 'default' => 0],
-					'duration'    => ['type' => 'int', 'default' => 650],
-					'delay'       => ['type' => 'int', 'default' => 0],
-					'easing'      => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
-					'threshold'   => ['type' => 'float', 'default' => 0.15],
-					'rootMargin'  => ['type' => 'string', 'default' => '0px 0px -6% 0px'],
+					'once'          => [
+						'type'    => 'bool',
+						'default' => true,
+						'group'   => 'base',
+					],
+					'triggerPreset' => [
+						'type'    => 'string',
+						'default' => 'natural',
+						'group'   => 'trigger',
+					],
+
+					'zoomMode'      => [
+						'type'    => 'string',
+						'default' => 'in',
+						'group'   => 'zoom',
+					],
+					'scaleFrom'     => [
+						'type'    => 'float',
+						'default' => 0.95,
+						'group'   => 'zoom',
+					],
+
+					'rubberMode'    => [
+						'type'    => 'string',
+						'default' => 'off',
+						'group'   => 'rubber',
+					],
+					'rubberAmp'     => [
+						'type'    => 'float',
+						'default' => 0.035,
+						'group'   => 'rubber',
+					],
+					'rubber'        => [
+						'type'    => 'bool',
+						'default' => false,
+						'group'   => 'rubber',
+					],
+
+					'opacityFrom'   => [
+						'type'    => 'float',
+						'default' => 0,
+						'group'   => 'timing',
+					],
+					'duration'      => [
+						'type'    => 'int',
+						'default' => 650,
+						'group'   => 'timing',
+					],
+					'delay'         => [
+						'type'    => 'int',
+						'default' => 0,
+						'group'   => 'timing',
+					],
+					'easing'        => [
+						'type'    => 'string',
+						'default' => 'cubic-bezier(0.22, 1, 0.36, 1)',
+						'group'   => 'timing',
+					],
+
+					'threshold'     => [
+						'type'    => 'float',
+						'default' => 0.15,
+						'group'   => 'trigger',
+					],
+					'rootMargin'    => [
+						'type'    => 'string',
+						'default' => '0px 0px -6% 0px',
+						'group'   => 'trigger',
+					],
 				],
 			],
 		];

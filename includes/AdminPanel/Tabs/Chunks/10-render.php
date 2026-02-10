@@ -12,8 +12,9 @@
  * - UI vars prepared in Animation.php: $ui_duration, $ui_delay, $ui_distance, $ui_scaleFrom, $ui_rubberMode, $ui_rubberAmp, $ui_opacityFrom, $ui_threshold, $ui_rootMargin
  */
 
-	$__pbase = rtrim((string) $__base, '/\\') . '/Presets/';
-
+	$__pbase       = rtrim((string) $__base, '/\\') . '/Presets/';
+	$anim_ui       = is_array($ui['animation'] ?? null) ? $ui['animation'] : [];
+	$ui_ph         = is_array($anim_ui['placeholders'] ?? null) ? $anim_ui['placeholders'] : [];
 	$registry_all  = WP_InView_Schema::presets_registry();
 	$defaults_all  = WP_InView_Schema::defaults();
 	$defaults_pres = $defaults_all['animation']['presets'] ?? [];

@@ -116,6 +116,9 @@ trait WP_InView_Schema_Normalize {
 		$defaults = self::defaults();
 
 		$out = [
+			// NEW: schema version marker
+			'schemaVersion'  => (int) self::SCHEMA_VERSION,
+
 			'animation'      => [
 				'presets' => [],
 				'cascade' => [

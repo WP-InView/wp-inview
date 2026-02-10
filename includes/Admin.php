@@ -52,13 +52,14 @@ final class WP_InView_Admin {
 		$base = trailingslashit(WP_INVIEW_URL) . 'assets/js/admin/';
 
 		wp_enqueue_script('wp-inview-admin-core', $base . 'core.js', [], WP_INVIEW_VERSION, true);
-
+		wp_enqueue_script('wp-inview-admin-dirty', $base . 'dirty.js', [], WP_INVIEW_VERSION, true);
 		wp_enqueue_script('wp-inview-admin-chips', $base . 'chips.js', ['wp-inview-admin-core'], WP_INVIEW_VERSION, true);
 		wp_enqueue_script('wp-inview-admin-duration', $base . 'duration.js', ['wp-inview-admin-core'], WP_INVIEW_VERSION, true);
 		wp_enqueue_script('wp-inview-admin-switches', $base . 'switches.js', ['wp-inview-admin-core'], WP_INVIEW_VERSION, true);
 
 		wp_enqueue_script('wp-inview-admin-index', $base . 'index.js', [
 			'wp-inview-admin-core',
+			'wp-inview-admin-dirty',
 			'wp-inview-admin-chips',
 			'wp-inview-admin-duration',
 			'wp-inview-admin-switches',

@@ -13,7 +13,13 @@ require_once __DIR__ . '/Schema/Defaults.php';
 require_once __DIR__ . '/Schema/Helpers.php';
 require_once __DIR__ . '/Schema/Normalize.php';
 
+/**
+ * IMPORTANT
+ * This file must be loaded before any Settings/Admin code.
+ * Loader should guarantee this order.
+ */
 final class WP_InView_Schema {
+	public const SCHEMA_VERSION = 1;
 
 	/** @var array<string,mixed>|null */
 	private static $cache_registry = null;
@@ -33,11 +39,9 @@ final class WP_InView_Schema {
 	use WP_InView_Schema_Helpers;
 	use WP_InView_Schema_Normalize;
 
-	private function __construct() {}
+	private function __construct() {
+	}
 
-	/**
-	 * Dev helper, safe to call any time.
-	 */
 	public static function flush_cache(): void {
 		self::$cache_registry = null;
 		self::$cache_ui       = null;

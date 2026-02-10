@@ -1,6 +1,8 @@
 <?php
 // includes/Settings.php
 
+declare (strict_types = 1);
+
 if (! defined('ABSPATH')) {
 	exit;
 }
@@ -9,14 +11,16 @@ final class WP_InView_Settings {
 
 	public const OPTION_KEY = 'wp_inview_settings';
 
-	/**
-	 * Runtime cache.
-	 * Cache exists only for the current PHP request.
-	 */
+	private const DEBUG_OPT_POSTED   = '_wp_inview_debug_last_posted';
+	private const DEBUG_OPT_SANITIZE = '_wp_inview_debug_last_sanitized';
+
+	/** @var array<string,mixed>|null */
 	private static $cache = null;
 
 	public static function register(): void {
-		add_action('admin_init', [self::class, 'register_settings']);
+		add_action('admin_init', [self::class, 'register_settings'], 5);
+		add_action('update_option_' . self::OPTION_KEY, [self::class, 'flush_cache'], 10, 0);
+		add_action('add_option_' . self::OPTION_KEY, [self::class, 'flush_cache'], 10, 0);
 	}
 
 	public static function register_settings(): void {
@@ -25,65 +29,97 @@ final class WP_InView_Settings {
 			self::OPTION_KEY,
 			[
 				'type'              => 'array',
-				'sanitize_callback' => [WP_InView_Schema::class, 'sanitize_settings'],
+				'sanitize_callback' => [self::class, 'sanitize_callback'],
 				'default'           => WP_InView_Schema::defaults(),
 			]
 		);
 	}
 
 	/**
-	 * Returns normalized settings array.
-	 * Always returns a full structure, never partial.
+	 * Save pipeline (PATCH semantics):
+	 * - accept partial POST from tabs
+	 * - merge into current settings (over defaults)
+	 * - pass full tree through Schema sanitize (single source of truth)
+	 *
+	 * @param mixed $raw
+	 * @return array<string,mixed>
+	 */
+	public static function sanitize_callback($raw): array {
+		try {
+			$posted = is_array($raw) ? $raw : [];
+			update_option(self::DEBUG_OPT_POSTED, $posted, false);
+
+			$current = get_option(self::OPTION_KEY, null);
+			$current = is_array($current) ? $current : [];
+
+			$base   = self::merge_recursive(WP_InView_Schema::defaults(), $current);
+			$merged = self::merge_recursive($base, $posted);
+
+			// Single source of truth: Schema.
+			$san = WP_InView_Schema::sanitize_settings($merged);
+
+			update_option(self::DEBUG_OPT_SANITIZE, $san, false);
+			return $san;
+
+		} catch (\Throwable $e) {
+			error_log('[WP InView] Settings sanitize FAILED: ' . $e->getMessage());
+			error_log($e->getTraceAsString());
+
+			$fallback = WP_InView_Schema::defaults();
+			update_option(self::DEBUG_OPT_SANITIZE, $fallback, false);
+			return $fallback;
+		}
+	}
+
+	/**
+	 * Get settings as a full, sanitized tree.
+	 *
+	 * @return array<string,mixed>
 	 */
 	public static function get(bool $force_refresh = false): array {
 		if (! $force_refresh && is_array(self::$cache)) {
 			return self::$cache;
 		}
 
-		$stored = get_option(self::OPTION_KEY, []);
-		if (! is_array($stored)) {
-			$stored = [];
-		}
+		$raw = get_option(self::OPTION_KEY, null);
+		$raw = is_array($raw) ? $raw : [];
 
-		// Single source of truth for normalization.
-		$normalized = WP_InView_Schema::sanitize_settings($stored);
-		if (! is_array($normalized)) {
-			$normalized = WP_InView_Schema::defaults();
-		}
+		$merged      = self::merge_recursive(WP_InView_Schema::defaults(), $raw);
+		self::$cache = WP_InView_Schema::sanitize_settings($merged);
 
-		self::$cache = $normalized;
-		return $normalized;
+		return self::$cache;
 	}
 
-	/**
-	 * Saves settings after normalization.
-	 * Use this if you ever need to save outside of options.php flow.
-	 */
-	public static function set(array $src): bool {
-		$normalized = WP_InView_Schema::sanitize_settings($src);
-		if (! is_array($normalized)) {
-			$normalized = WP_InView_Schema::defaults();
-		}
-
-		self::$cache = $normalized;
-		return (bool) update_option(self::OPTION_KEY, $normalized, false);
-	}
-
-	/**
-	 * Resets settings to defaults.
-	 */
-	public static function reset(): bool {
-		$defaults    = WP_InView_Schema::defaults();
-		self::$cache = $defaults;
-
-		return (bool) update_option(self::OPTION_KEY, $defaults, false);
-	}
-
-	/**
-	 * Clears in-request cache.
-	 * Call this after direct option updates or during tests.
-	 */
-	public static function clear_cache(): void {
+	public static function flush_cache(): void {
 		self::$cache = null;
+	}
+
+	/**
+	 * Deep merge arrays (PATCH semantics).
+	 * - associative arrays: merge recursively
+	 * - numeric arrays: replaced by patch
+	 */
+	private static function merge_recursive(array $base, array $patch): array {
+		foreach ($patch as $k => $v) {
+			if (is_int($k)) {
+				$base[$k] = $v;
+				continue;
+			}
+
+			if (is_array($v) && isset($base[$k]) && is_array($base[$k])) {
+				$is_list_v    = array_keys($v) === range(0, count($v) - 1);
+				$is_list_base = array_keys($base[$k]) === range(0, count($base[$k]) - 1);
+
+				if ($is_list_v || $is_list_base) {
+					$base[$k] = $v;
+				} else {
+					$base[$k] = self::merge_recursive($base[$k], $v);
+				}
+			} else {
+				$base[$k] = $v;
+			}
+		}
+
+		return $base;
 	}
 }

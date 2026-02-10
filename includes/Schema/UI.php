@@ -16,12 +16,23 @@ trait WP_InView_Schema_UI {
 
 		self::$cache_ui = [
 			'animation'      => [
-				'fields'   => [
-					'duration'    => ['min' => 100, 'max' => 6000, 'step' => 50],
-					'delay'       => ['min' => 0, 'max' => 5000, 'step' => 50],
-					'distance'    => ['min' => 0, 'max' => 200, 'step' => 1],
+				'fields'       => [
+					'once'          => [
+						'label' => 'Animate once',
+						'help'  => 'If enabled, the animation runs only the first time the element enters the viewport.',
+					],
 
-					'direction'   => [
+					// UI helper field. Normalize may override threshold/rootMargin based on this value.
+					'triggerPreset' => [
+						'label'   => 'Trigger preset',
+						'help'    => 'Pick a trigger profile. Custom lets you set threshold and root margin manually.',
+						'allowed' => ['natural', 'early_bird', 'on_focus', 'just_in_time', 'late_entrance', 'custom'],
+						// chips are injected below from animation.triggers to keep a single source of truth
+					],
+
+					'direction'     => [
+						'label'   => 'Direction',
+						'help'    => 'Where the element comes from.',
 						'allowed' => ['up', 'down', 'left', 'right'],
 						'chips'   => [
 							['label' => 'Up', 'value' => 'up'],
@@ -31,7 +42,76 @@ trait WP_InView_Schema_UI {
 						],
 					],
 
-					'zoomMode'    => [
+					'distance'      => [
+						'label' => 'Distance',
+						'help'  => 'How far the element moves (px).',
+						'min'   => 0,
+						'max'   => 200,
+						'step'  => 1,
+						'unit'  => 'px',
+					],
+
+					'opacityFrom'   => [
+						'label'       => 'Opacity from',
+						'help'        => 'Pick a start transparency. Custom unlocks manual value.',
+						'min'         => 0,
+						'max'         => 1,
+						'step'        => 0.05,
+						'chips'       => [
+							['label' => 'Invisible start', 'value' => '0'],
+							['label' => 'Soft fade', 'value' => '0.2'],
+							['label' => 'Half ghost', 'value' => '0.5'],
+							['label' => 'Almost there', 'value' => '0.8'],
+							['label' => 'Custom…', 'value' => 'custom'],
+						],
+						'placeholder' => '0.35',
+						'example'     => '0.35',
+					],
+
+					'duration'      => [
+						'label' => 'Duration',
+						'help'  => 'Animation time (ms).',
+						'min'   => 100,
+						'max'   => 6000,
+						'step'  => 50,
+						'unit'  => 'ms',
+					],
+
+					'delay'         => [
+						'label' => 'Delay',
+						'help'  => 'Wait before starting (ms).',
+						'min'   => 0,
+						'max'   => 5000,
+						'step'  => 50,
+						'unit'  => 'ms',
+					],
+
+					'easing'        => [
+						'label'       => 'Easing',
+						'help'        => 'Pick a feel. Custom unlocks the curve input.',
+						'placeholder' => 'cubic-bezier(0.22, 1, 0.36, 1)',
+						'maxLen'      => 120,
+					],
+
+					'threshold'     => [
+						'label' => 'Trigger threshold',
+						'help'  => 'How much needs to be visible (0–1).',
+						'min'   => 0,
+						'max'   => 1,
+						'step'  => 0.05,
+					],
+
+					'rootMargin'    => [
+						'label'       => 'Root margin',
+						'help'        => 'Adjusts how early the animation can trigger. Negative bottom starts earlier.',
+						'example'     => '0px 0px -6% 0px',
+						'placeholder' => '0px 0px -6% 0px',
+						'maxLen'      => 80,
+					],
+
+					'zoomMode'      => [
+						'label'   => 'Zoom mode',
+						'help'    => 'In starts below 1, Out starts above 1. Always ends at 1.',
 						'allowed' => ['in', 'out'],
 						'chips'   => [
 							['label' => 'Zoom in', 'value' => 'in'],
@@ -39,7 +119,9 @@ trait WP_InView_Schema_UI {
 						],
 					],
 
-					'scaleFrom'   => [
+					'scaleFrom'     => [
+						'label' => 'Scale start',
+						'help'  => 'Shown as percent. Stored as scale. Example: 92% equals 0.92.',
 						'min'   => 0.05,
 						'max'   => 3.0,
 						'step'  => 0.01,
@@ -47,9 +129,12 @@ trait WP_InView_Schema_UI {
 							'in'  => ['min' => 0.75, 'max' => 0.99],
 							'out' => ['min' => 1.01, 'max' => 1.25],
 						],
+						'unit'  => '%',
 					],
 
-					'rubberMode'  => [
+					'rubberMode'    => [
+						'label'   => 'Rubber',
+						'help'    => 'Adds a small overshoot at the end. Custom unlocks amplitude.',
 						'allowed' => ['off', 'soft', 'medium', 'hard', 'custom'],
 						'chips'   => [
 							['label' => 'Off', 'value' => 'off'],
@@ -58,50 +143,46 @@ trait WP_InView_Schema_UI {
 							['label' => 'Hard', 'value' => 'hard'],
 							['label' => 'Custom…', 'value' => 'custom'],
 						],
-						'help'    => 'Adds an overshoot finish. Use sparingly.',
 					],
 
-					'rubberAmp'   => [
-						'min'   => 0,
-						'max'   => 0.1,
-						'step'  => 0.005,
-						'chips' => [
+					'rubberAmp'     => [
+						'label'       => 'Rubber amplitude',
+						'help'        => 'How strong the overshoot is. Example: 3.5% equals 0.035.',
+						'min'         => 0,
+						'max'         => 0.1,
+						'step'        => 0.005,
+						'chips'       => [
 							['label' => 'Soft', 'value' => '0.02'],
 							['label' => 'Medium', 'value' => '0.035'],
 							['label' => 'Hard', 'value' => '0.055'],
 						],
-					],
-
-					'opacityFrom' => [
-						'min'   => 0,
-						'max'   => 1,
-						'step'  => 0.05,
-						'chips' => [
-							['label' => 'Invisible start', 'value' => '0'],
-							['label' => 'Soft fade', 'value' => '0.2'],
-							['label' => 'Half ghost', 'value' => '0.5'],
-							['label' => 'Almost there', 'value' => '0.8'],
-							['label' => 'Custom…', 'value' => 'custom'],
-						],
-					],
-
-					'threshold'   => ['min' => 0, 'max' => 1, 'step' => 0.05],
-
-					'rootMargin'  => [
-						'help'    => 'Adjusts how early the animation can trigger. Negative bottom starts earlier.',
-						'example' => '0px 0px -6% 0px',
-						'maxLen'  => 80,
+						'example'     => '0.035',
+						'placeholder' => '0.035',
 					],
 				],
 
-				'speeds'   => [
+				'copy'         => [
+					'scaleFromHint' => 'Shown as percent. Stored as scale. Example: 92% equals 0.92.',
+					'easingTip'     => 'Tip: if you don’t know what to pick, choose Smooth.',
+					'rubberAmpHint' => 'Example: 3.5% equals 0.035.',
+				],
+
+				'placeholders' => [
+					'blur' => [
+						'label' => 'Blur',
+						'help'  => 'Placeholder. Feature will be added after refactor.',
+						'text'  => 'Coming soon',
+					],
+				],
+
+				'speeds'       => [
 					['key' => 'fast', 'label' => 'Fast', 'apply' => ['duration' => 450, 'delay' => 0]],
 					['key' => 'regular', 'label' => 'Regular', 'apply' => ['duration' => 650, 'delay' => 0]],
 					['key' => 'slow', 'label' => 'Slow', 'apply' => ['duration' => 900, 'delay' => 50]],
 					['key' => 'custom', 'label' => 'Custom', 'type' => 'custom'],
 				],
 
-				'easing'   => [
+				'easing'       => [
 					['key' => 'smooth', 'label' => 'Smooth', 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'preset'],
 					['key' => 'standard', 'label' => 'Standard', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'preset'],
 					['key' => 'easeOut', 'label' => 'Ease out', 'value' => 'ease-out', 'type' => 'preset'],
@@ -110,25 +191,113 @@ trait WP_InView_Schema_UI {
 					['key' => 'custom', 'label' => 'Custom…', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'custom'],
 				],
 
-				'triggers' => [
-					['key' => 'natural', 'label' => 'Natural', 'desc' => 'Clear entry into viewport, best default.', 'threshold' => 0.15, 'rootMargin' => '0px 0px -6% 0px', 'type' => 'preset'],
-					['key' => 'early_bird', 'label' => 'Early bird', 'desc' => 'Starts a bit earlier, feels snappier.', 'threshold' => 0, 'rootMargin' => '0px 0px -2% 0px', 'type' => 'preset'],
-					['key' => 'on_focus', 'label' => 'On focus', 'desc' => 'Triggers when it is more in view.', 'threshold' => 0.4, 'rootMargin' => '0px 0px -4% 0px', 'type' => 'preset'],
-					['key' => 'just_in_time', 'label' => 'Just in time', 'desc' => 'Triggers exactly on entry, very predictable.', 'threshold' => 0, 'rootMargin' => '0px', 'type' => 'preset'],
-					['key' => 'late_entrance', 'label' => 'Late entrance', 'desc' => 'Waits longer, more subtle.', 'threshold' => 0, 'rootMargin' => '0px 0px -8% 0px', 'type' => 'preset'],
-					['key' => 'custom', 'label' => 'Custom…', 'desc' => 'Set values manually.', 'threshold' => 0.15, 'rootMargin' => '0px 0px -6% 0px', 'type' => 'custom'],
+				'triggers'     => [
+					[
+						'key'        => 'natural',
+						'label'      => 'Natural',
+						'desc'       => 'Clear entry into viewport, best default.',
+						'threshold'  => 0.15,
+						'rootMargin' => '0px 0px -6% 0px',
+						'type'       => 'preset',
+					],
+					[
+						'key'        => 'early_bird',
+						'label'      => 'Early bird',
+						'desc'       => 'Starts a bit earlier, feels snappier.',
+						'threshold'  => 0,
+						'rootMargin' => '0px 0px -2% 0px',
+						'type'       => 'preset',
+					],
+					[
+						'key'        => 'on_focus',
+						'label'      => 'On focus',
+						'desc'       => 'Triggers when it is more in view.',
+						'threshold'  => 0.4,
+						'rootMargin' => '0px 0px -4% 0px',
+						'type'       => 'preset',
+					],
+					[
+						'key'        => 'just_in_time',
+						'label'      => 'Just in time',
+						'desc'       => 'Triggers exactly on entry, very predictable.',
+						'threshold'  => 0,
+						'rootMargin' => '0px',
+						'type'       => 'preset',
+					],
+					[
+						'key'        => 'late_entrance',
+						'label'      => 'Late entrance',
+						'desc'       => 'Waits longer, more subtle.',
+						'threshold'  => 0,
+						'rootMargin' => '0px 0px -8% 0px',
+						'type'       => 'preset',
+					],
+					[
+						'key'        => 'custom',
+						'label'      => 'Custom…',
+						'desc'       => 'Set values manually.',
+						'threshold'  => 0.15,
+						'rootMargin' => '0px 0px -6% 0px',
+						'type'       => 'custom',
+					],
 				],
 			],
 
 			'pageTransition' => [
 				'fields' => [
-					'variant'  => ['allowed' => ['fade', 'slide'], 'default' => 'fade'],
-					'duration' => ['min' => 100, 'max' => 4000, 'step' => 50],
-					'easing'   => ['default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
+					'variant'  => [
+						'label'   => 'Variant',
+						'help'    => 'Choose how the page transition looks.',
+						'allowed' => ['fade', 'slide'],
+						'chips'   => [
+							['label' => 'Fade', 'value' => 'fade'],
+							['label' => 'Slide', 'value' => 'slide'],
+						],
+					],
+					'duration' => [
+						'label' => 'Duration',
+						'help'  => 'Transition time (ms).',
+						'min'   => 100,
+						'max'   => 4000,
+						'step'  => 50,
+						'unit'  => 'ms',
+					],
+					'easing'   => [
+						'label'       => 'Easing',
+						'help'        => 'CSS easing function used for the transition.',
+						'placeholder' => 'cubic-bezier(0.22, 1, 0.36, 1)',
+						'maxLen'      => 120,
+					],
 				],
 			],
 		];
 
+		self::inject_trigger_preset_chips();
+
 		return self::$cache_ui;
+	}
+
+	private static function inject_trigger_preset_chips(): void {
+		$triggers = self::$cache_ui['animation']['triggers'] ?? [];
+		if (! is_array($triggers)) {
+			return;
+		}
+
+		$chips = [];
+		foreach ($triggers as $row) {
+			if (! is_array($row)) {
+				continue;
+			}
+			$key   = isset($row['key']) ? (string) $row['key'] : '';
+			$label = isset($row['label']) ? (string) $row['label'] : '';
+			if ($key === '' || $label === '') {
+				continue;
+			}
+			$chips[] = ['label' => $label, 'value' => $key];
+		}
+
+		if ($chips) {
+			self::$cache_ui['animation']['fields']['triggerPreset']['chips'] = $chips;
+		}
 	}
 }

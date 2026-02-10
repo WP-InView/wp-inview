@@ -15,6 +15,8 @@ trait WP_InView_Schema_Defaults {
 		}
 
 		$out = [
+			'schemaVersion'  => (int) self::SCHEMA_VERSION,
+
 			'animation'      => [
 				'presets' => [],
 				'cascade' => [
@@ -24,6 +26,7 @@ trait WP_InView_Schema_Defaults {
 					'selector' => '> *',
 				],
 			],
+
 			'pageTransition' => [
 				'variant'  => 'fade',
 				'duration' => 450,
@@ -44,6 +47,9 @@ trait WP_InView_Schema_Defaults {
 		return self::$cache_defaults;
 	}
 
+	/**
+	 * Bundle for Admin/JS. This is a stable public contract.
+	 */
 	public static function package(): array {
 		if (is_array(self::$cache_package)) {
 			return self::$cache_package;

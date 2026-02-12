@@ -1,5 +1,5 @@
 <?php
-	// includes/AdminPanel/Page/View.php
+	// includes/Admin/Views/layout.php
 
 	declare (strict_types = 1);
 
@@ -13,16 +13,6 @@
 
 	$logo = WP_InView_Helpers::url('assets/img/inview_logo.png');
 
-	if (! is_array($tabs) || ! isset($tabs[$current_tab])) {
-	if (class_exists('WP_InView_Debug')) {
-		WP_InView_Debug::error('Admin view received invalid tabs/current_tab', [
-			'current_tab' => $current_tab,
-			'tabs_type'   => gettype($tabs),
-		]);
-	}
-	$tabs        = is_array($tabs) ? $tabs : [];
-	$current_tab = 'animation';
-	}
 ?>
 <div class="wrap">
   <form method="post" action="options.php" data-wp-inview-form="1">
@@ -65,21 +55,17 @@
         					'message' => $e->getMessage(),
         				]);
         			}
-        			echo '<div class="notice notice-error"><p>Tab render failed.</p></div>';
+        			echo '<div class="notice notice-error"><p>' . esc_html__('Tab render failed.', 'wp-inview') . '</p></div>';
         		}
         	} else {
-        		if (class_exists('WP_InView_Debug')) {
-        			WP_InView_Debug::warn('Tab renderer not available', [
-        				'tab' => $current_tab,
-        			]);
-        		}
-        		echo '<div class="notice notice-error"><p>Tab renderer not available.</p></div>';
+        		echo '<div class="notice notice-error"><p>' . esc_html__('Tab renderer not available.', 'wp-inview') . '</p></div>';
         	}
+
         ?>
 
         <div class="wp-inview-admin__footer">
           <button type="submit" class="button button-primary wp-inview-admin__btn--save">
-            <?php esc_html_e('Save changes'); ?>
+            <?php echo esc_html__('Save changes', 'wp-inview'); ?>
           </button>
         </div>
       </div>

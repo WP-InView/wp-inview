@@ -1,4 +1,5 @@
 <?php
+// includes/Admin/PageController.php
 
 declare (strict_types = 1);
 
@@ -6,12 +7,15 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-final class WP_InView_Admin_Page {
+final class WP_InView_Admin_PageController {
 
 	public static function render(string $menu_slug): void {
 		$tabs = self::get_tabs();
 
-		$tab = isset($_GET['tab']) ? sanitize_key((string) wp_unslash($_GET['tab'])) : 'animation';
+		$tab_raw = $_GET['tab'] ?? '';
+		$tab_raw = is_string($tab_raw) ? $tab_raw : '';
+		$tab     = $tab_raw !== '' ? sanitize_key((string) wp_unslash($tab_raw)) : 'animation';
+
 		if (! isset($tabs[$tab])) {
 			if ($tab !== '' && class_exists('WP_InView_Debug')) {
 				WP_InView_Debug::warn('Unknown admin tab, falling back to animation', [
@@ -23,7 +27,7 @@ final class WP_InView_Admin_Page {
 
 		$current_tab = $tab;
 
-		$view_path = WP_INVIEW_DIR . 'includes/Admin/Views/layout.php';
+		$view_path = WP_InView_Helpers::path('includes/Admin/Views/layout.php');
 		if (! file_exists($view_path)) {
 			if (class_exists('WP_InView_Debug')) {
 				WP_InView_Debug::error('Missing admin page view file', ['path' => $view_path]);
@@ -43,13 +47,13 @@ final class WP_InView_Admin_Page {
 				'label'  => 'Animation',
 				'render' => [WP_InView_Admin_Tab_Animation::class, 'render'],
 			],
-			'general'    => [
-				'label'  => 'General',
-				'render' => [WP_InView_Admin_Tab_General::class, 'render'],
+			'cascade'    => [
+				'label'  => 'Cascade',
+				'render' => [WP_InView_Admin_Tab_Cascade::class, 'render'],
 			],
 			'transition' => [
 				'label'  => 'Page transition',
-				'render' => [WP_InView_Admin_Tab_Transition::class, 'render'],
+				'render' => [WP_InView_Admin_Tab_PageTransition::class, 'render'],
 			],
 		];
 	}

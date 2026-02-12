@@ -24,7 +24,7 @@ trait WP_InView_Schema_UI {
 
 					// UI helper field. Normalize may override threshold/rootMargin based on this value.
 					'triggerPreset' => [
-						'label'   => 'Trigger preset',
+						'label'   => 'Trigger',
 						'help'    => 'Pick a trigger profile. Custom lets you set threshold and root margin manually.',
 						'allowed' => ['natural', 'early_bird', 'on_focus', 'just_in_time', 'late_entrance', 'custom'],
 						// chips are injected below from animation.triggers to keep a single source of truth
@@ -239,6 +239,36 @@ trait WP_InView_Schema_UI {
 						'threshold'  => 0.15,
 						'rootMargin' => '0px 0px -6% 0px',
 						'type'       => 'custom',
+					],
+				],
+
+				'cascade'      => [
+					'fields' => [
+						'selector' => [
+							'label'   => 'Child selector',
+							'help'    => 'Selects which direct children are animated during cascade.',
+							'example' => '> *',
+							'maxLen'  => 120,
+						],
+						'limit'    => [
+							'label' => 'Limit',
+							'help'  => 'Maximum number of children to animate.',
+							'min'   => 1,
+							'max'   => 200,
+							'step'  => 1,
+						],
+						'mode'     => [
+							'label'   => 'Step mode',
+							'help'    => 'Use the block delay as step, or set a fixed step value.',
+							'allowed' => ['useDelay', 'fixed'],
+						],
+						'step'     => [
+							'label' => 'Fixed step',
+							'help'  => 'Used only when Step mode is Fixed.',
+							'min'   => 0,
+							'max'   => 2000,
+							'step'  => 10,
+						],
 					],
 				],
 			],

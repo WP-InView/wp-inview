@@ -15,20 +15,19 @@ final class WP_InView_Loader {
 		require_once WP_INVIEW_DIR . 'includes/Schema.php';
 		require_once WP_INVIEW_DIR . 'includes/Settings.php';
 		require_once WP_INVIEW_DIR . 'includes/Assets.php';
-		require_once WP_INVIEW_DIR . 'includes/Render.php';
+		require_once WP_INVIEW_DIR . 'includes/ViewHelpers.php';
 	}
 
 	public static function load_admin(): void {
 		require_once WP_INVIEW_DIR . 'includes/Admin.php';
-
-		require_once WP_INVIEW_DIR . 'includes/AdminPanel/Render.php';
+		require_once WP_INVIEW_DIR . 'includes/Admin/ViewHelpers.php';
 
 		// NEW: admin routing + view
 		require_once WP_INVIEW_DIR . 'includes/Admin/PageController.php';
 
-		require_once WP_INVIEW_DIR . 'includes/AdminPanel/Tabs/Animation.php';
-		require_once WP_INVIEW_DIR . 'includes/AdminPanel/Tabs/General.php';
-		require_once WP_INVIEW_DIR . 'includes/AdminPanel/Tabs/Transition.php';
+		require_once WP_INVIEW_DIR . 'includes/Admin/Tabs/Animation.php';
+		require_once WP_INVIEW_DIR . 'includes/Admin/Tabs/Cascade.php';
+		require_once WP_INVIEW_DIR . 'includes/Admin/Tabs/PageTransition.php';
 	}
 
 	public static function load(): void {

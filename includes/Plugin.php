@@ -31,8 +31,8 @@ final class WP_InView_Plugin {
 	}
 
 	public static function on_init(): void {
-		if (class_exists('WP_InView_Render')) {
-			WP_InView_Render::register();
+		if (class_exists('WP_InView_ViewHelpers')) {
+			WP_InView_ViewHelpers::register();
 		}
 	}
 }

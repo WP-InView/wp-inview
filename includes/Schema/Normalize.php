@@ -8,7 +8,6 @@ if (! defined('ABSPATH')) {
 }
 
 trait WP_InView_Schema_Normalize {
-
 	/**
 	 * If triggerPreset points to a preset trigger (not custom), override threshold/rootMargin.
 	 *
@@ -121,61 +120,69 @@ trait WP_InView_Schema_Normalize {
 	public static function normalize_settings(array $src): array {
 		$defaults = self::defaults();
 
-		$out = [
-			'schemaVersion'  => (int) self::SCHEMA_VERSION,
+		// Base output = defaults (single source of truth)
+		$out = is_array($defaults) ? $defaults : [];
 
-			'animation'      => [
-				'presets' => [],
-				'cascade' => [
-					'mode'     => 'useDelay',
-					'step'     => 120,
-					'limit'    => 12,
-					'selector' => '> *',
-				],
-			],
+		// Force current schema version
+		$out['schemaVersion'] = (int) self::SCHEMA_VERSION;
 
-			// Placeholder tab for now, but data must be sanitized anyway.
-			'pageTransition' => [
-				'variant'  => 'fade',
-				'duration' => 450,
-				'easing'   => 'cubic-bezier(0.22, 1, 0.36, 1)',
-			],
-		];
+		// Hard safety in case defaults were modified/partial
+		if (! isset($out['animation']) || ! is_array($out['animation'])) {
+			$out['animation'] = ['presets' => [], 'cascade' => []];
+		}
+		if (! isset($out['animation']['presets']) || ! is_array($out['animation']['presets'])) {
+			$out['animation']['presets'] = [];
+		}
+		if (! isset($out['animation']['cascade']) || ! is_array($out['animation']['cascade'])) {
+			$out['animation']['cascade'] = [];
+		}
+		if (! isset($out['pageTransition']) || ! is_array($out['pageTransition'])) {
+			$out['pageTransition'] = [];
+		}
 
 		// -------------------------
 		// Presets
 		// -------------------------
-		$presets = $src['animation']['presets'] ?? [];
-		if (! is_array($presets)) {
-			$presets = [];
+		$presetsSrc = $src['animation']['presets'] ?? [];
+		if (! is_array($presetsSrc)) {
+			$presetsSrc = [];
 		}
 
 		foreach (self::presets_registry() as $presetKey => $_presetDef) {
-			$srcPreset                               = is_array($presets[$presetKey] ?? null) ? $presets[$presetKey] : [];
+			$presetKey = (string) $presetKey;
+
+			$srcPreset = is_array($presetsSrc[$presetKey] ?? null) ? $presetsSrc[$presetKey] : [];
+			$fallback  = is_array($defaults['animation']['presets'][$presetKey] ?? null) ? $defaults['animation']['presets'][$presetKey] : [];
+
 			$out['animation']['presets'][$presetKey] = self::normalize_preset_settings(
-				(string) $presetKey,
+				$presetKey,
 				$srcPreset,
-				$defaults['animation']['presets'][$presetKey] ?? []
+				$fallback
 			);
 		}
 
 		// -------------------------
 		// Cascade (global)
 		// -------------------------
-		$cascade = $src['animation']['cascade'] ?? [];
-		if (! is_array($cascade)) {
-			$cascade = [];
+		$cascadeSrc = $src['animation']['cascade'] ?? [];
+		if (! is_array($cascadeSrc)) {
+			$cascadeSrc = [];
 		}
 
 		$ui        = self::ui_schema();
 		$animUi    = is_array($ui['animation'] ?? null) ? $ui['animation'] : [];
-		$cascadeUi = is_array($animUi['cascade']['fields'] ?? null) ? $animUi['cascade']['fields'] : [];
+		$casBlock  = is_array($animUi['cascade'] ?? null) ? $animUi['cascade'] : [];
+		$cascadeUi = is_array($casBlock['fields'] ?? null) ? $casBlock['fields'] : [];
 
-		$modeAllowed = ['useDelay', 'fixed'];
-		$mode        = isset($cascade['mode']) ? trim((string) $cascade['mode']) : 'useDelay';
-		if (! in_array($mode, $modeAllowed, true)) {
-			$mode = 'useDelay';
-		}
+		$defaultsCascade = is_array($defaults['animation']['cascade'] ?? null) ? $defaults['animation']['cascade'] : [];
+
+		$modeAllowed = is_array($cascadeUi['mode']['allowed'] ?? null)
+			? array_values($cascadeUi['mode']['allowed'])
+			: ['useDelay', 'fixed'];
+
+		$modeDefault = (string) ($defaultsCascade['mode'] ?? 'useDelay');
+		$mode        = isset($cascadeSrc['mode']) ? trim((string) $cascadeSrc['mode']) : $modeDefault;
+		$mode        = self::sanitize_enum_value($modeAllowed, $mode, $modeDefault);
 
 		$limitMin = isset($cascadeUi['limit']['min']) ? (int) $cascadeUi['limit']['min'] : 1;
 		$limitMax = isset($cascadeUi['limit']['max']) ? (int) $cascadeUi['limit']['max'] : 200;
@@ -183,14 +190,28 @@ trait WP_InView_Schema_Normalize {
 		$stepMin = isset($cascadeUi['step']['min']) ? (int) $cascadeUi['step']['min'] : 0;
 		$stepMax = isset($cascadeUi['step']['max']) ? (int) $cascadeUi['step']['max'] : 2000;
 
-		$limit = isset($cascade['limit']) ? self::clamp_int($cascade['limit'], $limitMin, $limitMax) : 12;
-		$step  = isset($cascade['step']) ? self::clamp_int($cascade['step'], $stepMin, $stepMax) : 120;
+		$limitDefault = (int) ($defaultsCascade['limit'] ?? 12);
+		$stepDefault  = (int) ($defaultsCascade['step'] ?? 120);
 
-		$selectorRaw = isset($cascade['selector']) ? (string) $cascade['selector'] : '> *';
-		$selectorRaw = trim($selectorRaw) === '' ? '> *' : $selectorRaw;
-		$selector    = self::sanitize_text_maxlen(wp_strip_all_tags($selectorRaw), 120);
+		$limit = isset($cascadeSrc['limit'])
+			? self::clamp_int($cascadeSrc['limit'], $limitMin, $limitMax)
+			: $limitDefault;
+
+		$step = isset($cascadeSrc['step'])
+			? self::clamp_int($cascadeSrc['step'], $stepMin, $stepMax)
+			: $stepDefault;
+
+		$selectorDefault = (string) ($defaultsCascade['selector'] ?? '> *');
+
+		$selectorRaw = isset($cascadeSrc['selector']) ? (string) $cascadeSrc['selector'] : $selectorDefault;
+		$selectorRaw = trim($selectorRaw);
+
+		$selectorMaxLen = isset($cascadeUi['selector']['maxLen']) ? (int) $cascadeUi['selector']['maxLen'] : 120;
+		$selector       = self::sanitize_text_maxlen($selectorRaw, $selectorMaxLen);
+		$selector       = trim($selector);
+
 		if ($selector === '') {
-			$selector = '> *';
+			$selector = $selectorDefault !== '' ? $selectorDefault : '> *';
 		}
 
 		$out['animation']['cascade'] = [
@@ -208,21 +229,32 @@ trait WP_InView_Schema_Normalize {
 			$pt = [];
 		}
 
-		$ptVariant        = isset($pt['variant']) ? trim((string) $pt['variant']) : 'fade';
+		$ptDefaults = is_array($defaults['pageTransition'] ?? null) ? $defaults['pageTransition'] : [];
+
+		$ptVariantDefault = (string) ($ptDefaults['variant'] ?? 'fade');
+		$ptVariant        = isset($pt['variant']) ? trim((string) $pt['variant']) : $ptVariantDefault;
 		$ptVariantAllowed = self::allowed_for_pt('variant');
-		$ptVariant        = self::sanitize_enum_value($ptVariantAllowed, $ptVariant, 'fade');
+		$ptVariant        = self::sanitize_enum_value($ptVariantAllowed, $ptVariant, $ptVariantDefault);
 
 		$ptDurationUi = self::ui_pt_field('duration');
 		$ptMin        = isset($ptDurationUi['min']) ? (int) $ptDurationUi['min'] : 0;
 		$ptMax        = isset($ptDurationUi['max']) ? (int) $ptDurationUi['max'] : 60000;
-		$ptDuration   = isset($pt['duration']) ? self::clamp_int($pt['duration'], $ptMin, $ptMax) : 450;
+
+		$ptDurationDefault = (int) ($ptDefaults['duration'] ?? 450);
+		$ptDuration        = isset($pt['duration'])
+			? self::clamp_int($pt['duration'], $ptMin, $ptMax)
+			: $ptDurationDefault;
 
 		$ptEasingUi     = self::ui_pt_field('easing');
 		$ptEasingMaxLen = isset($ptEasingUi['maxLen']) ? (int) $ptEasingUi['maxLen'] : 120;
-		$ptEasing       = isset($pt['easing']) ? trim((string) $pt['easing']) : 'cubic-bezier(0.22, 1, 0.36, 1)';
-		$ptEasing       = self::sanitize_text_maxlen(wp_strip_all_tags($ptEasing), $ptEasingMaxLen);
+
+		$ptEasingDefault = (string) ($ptDefaults['easing'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)');
+		$ptEasing        = isset($pt['easing']) ? trim((string) $pt['easing']) : $ptEasingDefault;
+		$ptEasing        = self::sanitize_text_maxlen($ptEasing, $ptEasingMaxLen);
+		$ptEasing        = trim($ptEasing);
+
 		if ($ptEasing === '') {
-			$ptEasing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+			$ptEasing = $ptEasingDefault !== '' ? $ptEasingDefault : 'cubic-bezier(0.22, 1, 0.36, 1)';
 		}
 
 		$out['pageTransition'] = [

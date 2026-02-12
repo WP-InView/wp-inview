@@ -127,7 +127,7 @@ final class WP_InView_Admin {
 			return;
 		}
 
-		WP_InView_Admin_Page::render(self::MENU_SLUG);
+		WP_InView_Admin_PageController::render(self::MENU_SLUG);
 	}
 
 	public static function handle_reset(): void {

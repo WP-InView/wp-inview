@@ -48,11 +48,75 @@ final class WP_InView_Render {
 			$data['data-wp-inview-cascade'] = '1';
 		}
 
-		if (! $use_global) {
-			// UI schema is the single source for ranges/allowed.
-			$ui        = WP_InView_Schema::ui_schema();
-			$anim_ui   = is_array($ui['animation'] ?? null) ? $ui['animation'] : [];
-			$fields_ui = is_array($anim_ui['fields'] ?? null) ? $anim_ui['fields'] : [];
+		// UI schema is the single source for ranges/allowed.
+		$ui        = WP_InView_Schema::ui_schema();
+		$anim_ui   = is_array($ui['animation'] ?? null) ? $ui['animation'] : [];
+		$fields_ui = is_array($anim_ui['fields'] ?? null) ? $anim_ui['fields'] : [];
+
+		/**
+		 * Apply parameters either from:
+		 * - block overrides ($cfg) when useGlobal = false
+		 * - global settings (animation common + preset) when useGlobal = true
+		 */
+		if ($use_global) {
+			$global_common = self::get_global_common();
+			$global_preset = self::get_global_preset($preset);
+
+			// Common fields (applied to all presets if present in global common).
+			self::apply_float($data, $global_common, $fields_ui, 'opacityFrom', 'data-wp-inview-opacity-from', 0.0);
+			self::apply_int($data, $global_common, $fields_ui, 'duration', 'data-wp-inview-duration', 650);
+			self::apply_int($data, $global_common, $fields_ui, 'delay', 'data-wp-inview-delay', 0);
+			self::apply_float($data, $global_common, $fields_ui, 'threshold', 'data-wp-inview-threshold', 0.15);
+
+			if (array_key_exists('easing', $global_common)) {
+				$easing = self::sanitize_string($global_common['easing'], (int) ($fields_ui['easing']['maxLen'] ?? 120));
+				if ($easing !== '') {
+					$data['data-wp-inview-easing'] = $easing;
+				}
+			}
+
+			if (array_key_exists('rootMargin', $global_common)) {
+				$rm = self::sanitize_string($global_common['rootMargin'], (int) ($fields_ui['rootMargin']['maxLen'] ?? 80));
+				if ($rm !== '') {
+					$data['data-wp-inview-rootmargin'] = $rm;
+				}
+			}
+
+			// Preset-specific fields from global preset settings.
+			if ($preset === 'move') {
+				if (array_key_exists('direction', $global_preset)) {
+					$dir     = self::sanitize_key((string) $global_preset['direction']);
+					$allowed = self::ui_allowed($fields_ui, 'direction', ['up', 'down', 'left', 'right']);
+					if (in_array($dir, $allowed, true)) {
+						$data['data-wp-inview-direction'] = $dir;
+					}
+				}
+
+				self::apply_int($data, $global_preset, $fields_ui, 'distance', 'data-wp-inview-distance', 24);
+			}
+
+			if ($preset === 'zoom') {
+				$allowed_modes = self::ui_allowed($fields_ui, 'zoomMode', ['in', 'out']);
+				$mode          = array_key_exists('zoomMode', $global_preset) ? self::sanitize_key((string) $global_preset['zoomMode']) : 'in';
+				if (! in_array($mode, $allowed_modes, true)) {
+					$mode = 'in';
+				}
+				$data['data-wp-inview-zoom-mode'] = $mode;
+
+				// Clamp scaleFrom per mode if UI defines modes ranges.
+				if (array_key_exists('scaleFrom', $global_preset)) {
+					$range                             = self::ui_scale_range($fields_ui, $mode);
+					$val                               = self::clamp_float($global_preset['scaleFrom'], $range['min'], $range['max'], ($mode === 'in') ? 0.9 : 1.15);
+					$data['data-wp-inview-scale-from'] = (string) $val;
+				}
+
+				if (array_key_exists('rubber', $global_preset)) {
+					$data['data-wp-inview-rubber'] = self::sanitize_bool($global_preset['rubber'], false) ? '1' : '0';
+				}
+			}
+
+		} else {
+			// Block-level overrides, as before.
 
 			// Common fields (applied to all presets if present in cfg).
 			self::apply_float($data, $cfg, $fields_ui, 'opacityFrom', 'data-wp-inview-opacity-from', 0.0);
@@ -138,6 +202,49 @@ final class WP_InView_Render {
 		}
 
 		return $content;
+	}
+
+	// -------------------------
+	// Global settings helpers
+	// -------------------------
+
+	/**
+	 * Global common animation settings (without presets subtree).
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function get_global_common(): array {
+		if (! class_exists('WP_InView_Settings') || ! method_exists('WP_InView_Settings', 'get')) {
+			return [];
+		}
+
+		$s = (array) WP_InView_Settings::get();
+		$a = isset($s['animation']) && is_array($s['animation']) ? $s['animation'] : [];
+
+		// Remove presets, leave only common animation fields.
+		if (isset($a['presets'])) {
+			unset($a['presets']);
+		}
+
+		return $a;
+	}
+
+	/**
+	 * Global preset settings for a given preset key.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function get_global_preset(string $preset): array {
+		if (! class_exists('WP_InView_Settings') || ! method_exists('WP_InView_Settings', 'get')) {
+			return [];
+		}
+
+		$s = (array) WP_InView_Settings::get();
+		$a = isset($s['animation']) && is_array($s['animation']) ? $s['animation'] : [];
+		$p = isset($a['presets']) && is_array($a['presets']) ? $a['presets'] : [];
+
+		$gp = $p[$preset] ?? [];
+		return is_array($gp) ? $gp : [];
 	}
 
 	// -------------------------

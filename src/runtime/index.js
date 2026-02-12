@@ -15,7 +15,22 @@ import { registerPresets } from "./presets/index.js";
 
 	// Select all targets, including nested ones.
 	const elements = getAnimElements(SELECTOR);
+	// Contract guard + backward compatibility
+	// Runtime expects globals.animation.* but older builds exposed settings.animation.*
+	if (!globals.animation && globals.settings?.animation) {
+		globals.animation = globals.settings.animation;
+	}
+	if (!globals.transition && globals.settings?.transition) {
+		globals.transition = globals.settings.transition;
+	}
 
+	if (!globals.animation?.presets) {
+		console.error("[WP InView] Missing globals.animation.presets. Falling back to defaults.", {
+			hasGlobals: !!window.WP_INVIEW_GLOBALS,
+			hasSettings: !!globals.settings,
+			hasAnimation: !!globals.animation,
+		});
+	}
 	const items = [];
 
 	for (const el of elements) {

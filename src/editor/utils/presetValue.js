@@ -11,23 +11,10 @@ export const getPresetDefaults = (presetKey) => {
 export const getPresetGlobals = (presetKey) => {
 	const g = getWpInViewGlobals();
 	const def = g?.defaults?.animation?.presets?.[presetKey] || {};
-	const cur = g?.settings?.animation?.presets?.[presetKey] || {};
+	const cur = g?.animation?.presets?.[presetKey] || {};
 	return { ...def, ...cur };
 };
 
-/**
- * Resolve a preset field for the editor UI.
- *
- * Priority:
- * 1) explicit local override (cfg[field])
- * 2) current global preset value (defaults merged with saved)
- * 3) schema default value (last fallback)
- *
- * Why:
- * When user turns off "Use global" but doesn't touch any control,
- * we still want UI to show the *effective* values (global).
- * Actual snapshotting into local overrides is handled in inspector.js.
- */
 export const resolvePresetField = ({ cfg, presetKey, field }) => {
 	if (cfg && cfg[field] !== undefined && cfg[field] !== null) {
 		return cfg[field];
@@ -39,14 +26,6 @@ export const resolvePresetField = ({ cfg, presetKey, field }) => {
 	return typeof fromGlobals !== "undefined" ? fromGlobals : fromDefaults;
 };
 
-/**
- * Build a patch that fills missing local fields from the current global preset.
- *
- * This is used when switching from "Use global" off, or when a block has
- * custom mode but still doesn't have a full local snapshot (edge cases).
- *
- * We only fill keys that are missing (undefined/null), so existing overrides stay.
- */
 export const seedPresetMissingFromGlobals = (presetKey, cfg) => {
 	const g = getPresetGlobals(presetKey);
 	const out = {};
@@ -57,7 +36,6 @@ export const seedPresetMissingFromGlobals = (presetKey, cfg) => {
 		out[key] = g[key];
 	};
 
-	// Common fields (move + fade)
 	fill("once");
 	fill("opacityFrom");
 	fill("duration");
@@ -66,13 +44,11 @@ export const seedPresetMissingFromGlobals = (presetKey, cfg) => {
 	fill("threshold");
 	fill("rootMargin");
 
-	// Move-only fields
 	if (presetKey === "move") {
 		fill("direction");
 		fill("distance");
 	}
 
-	// Zoom-only fields
 	if (presetKey === "zoom") {
 		fill("zoomMode");
 		fill("scaleFrom");

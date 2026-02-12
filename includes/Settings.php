@@ -39,11 +39,6 @@ final class WP_InView_Settings {
 	}
 
 	/**
-	 * Save pipeline (PATCH semantics):
-	 * - accept partial POST from tabs
-	 * - merge into current settings (over defaults)
-	 * - pass full tree through Schema sanitize (single source of truth)
-	 *
 	 * @param mixed $raw
 	 * @return array<string,mixed>
 	 */
@@ -51,31 +46,33 @@ final class WP_InView_Settings {
 		try {
 			$posted = is_array($raw) ? $raw : [];
 
-			// Debug only when explicitly enabled.
-			if (defined('WP_INVIEW_DEBUG') && WP_INVIEW_DEBUG) {
+			if (self::debug_enabled()) {
 				update_option(self::DEBUG_OPT_POSTED, $posted, false);
 			}
 
 			$current = get_option(self::OPTION_KEY, null);
 			$current = is_array($current) ? $current : [];
 
-			$base   = self::merge_recursive(WP_InView_Schema::defaults(), $current);
+			$base   = self::merge_recursive((array) WP_InView_Schema::defaults(), $current);
 			$merged = self::merge_recursive($base, $posted);
+
+			// Compat layer before schema sanitize.
+			self::compat_map_legacy_move($merged);
 
 			$san = (array) WP_InView_Schema::sanitize_settings($merged);
 
-			if (defined('WP_INVIEW_DEBUG') && WP_INVIEW_DEBUG) {
+			if (self::debug_enabled()) {
 				update_option(self::DEBUG_OPT_SANITIZE, $san, false);
 			}
 
 			return $san;
 
 		} catch (\Throwable $e) {
-			error_log('[WP InView] Settings sanitize FAILED: ' . $e->getMessage());
+			self::log('Settings sanitize failed: ' . $e->getMessage());
 
 			$fallback = (array) WP_InView_Schema::defaults();
 
-			if (defined('WP_INVIEW_DEBUG') && WP_INVIEW_DEBUG) {
+			if (self::debug_enabled()) {
 				update_option(self::DEBUG_OPT_SANITIZE, $fallback, false);
 			}
 
@@ -84,8 +81,6 @@ final class WP_InView_Settings {
 	}
 
 	/**
-	 * Get settings as a full, sanitized tree.
-	 *
 	 * @return array<string,mixed>
 	 */
 	public static function get(bool $force_refresh = false): array {
@@ -96,9 +91,11 @@ final class WP_InView_Settings {
 		$raw = get_option(self::OPTION_KEY, null);
 		$raw = is_array($raw) ? $raw : [];
 
-		// Fast path: if schemaVersion matches, still sanitize (for safety),
-		// but we keep the cost minimal by merging defaults first (idempotent).
-		$merged      = self::merge_recursive((array) WP_InView_Schema::defaults(), $raw);
+		$merged = self::merge_recursive((array) WP_InView_Schema::defaults(), $raw);
+
+		// Compat layer before schema sanitize.
+		self::compat_map_legacy_move($merged);
+
 		self::$cache = (array) WP_InView_Schema::sanitize_settings($merged);
 
 		return self::$cache;
@@ -109,10 +106,56 @@ final class WP_InView_Settings {
 	}
 
 	/**
-	 * Deep merge arrays (PATCH semantics).
-	 * - associative arrays: merge recursively
-	 * - numeric arrays: replaced by patch
+	 * Compat for older admin UI that stores move as direction+distance.
+	 * Converts it to xFrom/yFrom expected by schema/runtime.
 	 *
+	 * @param array<string|int,mixed> $settings
+	 */
+	private static function compat_map_legacy_move(array &$settings): void {
+		if (! isset($settings['animation']) || ! is_array($settings['animation'])) {
+			return;
+		}
+		if (! isset($settings['animation']['presets']) || ! is_array($settings['animation']['presets'])) {
+			return;
+		}
+		if (! isset($settings['animation']['presets']['move']) || ! is_array($settings['animation']['presets']['move'])) {
+			return;
+		}
+
+		$move = &$settings['animation']['presets']['move'];
+
+		$has_x = array_key_exists('xFrom', $move);
+		$has_y = array_key_exists('yFrom', $move);
+
+		// Only map if new fields are not already present.
+		if ($has_x || $has_y) {
+			return;
+		}
+
+		$direction = isset($move['direction']) ? strtolower(trim((string) $move['direction'])) : '';
+		$distance  = isset($move['distance']) && is_numeric($move['distance']) ? (float) $move['distance'] : null;
+
+		if ($direction === '' || $distance === null) {
+			return;
+		}
+
+		switch ($direction) {
+		case 'up':
+			$move['yFrom'] = $distance;
+			break;
+		case 'down':
+			$move['yFrom'] = -$distance;
+			break;
+		case 'left':
+			$move['xFrom'] = -$distance;
+			break;
+		case 'right':
+			$move['xFrom'] = $distance;
+			break;
+		}
+	}
+
+	/**
 	 * @param array<string|int,mixed> $base
 	 * @param array<string|int,mixed> $patch
 	 * @return array<string|int,mixed>
@@ -139,5 +182,16 @@ final class WP_InView_Settings {
 		}
 
 		return $base;
+	}
+
+	private static function debug_enabled(): bool {
+		return (defined('WP_INVIEW_DEBUG') && WP_INVIEW_DEBUG) || (defined('WP_DEBUG') && WP_DEBUG);
+	}
+
+	private static function log(string $message): void {
+		if (! self::debug_enabled()) {
+			return;
+		}
+		error_log('[WP InView] ' . $message);
 	}
 }

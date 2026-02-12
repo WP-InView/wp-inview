@@ -90,6 +90,11 @@ final class WP_InView_Assets {
 	 * Single globals payload for editor and frontend.
 	 * Cached per request.
 	 *
+	 * Contract:
+	 * - animation, pageTransition: current settings
+	 * - defaults, ui: schema-driven references
+	 * - schemaVersion, pluginVersion: metadata
+	 *
 	 * @return array<string,mixed>
 	 */
 	private static function get_globals(): array {
@@ -102,12 +107,21 @@ final class WP_InView_Assets {
 			$settings = (array) WP_InView_Settings::get();
 		}
 
+		$animation       = isset($settings['animation']) && is_array($settings['animation']) ? $settings['animation'] : [];
+		$page_transition = isset($settings['pageTransition']) && is_array($settings['pageTransition']) ? $settings['pageTransition'] : [];
+
+		$schema_version = 1;
+		if (class_exists('WP_InView_Schema') && defined('WP_InView_Schema::SCHEMA_VERSION')) {
+			$schema_version = (int) WP_InView_Schema::SCHEMA_VERSION;
+		}
+
 		self::$globals_cache = [
-			'schemaVersion' => defined('WP_InView_Schema::SCHEMA_VERSION') ? (int) WP_InView_Schema::SCHEMA_VERSION : 1,
-			'settings'      => $settings,
-			'ui'            => (array) WP_InView_Schema::ui_schema(),
-			'defaults'      => (array) WP_InView_Schema::defaults(),
-			'pluginVersion' => defined('WP_INVIEW_VERSION') ? (string) WP_INVIEW_VERSION : '',
+			'schemaVersion'  => $schema_version,
+			'pluginVersion'  => defined('WP_INVIEW_VERSION') ? (string) WP_INVIEW_VERSION : '',
+			'animation'      => $animation,
+			'pageTransition' => $page_transition,
+			'ui'             => (array) WP_InView_Schema::ui_schema(),
+			'defaults'       => (array) WP_InView_Schema::defaults(),
 		];
 
 		return self::$globals_cache;

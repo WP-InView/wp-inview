@@ -11,7 +11,7 @@
 	/** @var string $current_tab */
 	/** @var string $menu_slug */
 
-	$logo = trailingslashit(WP_INVIEW_URL) . 'assets/img/inview_logo.png';
+	$logo = WP_InView_Helpers::url('assets/img/inview_logo.png');
 
 	if (! is_array($tabs) || ! isset($tabs[$current_tab])) {
 	if (class_exists('WP_InView_Debug')) {

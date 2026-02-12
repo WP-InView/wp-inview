@@ -1,8 +1,6 @@
 <?php
 	// includes/AdminPanel/Tabs/Chunks/Presets/20-move.php
 
-	declare (strict_types = 1);
-
 	if (! defined('ABSPATH')) {
 	exit;
 	}

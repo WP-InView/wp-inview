@@ -418,13 +418,12 @@
 			});
 		},
 
-		initTriggerGroup(group, api, triggerMap) {
+		initTriggerGroup(group, api, on, markDirty, triggerMap) {
 			const chips = api.qsa(".wp-inview-chip[data-key]", group);
 			const wrap = api.qs('[data-wp-inview-custom-wrap="1"]', group);
 			const thr = api.qs('[data-wp-inview-trigger-threshold="1"]', group);
 			const rm = api.qs('[data-wp-inview-trigger-rootMargin="1"]', group);
 
-			// NEW: hidden preset field (must be kept in sync with chips selection)
 			const presetHidden = api.qs('[data-wp-inview-trigger-preset="1"]', group) || api.qs('[data-wp-inview-value="1"]', group);
 
 			if (!chips.length || !thr || !rm || !presetHidden) return;
@@ -436,7 +435,7 @@
 				const rootMargin = normalizeRM(rm.value);
 
 				let found = "custom";
-				Object.keys(triggerMap).forEach((k) => {
+				Object.keys(triggerMap || {}).forEach((k) => {
 					const row = triggerMap[k];
 					if (!row) return;
 
@@ -450,11 +449,14 @@
 				return found;
 			};
 
-			const apply = (key) => {
+			const apply = (key, opts) => {
 				const k = String(key || "custom").trim() || "custom";
+				const silent = !!(opts && opts.silent);
 
-				// keep hidden preset in sync (this is what Normalize uses!)
-				presetHidden.value = k;
+				if (presetHidden.value !== k) {
+					presetHidden.value = k;
+					if (!silent) markDirty();
+				}
 
 				this.setActive(group, k, api, "data-key");
 
@@ -463,37 +465,42 @@
 
 				if (isCustom) return;
 
-				const row = triggerMap[k];
+				const row = triggerMap && triggerMap[k] ? triggerMap[k] : null;
 				if (!row) return;
 
-				thr.value = String(row.threshold);
-				rm.value = String(row.rootMargin);
+				if (String(thr.value) !== String(row.threshold)) {
+					thr.value = String(row.threshold);
+					if (!silent) markDirty();
+				}
+				if (String(rm.value) !== String(row.rootMargin)) {
+					rm.value = String(row.rootMargin);
+					if (!silent) markDirty();
+				}
 			};
 
-			// initial: prefer hidden preset if valid, else derive from values
+			// init: prefer saved preset if valid, else derive from values
 			const initialPreset = String(presetHidden.value || "").trim();
-			if (initialPreset && initialPreset !== "custom" && triggerMap[initialPreset]) {
-				apply(initialPreset);
+			if (initialPreset && initialPreset !== "custom" && triggerMap && triggerMap[initialPreset]) {
+				apply(initialPreset, { silent: true });
 			} else {
-				apply(matchPreset());
+				apply(matchPreset(), { silent: true });
 			}
 
 			// clicks
 			chips.forEach((chip) => {
-				chip.addEventListener("click", (e) => {
+				on(chip, "click", (e) => {
 					e.preventDefault();
 					apply(String(chip.getAttribute("data-key") || "custom"));
 				});
 			});
 
-			// manual changes => force custom + recompute best match
+			// manual edits
 			const onManual = () => {
-				// user is typing, so treat as custom unless it matches a preset exactly
 				apply(matchPreset());
 			};
 
-			thr.addEventListener("input", onManual);
-			rm.addEventListener("input", onManual);
+			on(thr, "input", onManual);
+			on(rm, "input", onManual);
 		},
 	};
 

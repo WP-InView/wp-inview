@@ -29,11 +29,18 @@ final class WP_InView_Admin {
 
 	public static function enqueue_assets(string $hook): void {
 		// WordPress hook should be enough, but keep GET fallback for safety.
+		$page = isset($_GET['page']) ? sanitize_key((string) wp_unslash($_GET['page'])) : '';
+
 		$is_plugin_page = ($hook === 'settings_page_' . self::MENU_SLUG)
-			|| (isset($_GET['page']) && $_GET['page'] === self::MENU_SLUG);
+			|| ($page === self::MENU_SLUG);
 
 		if (! $is_plugin_page) {
 			return;
+		}
+
+		$admin_css_path = WP_INVIEW_DIR . 'assets/css/admin/admin.css';
+		if (! file_exists($admin_css_path)) {
+			WP_InView_Debug::warn('Missing admin stylesheet', ['path' => $admin_css_path]);
 		}
 
 		wp_enqueue_style(
@@ -43,21 +50,48 @@ final class WP_InView_Admin {
 			WP_INVIEW_VERSION
 		);
 
-		$base = trailingslashit(WP_INVIEW_URL) . 'assets/js/admin/';
+		$base_dir = WP_INVIEW_DIR . 'assets/js/admin/';
+		$base_url = trailingslashit(WP_INVIEW_URL) . 'assets/js/admin/';
+
+		$core_path = $base_dir . 'core.js';
+		if (! file_exists($core_path)) {
+			WP_InView_Debug::warn('Missing admin script', ['path' => $core_path]);
+		}
 
 		// Core must be first, everything uses Admin API.
-		wp_enqueue_script('wp-inview-admin-core', $base . 'core.js', [], WP_INVIEW_VERSION, true);
+		wp_enqueue_script('wp-inview-admin-core', $base_url . 'core.js', [], WP_INVIEW_VERSION, true);
 
-		// Modules depend on core.
-		wp_enqueue_script('wp-inview-admin-dirty', $base . 'dirty.js', ['wp-inview-admin-core'], WP_INVIEW_VERSION, true);
-		wp_enqueue_script('wp-inview-admin-chips', $base . 'chips.js', ['wp-inview-admin-core'], WP_INVIEW_VERSION, true);
-		wp_enqueue_script('wp-inview-admin-duration', $base . 'duration.js', ['wp-inview-admin-core'], WP_INVIEW_VERSION, true);
-		wp_enqueue_script('wp-inview-admin-switches', $base . 'switches.js', ['wp-inview-admin-core'], WP_INVIEW_VERSION, true);
+		$modules = [
+			'dirty'    => ['file' => 'dirty.js', 'deps' => ['wp-inview-admin-core']],
+			'chips'    => ['file' => 'chips.js', 'deps' => ['wp-inview-admin-core']],
+			'duration' => ['file' => 'duration.js', 'deps' => ['wp-inview-admin-core']],
+			'switches' => ['file' => 'switches.js', 'deps' => ['wp-inview-admin-core']],
+		];
+
+		foreach ($modules as $handle => $m) {
+			$path = $base_dir . $m['file'];
+			if (! file_exists($path)) {
+				WP_InView_Debug::warn('Missing admin script', ['path' => $path]);
+			}
+
+			wp_enqueue_script(
+				'wp-inview-admin-' . $handle,
+				$base_url . $m['file'],
+				$m['deps'],
+				WP_INVIEW_VERSION,
+				true
+			);
+		}
+
+		$index_path = $base_dir . 'index.js';
+		if (! file_exists($index_path)) {
+			WP_InView_Debug::warn('Missing admin script', ['path' => $index_path]);
+		}
 
 		// Index depends on all modules.
 		wp_enqueue_script(
 			'wp-inview-admin-index',
-			$base . 'index.js',
+			$base_url . 'index.js',
 			[
 				'wp-inview-admin-core',
 				'wp-inview-admin-dirty',
@@ -70,10 +104,20 @@ final class WP_InView_Admin {
 		);
 
 		// Admin-only globals: stable UI contract (do not mix with frontend runtime globals).
-		$pkg = method_exists('WP_InView_Schema', 'package') ? WP_InView_Schema::package() : [
-			'defaults' => method_exists('WP_InView_Schema', 'defaults') ? WP_InView_Schema::defaults() : [],
-			'ui'       => method_exists('WP_InView_Schema', 'ui_schema') ? WP_InView_Schema::ui_schema() : [],
-		];
+		$pkg = null;
+
+		if (method_exists('WP_InView_Schema', 'package')) {
+			$pkg = WP_InView_Schema::package();
+		} else {
+			WP_InView_Debug::warn('Schema::package not available, falling back to defaults+ui');
+		}
+
+		if (! is_array($pkg)) {
+			$pkg = [
+				'defaults' => method_exists('WP_InView_Schema', 'defaults') ? WP_InView_Schema::defaults() : [],
+				'ui'       => method_exists('WP_InView_Schema', 'ui_schema') ? WP_InView_Schema::ui_schema() : [],
+			];
+		}
 
 		wp_localize_script('wp-inview-admin-index', 'WP_INVIEW_GLOBALS', $pkg);
 	}

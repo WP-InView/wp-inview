@@ -20,6 +20,7 @@ final class WP_InView_Assets {
 	public static function enqueue_editor(): void {
 		$asset_file = WP_INVIEW_DIR . 'build/index.asset.php';
 		if (! file_exists($asset_file)) {
+			WP_InView_Debug::warn('Missing build asset manifest', ['path' => $asset_file]);
 			return;
 		}
 
@@ -27,6 +28,11 @@ final class WP_InView_Assets {
 
 		$deps    = isset($asset['dependencies']) && is_array($asset['dependencies']) ? $asset['dependencies'] : [];
 		$version = isset($asset['version']) ? (string) $asset['version'] : (string) WP_INVIEW_VERSION;
+
+		$index_js_path = WP_INVIEW_DIR . 'build/index.js';
+		if (! file_exists($index_js_path)) {
+			WP_InView_Debug::warn('Missing editor script', ['path' => $index_js_path]);
+		}
 
 		wp_enqueue_script(
 			'wp-inview-editor',
@@ -38,13 +44,20 @@ final class WP_InView_Assets {
 
 		$editor_css_path = WP_INVIEW_DIR . 'build/editor.css';
 		if (file_exists($editor_css_path)) {
-			$css_ver = (string) @filemtime($editor_css_path);
+			$mtime = filemtime($editor_css_path);
+			if ($mtime === false) {
+				WP_InView_Debug::warn('Could not read mtime for editor stylesheet', ['path' => $editor_css_path]);
+			}
+			$css_ver = $mtime !== false ? (string) $mtime : $version;
+
 			wp_enqueue_style(
 				'wp-inview-editor',
 				trailingslashit(WP_INVIEW_URL) . 'build/editor.css',
 				[],
-				$css_ver ?: $version
+				$css_ver
 			);
+		} else {
+			WP_InView_Debug::warn('Missing editor stylesheet', ['path' => $editor_css_path]);
 		}
 
 		wp_add_inline_script(
@@ -57,24 +70,35 @@ final class WP_InView_Assets {
 	public static function enqueue_frontend(): void {
 		$style_path = WP_INVIEW_DIR . 'build/style.css';
 		if (file_exists($style_path)) {
-			$css_ver = (string) @filemtime($style_path);
+			$mtime = filemtime($style_path);
+			if ($mtime === false) {
+				WP_InView_Debug::warn('Could not read mtime for frontend stylesheet', ['path' => $style_path]);
+			}
+			$css_ver = $mtime !== false ? (string) $mtime : (string) WP_INVIEW_VERSION;
+
 			wp_enqueue_style(
 				'wp-inview',
 				trailingslashit(WP_INVIEW_URL) . 'build/style.css',
 				[],
-				$css_ver ?: (string) WP_INVIEW_VERSION
+				$css_ver
 			);
+		} else {
+			WP_InView_Debug::warn('Missing frontend stylesheet', ['path' => $style_path]);
 		}
 
 		$runtime_path = WP_INVIEW_DIR . 'build/runtime.js';
 		if (file_exists($runtime_path)) {
-			$js_ver = (string) @filemtime($runtime_path);
+			$mtime = filemtime($runtime_path);
+			if ($mtime === false) {
+				WP_InView_Debug::warn('Could not read mtime for runtime script', ['path' => $runtime_path]);
+			}
+			$js_ver = $mtime !== false ? (string) $mtime : (string) WP_INVIEW_VERSION;
 
 			wp_enqueue_script(
 				'wp-inview-runtime',
 				trailingslashit(WP_INVIEW_URL) . 'build/runtime.js',
 				[],
-				$js_ver ?: (string) WP_INVIEW_VERSION,
+				$js_ver,
 				true
 			);
 
@@ -83,6 +107,8 @@ final class WP_InView_Assets {
 				'window.WP_INVIEW_GLOBALS=' . wp_json_encode(self::get_globals()) . ';',
 				'before'
 			);
+		} else {
+			WP_InView_Debug::warn('Missing runtime script', ['path' => $runtime_path]);
 		}
 	}
 

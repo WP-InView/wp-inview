@@ -26,8 +26,15 @@ final class WP_InView_Render {
 
 		$registry = WP_InView_Schema::presets_registry();
 
-		$preset = isset($cfg['preset']) ? self::sanitize_key((string) $cfg['preset']) : 'move';
+		$preset_raw = isset($cfg['preset']) ? (string) $cfg['preset'] : 'move';
+		$preset     = self::sanitize_key($preset_raw);
+
 		if (! isset($registry[$preset])) {
+			if ($preset !== 'move') {
+				WP_InView_Debug::warn('Unknown preset requested, falling back to move', [
+					'preset' => $preset_raw,
+				]);
+			}
 			$preset = 'move';
 		}
 
@@ -175,6 +182,7 @@ final class WP_InView_Render {
 
 		// If we cannot parse HTML safely, do nothing.
 		if (! class_exists('WP_HTML_Tag_Processor')) {
+			WP_InView_Debug::warn('WP_HTML_Tag_Processor not available, cannot inject attrs');
 			return $content;
 		}
 
@@ -200,6 +208,10 @@ final class WP_InView_Render {
 
 			return $p->get_updated_html();
 		}
+
+		WP_InView_Debug::warn('No suitable tag found to inject wp-inview attributes', [
+			'blockName' => isset($block['blockName']) ? (string) $block['blockName'] : '',
+		]);
 
 		return $content;
 	}

@@ -46,7 +46,7 @@ final class WP_InView_Settings {
 		try {
 			$posted = is_array($raw) ? $raw : [];
 
-			if (self::debug_enabled()) {
+			if (WP_InView_Debug::enabled()) {
 				update_option(self::DEBUG_OPT_POSTED, $posted, false);
 			}
 
@@ -61,18 +61,21 @@ final class WP_InView_Settings {
 
 			$san = (array) WP_InView_Schema::sanitize_settings($merged);
 
-			if (self::debug_enabled()) {
+			if (WP_InView_Debug::enabled()) {
 				update_option(self::DEBUG_OPT_SANITIZE, $san, false);
 			}
 
 			return $san;
 
 		} catch (\Throwable $e) {
-			self::log('Settings sanitize failed: ' . $e->getMessage());
+			WP_InView_Debug::error('Settings sanitize failed', [
+				'message' => $e->getMessage(),
+				'code'    => $e->getCode(),
+			]);
 
 			$fallback = (array) WP_InView_Schema::defaults();
 
-			if (self::debug_enabled()) {
+			if (WP_InView_Debug::enabled()) {
 				update_option(self::DEBUG_OPT_SANITIZE, $fallback, false);
 			}
 
@@ -182,16 +185,5 @@ final class WP_InView_Settings {
 		}
 
 		return $base;
-	}
-
-	private static function debug_enabled(): bool {
-		return (defined('WP_INVIEW_DEBUG') && WP_INVIEW_DEBUG) || (defined('WP_DEBUG') && WP_DEBUG);
-	}
-
-	private static function log(string $message): void {
-		if (! self::debug_enabled()) {
-			return;
-		}
-		error_log('[WP InView] ' . $message);
 	}
 }

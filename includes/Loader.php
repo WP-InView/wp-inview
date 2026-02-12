@@ -13,6 +13,7 @@ final class WP_InView_Loader {
 	 * Load dependencies required in both admin and frontend.
 	 */
 	public static function load_core(): void {
+		require_once WP_INVIEW_DIR . 'includes/Debug.php';
 		require_once WP_INVIEW_DIR . 'includes/Helpers.php';
 		require_once WP_INVIEW_DIR . 'includes/Schema.php';
 		require_once WP_INVIEW_DIR . 'includes/Settings.php';

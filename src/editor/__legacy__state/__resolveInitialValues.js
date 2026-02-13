@@ -1,4 +1,4 @@
-import { getEffectivePresetGlobals } from "./getEffectiveSettings";
+import { getEffectivePresetGlobals } from "./__getEffectiveSettings";
 import { getFieldsUI } from "../schema/mapSchemaToControls";
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);

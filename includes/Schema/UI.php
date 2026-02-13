@@ -185,9 +185,9 @@ trait WP_InView_Schema_UI {
 				'easing'       => [
 					['key' => 'smooth', 'label' => 'Smooth', 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'preset'],
 					['key' => 'standard', 'label' => 'Standard', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'preset'],
-					['key' => 'easeOut', 'label' => 'Ease out', 'value' => 'ease-out', 'type' => 'preset'],
-					['key' => 'easeIO', 'label' => 'Ease in-out', 'value' => 'ease-in-out', 'type' => 'preset'],
-					['key' => 'linear', 'label' => 'Linear', 'value' => 'linear', 'type' => 'preset'],
+					['key' => 'easeOut', 'label' => 'Ease out', 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'preset'],
+					['key' => 'easeIO', 'label' => 'Ease in-out', 'value' => 'cubic-bezier(0.45, 0, 0.55, 1)', 'type' => 'preset'],
+					['key' => 'linear', 'label' => 'Linear', 'value' => 'cubic-bezier(0, 0, 1, 1)', 'type' => 'preset'],
 					['key' => 'custom', 'label' => 'Custom…', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'custom'],
 				],
 

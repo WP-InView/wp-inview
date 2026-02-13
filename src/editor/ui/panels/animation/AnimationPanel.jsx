@@ -1,7 +1,8 @@
-import { PanelBody, ToggleControl, SelectControl, RangeControl, TextControl, __experimentalDivider as Divider } from "@wordpress/components";
-import { useEffect, useMemo, useState } from "@wordpress/element";
+// src/editor/ui/panels/animation/AnimationPanel.jsx
 
-import { getPresetGlobals, seedPresetMissingFromGlobals } from "../../../utils/presetValue";
+import { PanelBody, ToggleControl, SelectControl, RangeControl, TextControl, __experimentalDivider as Divider } from "@wordpress/components";
+import useAnimationPanelState from "./utils/useAnimationPanelState";
+import { seedPresetMissingFromGlobals } from "../../../utils/presetValue";
 
 const PRESET_OPTIONS = [
 	{ label: "Move", value: "move" },
@@ -16,77 +17,46 @@ const DIRECTION_OPTIONS = [
 	{ label: "Right", value: "right" },
 ];
 
-const getUI = () => window?.WP_INVIEW_GLOBALS?.ui?.animation || {};
-
-const isObj = (v) => v && typeof v === "object";
-const pickMeta = (obj, fallback) => (isObj(obj) ? obj : fallback);
-
-const findEasingKeyFromValue = (value, easingList) => {
-	const v = String(value || "").trim();
-	const hit = easingList.find((x) => x?.type === "preset" && String(x.value || "").trim() === v);
-	return hit ? hit.key : "custom";
-};
-
-const findTriggerKeyFromValue = (threshold, rootMargin, triggerList) => {
-	const t = Number(threshold);
-	const rm = String(rootMargin || "").trim();
-	const hit = triggerList.find((x) => x?.type === "preset" && Number(x.threshold) === t && String(x.rootMargin || "").trim() === rm);
-	return hit ? hit.key : "custom";
-};
-
 export default function AnimationPanel({ value, onChange }) {
-	const v = isObj(value) ? value : {};
+	const {
+		v,
 
-	const enabled = !!v.enabled;
-	const preset = String(v.preset || "move").trim() || "move";
-	const useGlobal = v.useGlobal !== false;
-	const isCustom = !useGlobal;
-	const isMove = preset === "move";
-	const isZoom = preset === "zoom";
+		enabled,
+		preset,
+		useGlobal,
+		isCustom,
+		isMove,
+		isZoom,
 
-	const ui = getUI();
-	const fields = pickMeta(ui.fields, {});
-	const easingList = Array.isArray(ui.easing) ? ui.easing : [];
-	const triggerList = Array.isArray(ui.triggers) ? ui.triggers : [];
+		easingList,
+		triggerList,
 
-	const getField = (key, fallback) => pickMeta(fields?.[key], fallback);
+		durationMeta,
+		delayMeta,
+		distanceMeta,
+		opacityMeta,
+		thresholdMeta,
+		scaleMeta,
+		rootMarginHelp,
 
-	const durationMeta = getField("duration", { min: 100, max: 6000, step: 50 });
-	const delayMeta = getField("delay", { min: 0, max: 5000, step: 50 });
-	const distanceMeta = getField("distance", { min: 0, max: 200, step: 1 });
-	const opacityMeta = getField("opacityFrom", { min: 0, max: 1, step: 0.05 });
-	const thresholdMeta = getField("threshold", { min: 0, max: 1, step: 0.05 });
-	const scaleMeta = getField("scaleFrom", { min: 0.05, max: 3, step: 0.01 });
+		defaults,
 
-	const rootMarginHelp = String(fields?.rootMargin?.help || 'IntersectionObserver rootMargin. Example "0px 0px -10% 0px".');
+		zoomModeValue,
+		rubberValue,
+		scaleFromValue,
+		zoomScaleMin,
+		zoomScaleMax,
+		zoomScaleStep,
 
-	const defaults = useMemo(() => getPresetGlobals(preset), [preset]);
+		easingValue,
+		thresholdValue,
+		rootMarginValue,
 
-	const zoomModeValue = String(v.zoomMode ?? defaults.zoomMode ?? "in").trim() || "in";
-	const rubberValue = typeof v.rubber === "boolean" ? v.rubber : !!defaults.rubber;
-	const scaleFromValue = Number(typeof v.scaleFrom === "number" ? v.scaleFrom : defaults.scaleFrom);
-
-	const zoomScaleMin = zoomModeValue === "out" ? 1.01 : 0.05;
-	const zoomScaleMax = zoomModeValue === "out" ? 3.0 : 0.99;
-	const zoomScaleStep = Number(scaleMeta.step) || 0.01;
-
-	const easingValue = String(v.easing ?? defaults.easing ?? "").trim();
-	const thresholdValue = Number(v.threshold ?? defaults.threshold ?? 0);
-	const rootMarginValue = String(v.rootMargin ?? defaults.rootMargin ?? "").trim();
-
-	const initialEasingMode = useMemo(() => findEasingKeyFromValue(easingValue, easingList), [easingValue, easingList]);
-	const initialTriggerMode = useMemo(() => findTriggerKeyFromValue(thresholdValue, rootMarginValue, triggerList), [thresholdValue, rootMarginValue, triggerList]);
-
-	const [easingMode, setEasingMode] = useState(initialEasingMode);
-	const [triggerMode, setTriggerMode] = useState(initialTriggerMode);
-
-	useEffect(() => {
-		setEasingMode(initialEasingMode);
-	}, [initialEasingMode]);
-
-	useEffect(() => {
-		setTriggerMode(initialTriggerMode);
-	}, [initialTriggerMode]);
+		easingMode,
+		setEasingMode,
+		triggerMode,
+		setTriggerMode,
+	} = useAnimationPanelState(value);
 
 	return (
 		<PanelBody title="WP InView" initialOpen={true}>

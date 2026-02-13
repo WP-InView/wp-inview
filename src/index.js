@@ -1,3 +1,3 @@
-import { registerEditorExtensions } from "./editor/index";
+import { registerEditorExtensions } from "./editor";
 
 registerEditorExtensions();

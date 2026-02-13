@@ -46,6 +46,6 @@ const withControls = createHigherOrderComponent((BlockEdit) => {
 			</Fragment>
 		);
 	};
-}, "withwpInViewationControls");
+}, "withWPInViewControls");
 
 export default withControls;

@@ -1,1 +1,0 @@
-export { getGlobals } from "./getGlobals";

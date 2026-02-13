@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "@wordpress/element";
 import { isObj, getAnimationUI, pickMeta, findEasingKeyFromValue, findTriggerKeyFromValue } from "./helpers";
-import { getPresetGlobals } from "../../../../utils/presetValue";
+import { getPresetGlobals } from "../../domain/presetValue";
 
 export default function useAnimationPanelState(value) {
 	const v = isObj(value) ? value : {};

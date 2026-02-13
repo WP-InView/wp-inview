@@ -1,9 +1,28 @@
-import { applyCssVars } from "./css-vars.js";
-
+// src/runtime/core/cascade.js
 const clampInt = (n, min, max) => {
 	const x = Number(n);
 	if (!Number.isFinite(x)) return min;
 	return Math.max(min, Math.min(max, Math.floor(x)));
+};
+
+const safeSelector = (raw) => {
+	const s = typeof raw === "string" ? raw.trim() : "";
+	return s ? s : "> *";
+};
+
+const getChildrenBySelector = (rootEl, selector) => {
+	try {
+		return Array.from(rootEl.querySelectorAll(selector));
+	} catch (_) {
+		// Invalid selector fallback.
+		return Array.from(rootEl.children || []);
+	}
+};
+
+const resolveCascadeStep = ({ mode, baseDelay, fallbackStep }) => {
+	if (mode === "fixed") return fallbackStep;
+	// useDelay: prefer block delay when > 0, otherwise fallbackStep
+	return baseDelay > 0 ? baseDelay : fallbackStep;
 };
 
 /**
@@ -11,38 +30,39 @@ const clampInt = (n, min, max) => {
  *
  * Root element acts only as a configuration carrier and observer target.
  * The animation happens on selected children.
+ *
+ * Returns: Array<{ el: HTMLElement, cfg: Object }>
  */
 export const prepareCascade = (rootEl, cfg) => {
-	const selector = typeof cfg.cascadeSelector === "string" && cfg.cascadeSelector.trim() ? cfg.cascadeSelector.trim() : "> *";
-	let children = [];
+	const selector = safeSelector(cfg?.cascadeSelector);
+	const children = getChildrenBySelector(rootEl, selector);
 
-	try {
-		children = Array.from(rootEl.querySelectorAll(selector));
-	} catch (_) {
-		children = Array.from(rootEl.children || []);
-	}
+	const limit = clampInt(cfg?.cascadeLimit, 1, 200);
 
-	const limit = clampInt(cfg.cascadeLimit, 1, 200);
-
-	const baseDelay = Number(cfg.delay) || 0;
-	const mode = String(cfg.cascadeMode || "useDelay");
-	const fallbackStep = clampInt(cfg.cascadeStep, 0, 5000);
-	const step = mode === "fixed" ? fallbackStep : baseDelay > 0 ? baseDelay : fallbackStep;
+	const baseDelay = Number(cfg?.delay) || 0;
+	const mode = String(cfg?.cascadeMode || "useDelay");
+	const fallbackStep = clampInt(cfg?.cascadeStep, 0, 5000);
+	const step = resolveCascadeStep({ mode, baseDelay, fallbackStep });
 
 	const out = [];
-	for (let i = 0; i < children.length && i < limit; i++) {
+
+	for (let i = 0; i < children.length && out.length < limit; i++) {
 		const el = children[i];
 		if (!(el instanceof HTMLElement)) continue;
 
 		// Do not cascade into nested wp-inview targets.
-		if (el.closest(".wp-inview") && el.closest(".wp-inview") !== rootEl) continue;
+		const nearestInview = el.closest(".wp-inview");
+		if (nearestInview && nearestInview !== rootEl) continue;
+
+		// Avoid double-marking (should be redundant given closest check, but safe).
 		if (el.classList.contains("wp-inview")) continue;
 
 		el.classList.add("wp-inview", `wp-inview--preset-${cfg.preset}`, "wp-inview--cascade-item");
 
 		// Each child inherits the same config but gets an incremented delay.
 		const childCfg = { ...cfg, delay: baseDelay + i * step };
-		applyCssVars(el, childCfg);
+
+		// NOTE: Do NOT call applyCssVars here if prepareElement will be called later.
 		out.push({ el, cfg: childCfg });
 	}
 

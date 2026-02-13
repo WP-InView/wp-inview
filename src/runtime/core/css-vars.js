@@ -1,23 +1,23 @@
+// src/runtime/core/css-vars.js
 import { num } from "./dom.js";
 
+const setVar = (el, name, value, unit = "") => {
+	if (value === undefined || value === null) return;
+	el.style.setProperty(name, unit ? `${value}${unit}` : String(value));
+};
+
 export const applyCssVars = (el, cfg) => {
-	const opacityFrom = num(cfg.opacityFrom);
-	if (opacityFrom !== undefined) el.style.setProperty("--wp-inview-opacity-from", `${opacityFrom}`);
+	if (!el || !cfg) return;
 
-	const duration = num(cfg.duration);
-	if (duration !== undefined) el.style.setProperty("--wp-inview-duration", `${duration}ms`);
+	setVar(el, "--wp-inview-opacity-from", num(cfg.opacityFrom));
+	setVar(el, "--wp-inview-duration", num(cfg.duration), "ms");
+	setVar(el, "--wp-inview-delay", num(cfg.delay), "ms");
 
-	const delay = num(cfg.delay);
-	if (delay !== undefined) el.style.setProperty("--wp-inview-delay", `${delay}ms`);
+	if (cfg.easing) {
+		setVar(el, "--wp-inview-easing", cfg.easing);
+	}
 
-	if (cfg.easing) el.style.setProperty("--wp-inview-easing", cfg.easing);
-
-	const x = num(cfg.x);
-	if (x !== undefined) el.style.setProperty("--wp-inview-x", `${x}px`);
-
-	const y = num(cfg.y);
-	if (y !== undefined) el.style.setProperty("--wp-inview-y", `${y}px`);
-
-	const scaleFrom = num(cfg.scale);
-	if (scaleFrom !== undefined) el.style.setProperty("--wp-inview-scale-from", `${scaleFrom}`);
+	setVar(el, "--wp-inview-x", num(cfg.x), "px");
+	setVar(el, "--wp-inview-y", num(cfg.y), "px");
+	setVar(el, "--wp-inview-scale-from", num(cfg.scale));
 };

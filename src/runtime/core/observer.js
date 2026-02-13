@@ -1,5 +1,8 @@
+// src/runtime/core/observer.js
+
 import { enterView, leaveView } from "./states.js";
 import { validateRootMargin } from "../utils/validators.js";
+
 /**
  * Initialize IntersectionObservers for items.
  * Groups items by (threshold + rootMargin) so we don't create one observer per element.
@@ -9,29 +12,53 @@ import { validateRootMargin } from "../utils/validators.js";
 export const initObservers = (items) => {
 	if (!items || !items.length) return;
 
+	// Group by observer options to minimize observer instances.
 	const groups = new Map();
 
 	for (const item of items) {
-		const key = `${item.cfg.threshold}|${item.cfg.rootMargin}`;
-		if (!groups.has(key)) groups.set(key, { cfg: item.cfg, items: [] });
-		groups.get(key).items.push(item);
+		if (!item || !(item.el instanceof HTMLElement) || !item.cfg) continue;
+
+		const thr = Number(item.cfg.threshold);
+		const rm = String(item.cfg.rootMargin || "");
+		const key = `${thr}|${rm}`;
+
+		let group = groups.get(key);
+		if (!group) {
+			// Use group.cfg as a fallback (should match all items in the group)
+			group = {
+				cfg: { threshold: thr, rootMargin: rm },
+				items: [],
+				byEl: new WeakMap(), // O(1) lookup inside observer callback
+			};
+			groups.set(key, group);
+		}
+
+		group.items.push(item);
+		group.byEl.set(item.el, item.cfg);
 	}
 
-	for (const { cfg, items: groupItems } of groups.values()) {
+	for (const group of groups.values()) {
+		const cfg = group.cfg;
+		const groupItems = group.items;
+
+		if (!groupItems.length) continue;
+
+		const threshold = Number.isFinite(cfg.threshold) ? cfg.threshold : 0.15;
+		const rootMargin = validateRootMargin(cfg.rootMargin, "0px 0px -10% 0px");
+
 		const observer = new IntersectionObserver(
 			(entries) => {
 				for (const entry of entries) {
 					const el = entry.target;
 
-					// Find config for this element (fallback to group cfg)
-					const item = groupItems.find((x) => x.el === el);
-					const c = item ? item.cfg : cfg;
+					// O(1) lookup (fallback to group cfg if missing)
+					const c = group.byEl.get(el) || cfg;
 
 					if (entry.isIntersecting) enterView(el, c, observer);
 					else leaveView(el, c);
 				}
 			},
-			{ threshold: cfg.threshold, rootMargin: validateRootMargin(cfg.rootMargin, "0px 0px -10% 0px") },
+			{ threshold, rootMargin },
 		);
 
 		for (const { el } of groupItems) observer.observe(el);

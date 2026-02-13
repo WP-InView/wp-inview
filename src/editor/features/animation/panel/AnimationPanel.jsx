@@ -2,7 +2,7 @@
 
 import { PanelBody, ToggleControl, SelectControl, RangeControl, TextControl, __experimentalDivider as Divider } from "@wordpress/components";
 import useAnimationPanelState from "./utils/useAnimationPanelState";
-import { seedPresetMissingFromGlobals } from "../../../utils/presetValue";
+import { seedPresetMissingFromGlobals } from "../domain/presetValue";
 
 const PRESET_OPTIONS = [
 	{ label: "Move", value: "move" },
@@ -109,14 +109,15 @@ export default function AnimationPanel({ value, onChange }) {
 										]}
 										onChange={(next) => {
 											const mode = String(next || "in").trim() || "in";
-											onChange({ zoomMode: mode });
 
 											// Keep the value within the new bounds so UI does not jump to NaN.
-											const n = Number.isFinite(scaleFromValue) ? scaleFromValue : mode === "out" ? 1.15 : 0.85;
+											const current = Number.isFinite(scaleFromValue) ? scaleFromValue : mode === "out" ? 1.15 : 0.85;
 											const min = mode === "out" ? 1.01 : 0.05;
 											const max = mode === "out" ? 3.0 : 0.99;
-											const clamped = Math.min(max, Math.max(min, n));
-											onChange({ scaleFrom: clamped });
+											const clamped = Math.min(max, Math.max(min, current));
+
+											// SINGLE update -> no race/override
+											onChange({ zoomMode: mode, scaleFrom: clamped });
 										}}
 									/>
 

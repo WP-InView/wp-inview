@@ -1,6 +1,14 @@
+// src/runtime/core/config.js
 import { attr, num, bool, clamp } from "./dom.js";
-import { getGlobalPreset as _getGlobalPreset } from "./getPreset.js";
+import { getGlobalPreset as _getGlobalPreset } from "../utils/getPreset.js";
+import { normalizePresetKey, normalizeEnum, normalizeString } from "../utils/normalize.js";
 
+const DIRECTIONS = ["up", "down", "left", "right"];
+const ZOOM_MODES = ["in", "out"];
+
+// -----------------------------
+// Compat + UI helpers
+// -----------------------------
 const getGlobalPresetCompat = (presetKey, globals) => {
 	// Compatible with both signatures:
 	// getGlobalPreset(presetKey, globals) or getGlobalPreset(presetKey)
@@ -25,41 +33,17 @@ const clampByUi = (globals, key, value, fallbackMin, fallbackMax) => {
 	return clamp(value, min, max);
 };
 
-const normalizePresetKey = (raw) => {
-	const s = (raw || "").trim();
-	return s ? s : "move";
-};
-
-const normalizeDirection = (value, fallback) => {
-	const v = (value || "").trim();
-	if (v && ["up", "down", "left", "right"].includes(v)) return v;
-	return fallback;
-};
-
-const normalizeZoomMode = (value, fallback) => {
-	const v = (value || "").trim();
-	if (v && ["in", "out"].includes(v)) return v;
-	return fallback;
-};
-
-const normalizeString = (value, fallback) => {
-	const v = typeof value === "string" ? value.trim() : "";
-	return v ? v : fallback;
-};
-
-export const resolveElementConfig = (el, globals) => {
-	const preset = normalizePresetKey(attr(el, "preset"));
-	const base = getGlobalPresetCompat(preset, globals);
-
-	// If preset is unknown or globals are missing, treat as not configured.
-	if (!base || typeof base !== "object") return null;
-
-	// Base values come only from Schema defaults merged with saved settings inside getGlobalPreset.
-	const cfg = {
+// -----------------------------
+// Base config (from globals preset)
+// -----------------------------
+const buildBaseCfg = (preset, base, globals, el) => {
+	return {
 		preset,
+
 		// move-only
-		direction: normalizeDirection(base.direction, "up"),
+		direction: normalizeEnum(base.direction, DIRECTIONS, "up"),
 		distance: Number.isFinite(base.distance) ? base.distance : 0,
+
 		// shared
 		opacityFrom: Number.isFinite(base.opacityFrom) ? base.opacityFrom : 0,
 		duration: Number.isFinite(base.duration) ? base.duration : 650,
@@ -68,29 +52,38 @@ export const resolveElementConfig = (el, globals) => {
 		once: bool(base.once) ?? true,
 		threshold: Number.isFinite(base.threshold) ? base.threshold : 0.15,
 		rootMargin: normalizeString(base.rootMargin, "0px 0px -10% 0px"),
+
 		// zoom-only
-		zoomMode: normalizeZoomMode(base.zoomMode, "in"),
+		zoomMode: normalizeEnum(base.zoomMode, ZOOM_MODES, "in"),
 		scaleFrom: Number.isFinite(base.scaleFrom) ? base.scaleFrom : 0.85,
 		rubber: bool(base.rubber) ?? false,
+
 		// cascade (children-only)
 		cascade: bool(attr(el, "cascade")) ?? false,
 		cascadeMode: normalizeString(globals?.animation?.cascade?.mode, "useDelay"),
 		cascadeStep: Number.isFinite(globals?.animation?.cascade?.step) ? Number(globals.animation.cascade.step) : 120,
 		cascadeLimit: Number.isFinite(globals?.animation?.cascade?.limit) ? Number(globals.animation.cascade.limit) : 12,
 		cascadeSelector: normalizeString(globals?.animation?.cascade?.selector, "> *"),
+
 		// resolved
 		x: 0,
 		y: 0,
 		scale: 1,
 	};
+};
 
-	// Element-level overrides (only when attribute exists and is parseable)
+// -----------------------------
+// Element-level overrides (attributes)
+// -----------------------------
+const applyElementOverrides = (el, cfg, globals) => {
+	// move
 	const directionAttr = attr(el, "direction");
-	if (directionAttr) cfg.direction = normalizeDirection(directionAttr, cfg.direction);
+	if (directionAttr) cfg.direction = normalizeEnum(directionAttr, DIRECTIONS, cfg.direction);
 
 	const distanceAttr = num(attr(el, "distance"));
 	if (distanceAttr !== undefined) cfg.distance = clampByUi(globals, "distance", distanceAttr, 0, 200);
 
+	// shared
 	const opacityFromAttr = num(attr(el, "opacity-from"));
 	if (opacityFromAttr !== undefined) cfg.opacityFrom = clampByUi(globals, "opacityFrom", opacityFromAttr, 0, 1);
 
@@ -112,40 +105,73 @@ export const resolveElementConfig = (el, globals) => {
 	const rootMarginAttr = attr(el, "rootmargin");
 	if (rootMarginAttr && rootMarginAttr.trim()) cfg.rootMargin = rootMarginAttr.trim();
 
-	// Zoom element-level overrides.
+	// zoom
 	const zoomModeAttr = attr(el, "zoom-mode");
-	if (zoomModeAttr) cfg.zoomMode = normalizeZoomMode(zoomModeAttr, cfg.zoomMode);
+	if (zoomModeAttr) cfg.zoomMode = normalizeEnum(zoomModeAttr, ZOOM_MODES, cfg.zoomMode);
 
 	const scaleFromAttr = num(attr(el, "scale-from"));
 	if (scaleFromAttr !== undefined) {
-		// Mode-specific clamping (plus a sane hard cap).
-		if (cfg.zoomMode === "out") {
-			cfg.scaleFrom = clamp(scaleFromAttr, 1.01, 3.0);
-		} else {
-			cfg.scaleFrom = clamp(scaleFromAttr, 0.05, 0.99);
-		}
+		cfg.scaleFrom = cfg.zoomMode === "out" ? clamp(scaleFromAttr, 1.01, 3.0) : clamp(scaleFromAttr, 0.05, 0.99);
 	}
 
 	const rubberAttr = bool(attr(el, "rubber"));
 	if (rubberAttr !== undefined) cfg.rubber = rubberAttr;
+};
 
-	// Resolve translation vector only for move preset.
-	cfg.x = 0;
-	cfg.y = 0;
-	cfg.scale = 1;
+// -----------------------------
+// Derived / resolved values per preset
+// (tu dodasz kolejny efekt jako kolejny handler)
+// -----------------------------
+const presetResolvers = {
+	move: (cfg) => {
+		cfg.x = 0;
+		cfg.y = 0;
+		cfg.scale = 1;
 
-	if (cfg.preset === "move") {
 		if (cfg.direction === "up") cfg.y = cfg.distance;
 		if (cfg.direction === "down") cfg.y = -cfg.distance;
 		if (cfg.direction === "left") cfg.x = cfg.distance;
 		if (cfg.direction === "right") cfg.x = -cfg.distance;
-	}
-
-	if (cfg.preset === "zoom") {
+	},
+	zoom: (cfg) => {
 		cfg.x = 0;
 		cfg.y = 0;
 		cfg.scale = Number.isFinite(cfg.scaleFrom) ? cfg.scaleFrom : cfg.zoomMode === "out" ? 1.15 : 0.85;
+	},
+	// fade: no derived fields needed (keep defaults x/y/scale)
+	fade: (cfg) => {
+		cfg.x = 0;
+		cfg.y = 0;
+		cfg.scale = 1;
+	},
+};
+
+const resolveDerived = (cfg) => {
+	const fn = presetResolvers[cfg.preset];
+	if (typeof fn === "function") {
+		fn(cfg);
+		return;
 	}
+
+	// Unknown preset: keep sane defaults (contract-safe)
+	cfg.x = 0;
+	cfg.y = 0;
+	cfg.scale = 1;
+};
+
+// -----------------------------
+// Public API
+// -----------------------------
+export const resolveElementConfig = (el, globals) => {
+	const preset = normalizePresetKey(attr(el, "preset"));
+	const base = getGlobalPresetCompat(preset, globals);
+
+	// If preset is unknown or globals are missing, treat as not configured.
+	if (!base || typeof base !== "object") return null;
+
+	const cfg = buildBaseCfg(preset, base, globals, el);
+	applyElementOverrides(el, cfg, globals);
+	resolveDerived(cfg);
 
 	return cfg;
 };

@@ -127,7 +127,7 @@
 
 .wp-inview-admin__content {
 	display: grid;
-	gap: 14px;
+	gap: 36px;
 }
 .wp-inview-card-wrap {
 	border-radius: var(--wp-inview-radius);
@@ -136,10 +136,12 @@
 
 .wp-inview-card {
 	background: rgba(255, 255, 255, 0.06);
-	border: 1px solid rgba(255, 255, 255, 0.1);
 	box-shadow: 0 0px 8px rgba(0, 0, 0, 0.25);
-	border-radius: var(--wp-inview-radius);
-	padding: 2rem;
+	padding: 2.5rem;
+}
+
+.wp-inview-card--close .wp-inview-card__content {
+	display: none;
 }
 
 .wp-inview-card__head {
@@ -147,13 +149,12 @@
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 12px;
-	margin-bottom: 12px;
 }
 
 .wp-inview-card__title {
 	color: var(--wp-inview-text);
 	margin: 0;
-	font-size: 14px;
+	font-size: 24px;
 	font-weight: 650;
 	letter-spacing: 0.2px;
 }

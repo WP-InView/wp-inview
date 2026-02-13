@@ -1,0 +1,13 @@
+.wp-inview.wp-inview--preset-blur {
+	filter: blur(var(--wp-inview-blur-from, 0px));
+}
+
+.wp-inview.wp-inview--preset-blur.wp-inview--ready {
+	transition-property: opacity, transform, filter;
+	transition-duration: var(--wp-inview-duration, 650ms);
+	transition-timing-function: var(--wp-inview-easing, ease);
+	transition-delay: var(--wp-inview-delay, 0ms);
+}
+.wp-inview.wp-inview--preset-blur.wp-inview--ready.wp-inview--inview {
+	filter: blur(0px);
+}

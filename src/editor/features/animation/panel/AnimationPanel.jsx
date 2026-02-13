@@ -8,6 +8,7 @@ const PRESET_OPTIONS = [
 	{ label: "Move", value: "move" },
 	{ label: "Fade", value: "fade" },
 	{ label: "Zoom", value: "zoom" },
+	{ label: "Blur", value: "blur" },
 ];
 
 const DIRECTION_OPTIONS = [
@@ -27,6 +28,7 @@ export default function AnimationPanel({ value, onChange }) {
 		isCustom,
 		isMove,
 		isZoom,
+		isBlur,
 
 		easingList,
 		triggerList,
@@ -36,11 +38,10 @@ export default function AnimationPanel({ value, onChange }) {
 		distanceMeta,
 		opacityMeta,
 		thresholdMeta,
-		scaleMeta,
 		rootMarginHelp,
-
+		blurFromValue,
 		defaults,
-
+		blurMeta,
 		zoomModeValue,
 		rubberValue,
 		scaleFromValue,
@@ -60,7 +61,7 @@ export default function AnimationPanel({ value, onChange }) {
 
 	return (
 		<PanelBody title="WP InView" initialOpen={true}>
-			<ToggleControl label="Animation" checked={enabled} onChange={(next) => onChange({ enabled: !!next })} />
+			<ToggleControl label={`Animation ${!enabled ? "Diabled" : "Enabled"}`} checked={enabled} onChange={(next) => onChange({ enabled: !!next })} />
 
 			{!!enabled && (
 				<>
@@ -71,7 +72,7 @@ export default function AnimationPanel({ value, onChange }) {
 					<Divider />
 
 					<ToggleControl
-						label="Use global settings"
+						label="Global settings"
 						checked={useGlobal}
 						onChange={(next) => {
 							const use = !!next;
@@ -83,13 +84,13 @@ export default function AnimationPanel({ value, onChange }) {
 							const seeded = seedPresetMissingFromGlobals(preset, v);
 							onChange({ useGlobal: false, ...seeded });
 						}}
-						help="Global uses plugin defaults. Custom lets you override this block only."
+						help="When off you can customize your animation."
 					/>
 
 					{isCustom && (
 						<>
 							<Divider />
-							<ToggleControl label="Animate once" checked={typeof v.once === "boolean" ? v.once : !!defaults.once} onChange={(next) => onChange({ once: !!next })} help="If disabled, the animation can replay when the block re-enters the viewport." />
+							<ToggleControl label="Animate once" checked={typeof v.once === "boolean" ? v.once : !!defaults.once} onChange={(next) => onChange({ once: !!next })} help="Replay the animation when the block re-enters the viewport." />
 
 							{isMove && (
 								<>
@@ -126,6 +127,7 @@ export default function AnimationPanel({ value, onChange }) {
 									<ToggleControl label="Rubber" checked={!!rubberValue} onChange={(next) => onChange({ rubber: !!next })} help="Subtle overshoot on finish. Looks nice once. Looks messy everywhere." />
 								</>
 							)}
+							{isBlur && <RangeControl label="Blur from (px)" value={Number.isFinite(blurFromValue) ? blurFromValue : 10} onChange={(next) => onChange({ blurFrom: Number(next) })} min={Number(blurMeta.min)} max={Number(blurMeta.max)} step={Number(blurMeta.step)} />}
 
 							<Divider />
 

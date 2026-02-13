@@ -16,7 +16,7 @@ trait WP_InView_Schema_UI {
 
 		self::$cache_ui = [
 			'animation'      => [
-				'fields'       => [
+				'fields'   => [
 					'once'          => [
 						'label' => 'Animate once',
 						'help'  => 'If enabled, the animation runs only the first time the element enters the viewport.',
@@ -159,30 +159,31 @@ trait WP_InView_Schema_UI {
 						'example'     => '0.035',
 						'placeholder' => '0.035',
 					],
+
+					'blurFrom'      => [
+						'label' => 'Blur from',
+						'help'  => 'Start blur strength (px). Ends at 0.',
+						'min'   => 0,
+						'max'   => 250,
+						'step'  => 1,
+						'unit'  => 'px',
+					],
 				],
 
-				'copy'         => [
+				'copy'     => [
 					'scaleFromHint' => 'Shown as percent. Stored as scale. Example: 92% equals 0.92.',
 					'easingTip'     => 'Tip: if you don’t know what to pick, choose Smooth.',
 					'rubberAmpHint' => 'Example: 3.5% equals 0.035.',
 				],
 
-				'placeholders' => [
-					'blur' => [
-						'label' => 'Blur',
-						'help'  => 'Placeholder. Feature will be added after refactor.',
-						'text'  => 'Coming soon',
-					],
-				],
-
-				'speeds'       => [
+				'speeds'   => [
 					['key' => 'fast', 'label' => 'Fast', 'apply' => ['duration' => 450, 'delay' => 0]],
 					['key' => 'regular', 'label' => 'Regular', 'apply' => ['duration' => 650, 'delay' => 0]],
 					['key' => 'slow', 'label' => 'Slow', 'apply' => ['duration' => 900, 'delay' => 50]],
 					['key' => 'custom', 'label' => 'Custom', 'type' => 'custom'],
 				],
 
-				'easing'       => [
+				'easing'   => [
 					['key' => 'smooth', 'label' => 'Smooth', 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'preset'],
 					['key' => 'standard', 'label' => 'Standard', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'preset'],
 					['key' => 'easeOut', 'label' => 'Ease out', 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'preset'],
@@ -191,7 +192,7 @@ trait WP_InView_Schema_UI {
 					['key' => 'custom', 'label' => 'Custom…', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'custom'],
 				],
 
-				'triggers'     => [
+				'triggers' => [
 					[
 						'key'        => 'natural',
 						'label'      => 'Natural',
@@ -242,7 +243,7 @@ trait WP_InView_Schema_UI {
 					],
 				],
 
-				'cascade'      => [
+				'cascade'  => [
 					'fields' => [
 						'selector' => [
 							'label'   => 'Child selector',

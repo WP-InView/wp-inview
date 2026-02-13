@@ -62,12 +62,11 @@
         	}
 
         ?>
-
-        <div class="wp-inview-admin__footer">
-          <button type="submit" class="button button-primary wp-inview-admin__btn--save">
-            <?php echo esc_html__('Save changes', 'wp-inview'); ?>
-          </button>
-        </div>
+      </div>
+      <div class="wp-inview-admin__footer">
+        <button type="submit" class="button button-primary wp-inview-admin__btn--save">
+          <?php echo esc_html__('Save changes', 'wp-inview'); ?>
+        </button>
       </div>
     </div>
   </form>

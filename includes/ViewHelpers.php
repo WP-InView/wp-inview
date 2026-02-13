@@ -122,6 +122,11 @@ final class WP_InView_ViewHelpers {
 				}
 			}
 
+			if ($preset === 'blur') {
+				// Blur (px). Clamp by UI schema.
+				self::apply_int($data, $global_preset, $fields_ui, 'blurFrom', 'data-wp-inview-blur-from', 25);
+			}
+
 		} else {
 			// Block-level overrides, as before.
 
@@ -178,6 +183,12 @@ final class WP_InView_ViewHelpers {
 					$data['data-wp-inview-rubber'] = self::sanitize_bool($cfg['rubber'], false) ? '1' : '0';
 				}
 			}
+
+			if ($preset === 'blur') {
+				// Blur (px). Clamp by UI schema.
+				self::apply_int($data, $cfg, $fields_ui, 'blurFrom', 'data-wp-inview-blur-from', 25);
+			}
+
 		}
 
 		// If we cannot parse HTML safely, do nothing.
@@ -199,11 +210,26 @@ final class WP_InView_ViewHelpers {
 			$classes  = preg_split('/\s+/', trim($existing)) ?: [];
 			if (! in_array(self::CLASS_MARKER, $classes, true)) {
 				$classes[] = self::CLASS_MARKER;
+			}if ($preset === 'blur' && ! in_array('wp-inview--preset-blur', $classes, true)) {
+				$classes[] = 'wp-inview--preset-blur';
 			}
 			$p->set_attribute('class', trim(implode(' ', array_filter($classes))));
 
 			foreach ($data as $k => $v) {
 				$p->set_attribute($k, $v);
+			}
+// For blur: set CSS var inline so above-the-fold elements start blurred.
+			if ($preset === 'blur' && isset($data['data-wp-inview-blur-from'])) {
+				$blur  = (int) $data['data-wp-inview-blur-from'];
+				$style = (string) $p->get_attribute('style');
+
+				$style = trim($style);
+				if ($style !== '' && substr($style, -1) !== ';') {
+					$style .= ';';
+				}
+				$style .= ' --wp-inview-blur-from: ' . $blur . 'px;';
+
+				$p->set_attribute('style', trim($style));
 			}
 
 			return $p->get_updated_html();

@@ -44,6 +44,10 @@ const buildBaseCfg = (preset, base, globals, el) => {
 		direction: normalizeEnum(base.direction, DIRECTIONS, "up"),
 		distance: Number.isFinite(base.distance) ? base.distance : 0,
 
+		// blur-only
+		blurFrom: Number.isFinite(base.blurFrom) ? base.blurFrom : 10,
+		blur: 0,
+
 		// shared
 		opacityFrom: Number.isFinite(base.opacityFrom) ? base.opacityFrom : 0,
 		duration: Number.isFinite(base.duration) ? base.duration : 650,
@@ -83,6 +87,26 @@ const applyElementOverrides = (el, cfg, globals) => {
 	const distanceAttr = num(attr(el, "distance"));
 	if (distanceAttr !== undefined) cfg.distance = clampByUi(globals, "distance", distanceAttr, 0, 200);
 
+	//blur
+
+	const blurFromAttr = num(attr(el, "blur-from"));
+	if (blurFromAttr !== undefined) cfg.blurFrom = clampByUi(globals, "blurFrom", blurFromAttr, 0, 40);
+
+	// zoom
+	const zoomModeAttr = attr(el, "zoom-mode");
+	if (zoomModeAttr) cfg.zoomMode = normalizeEnum(zoomModeAttr, ZOOM_MODES, cfg.zoomMode);
+	if (cfg.preset === "blur") {
+		cfg.blur = Number.isFinite(cfg.blurFrom) ? cfg.blurFrom : 10;
+	}
+
+	const scaleFromAttr = num(attr(el, "scale-from"));
+	if (scaleFromAttr !== undefined) {
+		cfg.scaleFrom = cfg.zoomMode === "out" ? clamp(scaleFromAttr, 1.01, 3.0) : clamp(scaleFromAttr, 0.05, 0.99);
+	}
+
+	const rubberAttr = bool(attr(el, "rubber"));
+	if (rubberAttr !== undefined) cfg.rubber = rubberAttr;
+
 	// shared
 	const opacityFromAttr = num(attr(el, "opacity-from"));
 	if (opacityFromAttr !== undefined) cfg.opacityFrom = clampByUi(globals, "opacityFrom", opacityFromAttr, 0, 1);
@@ -104,18 +128,6 @@ const applyElementOverrides = (el, cfg, globals) => {
 
 	const rootMarginAttr = attr(el, "rootmargin");
 	if (rootMarginAttr && rootMarginAttr.trim()) cfg.rootMargin = rootMarginAttr.trim();
-
-	// zoom
-	const zoomModeAttr = attr(el, "zoom-mode");
-	if (zoomModeAttr) cfg.zoomMode = normalizeEnum(zoomModeAttr, ZOOM_MODES, cfg.zoomMode);
-
-	const scaleFromAttr = num(attr(el, "scale-from"));
-	if (scaleFromAttr !== undefined) {
-		cfg.scaleFrom = cfg.zoomMode === "out" ? clamp(scaleFromAttr, 1.01, 3.0) : clamp(scaleFromAttr, 0.05, 0.99);
-	}
-
-	const rubberAttr = bool(attr(el, "rubber"));
-	if (rubberAttr !== undefined) cfg.rubber = rubberAttr;
 };
 
 // -----------------------------

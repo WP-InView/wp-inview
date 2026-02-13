@@ -14,6 +14,7 @@
 <div class="wp-inview-card-wrap">
   <div class="wp-inview-card">
     <div>
+      <h1>In progress...</h1>
       <h2 class="wp-inview-card__title">
         <?php echo esc_html($title); ?>
       </h2>

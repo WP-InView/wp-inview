@@ -120,6 +120,9 @@ final class WP_InView_Admin_Tab_Animation {
 		$ui_threshold   = self::get_ui_num($anim_fields, 'threshold');
 		$ui_rootMargin  = is_array($anim_fields['rootMargin'] ?? null) ? $anim_fields['rootMargin'] : [];
 
+		$ui_blurFrom = $ui_fields['blurFrom'] ?? [];
+		$ui_blurFrom = is_array($ui_blurFrom) ? $ui_blurFrom : [];
+
 		$ctx = [
 			'keys'           => $keys,
 			'presets'        => $presets,
@@ -135,10 +138,11 @@ final class WP_InView_Admin_Tab_Animation {
 			'ui_opacityFrom' => $ui_opacityFrom,
 			'ui_threshold'   => $ui_threshold,
 			'ui_rootMargin'  => $ui_rootMargin,
-
+			'ui_blurFrom'    => $ui_blurFrom,
 			'easing_rows'    => $easing_rows,
 			'trigger_rows'   => $trigger_rows,
 			'opacity_chips'  => $opacity_chips,
+
 		];
 
 		$view_path = WP_InView_Helpers::path('includes/Admin/Views/tabs/animation/layout.php');

@@ -20,4 +20,5 @@ export const applyCssVars = (el, cfg) => {
 	setVar(el, "--wp-inview-x", num(cfg.x), "px");
 	setVar(el, "--wp-inview-y", num(cfg.y), "px");
 	setVar(el, "--wp-inview-scale-from", num(cfg.scale));
+	setVar(el, "--wp-inview-blur-from", num(cfg.blur), "px");
 };

@@ -14,6 +14,7 @@ export default function useAnimationPanelState(value) {
 	const isCustom = !useGlobal;
 	const isMove = preset === "move";
 	const isZoom = preset === "zoom";
+	const isBlur = preset === "blur";
 
 	const ui = getAnimationUI();
 	const fields = pickMeta(ui.fields, {});
@@ -28,10 +29,11 @@ export default function useAnimationPanelState(value) {
 	const opacityMeta = getField("opacityFrom", { min: 0, max: 1, step: 0.05 });
 	const thresholdMeta = getField("threshold", { min: 0, max: 1, step: 0.05 });
 	const scaleMeta = getField("scaleFrom", { min: 0.05, max: 3, step: 0.01 });
-
+	const blurMeta = getField("blurFrom", { min: 0, max: 40, step: 1 });
 	const rootMarginHelp = String(fields?.rootMargin?.help || 'IntersectionObserver rootMargin. Example "0px 0px -10% 0px".');
 
 	const defaults = useMemo(() => getPresetGlobals(preset), [preset]);
+	const blurFromValue = Number(typeof v.blurFrom === "number" ? v.blurFrom : defaults.blurFrom);
 
 	const zoomModeValue = String(v.zoomMode ?? defaults.zoomMode ?? "in").trim() || "in";
 	const rubberValue = typeof v.rubber === "boolean" ? v.rubber : !!defaults.rubber;
@@ -68,6 +70,7 @@ export default function useAnimationPanelState(value) {
 		isCustom,
 		isMove,
 		isZoom,
+		isBlur,
 
 		ui,
 		fields,
@@ -79,9 +82,9 @@ export default function useAnimationPanelState(value) {
 		distanceMeta,
 		opacityMeta,
 		thresholdMeta,
-		scaleMeta,
+		blurMeta,
 		rootMarginHelp,
-
+		blurFromValue,
 		defaults,
 
 		zoomModeValue,

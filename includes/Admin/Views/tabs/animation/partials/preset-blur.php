@@ -1,0 +1,18 @@
+<?php
+	// preset-blur.php
+
+	$ui_blurFrom = isset($ui_fields['blurFrom']) && is_array($ui_fields['blurFrom']) ? $ui_fields['blurFrom'] : [];
+?>
+
+<div class="wp-inview-row">
+  <div class="wp-inview-field">
+    <div>
+      <?php WP_InView_Admin_ViewHelpers::label_help('Blur from', 'Start blur strength (px). Ends at 0.'); ?>
+    </div>
+    <div>
+      <input type="number"
+        name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][blurFrom]"); ?>"
+        <?php echo WP_InView_Admin_ViewHelpers::num_attrs($ui_blurFrom); ?>
+        value="<?php echo esc_attr((string) $blurFrom); ?>" />
+    </div>
+  </div>

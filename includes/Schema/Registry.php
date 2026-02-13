@@ -204,6 +204,59 @@ trait WP_InView_Schema_Registry {
 					],
 				],
 			],
+			'blur' => [
+				'label'       => 'Blur',
+				'description' => 'Blur description goes here.',
+				'order'       => 20,
+				'fields'      => [
+					'once'          => [
+						'type'    => 'bool',
+						'default' => true,
+						'group'   => 'base',
+					],
+					'blurFrom'      => [
+						'type'    => 'float',
+						'default' => 10,
+					],
+					'triggerPreset' => [
+						'type'    => 'string',
+						'default' => 'natural',
+						'group'   => 'trigger',
+					],
+
+					'opacityFrom'   => [
+						'type'    => 'float',
+						'default' => 0,
+						'group'   => 'timing',
+					],
+					'duration'      => [
+						'type'    => 'int',
+						'default' => 650,
+						'group'   => 'timing',
+					],
+					'delay'         => [
+						'type'    => 'int',
+						'default' => 0,
+						'group'   => 'timing',
+					],
+					'easing'        => [
+						'type'    => 'string',
+						'default' => 'cubic-bezier(0.22, 1, 0.36, 1)',
+						'group'   => 'timing',
+					],
+
+					'threshold'     => [
+						'type'    => 'float',
+						'default' => 0.15,
+						'group'   => 'trigger',
+					],
+					'rootMargin'    => [
+						'type'    => 'string',
+						'default' => '0px 0px -6% 0px',
+						'group'   => 'trigger',
+					],
+				],
+			],
 		];
 
 		return self::$cache_registry;

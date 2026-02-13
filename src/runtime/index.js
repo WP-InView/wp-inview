@@ -76,5 +76,7 @@ import { registerPresets } from "./presets/index.js";
 		items.push({ el, cfg });
 	}
 
-	initObservers(items);
+	requestAnimationFrame(() => {
+		initObservers(items);
+	});
 })();

@@ -109,7 +109,6 @@ final class WP_InView_Admin_Tab_Animation {
 		$opacity_chips = $anim_fields['opacityFrom']['chips'] ?? [];
 		$opacity_chips = is_array($opacity_chips) ? $opacity_chips : [];
 
-		// Prepared UI vars (optional, but keeps migration painless)
 		$ui_duration    = self::get_ui_num($anim_fields, 'duration');
 		$ui_delay       = self::get_ui_num($anim_fields, 'delay');
 		$ui_distance    = self::get_ui_num($anim_fields, 'distance');
@@ -122,6 +121,11 @@ final class WP_InView_Admin_Tab_Animation {
 
 		$ui_blurFrom = $ui_fields['blurFrom'] ?? [];
 		$ui_blurFrom = is_array($ui_blurFrom) ? $ui_blurFrom : [];
+
+		//$ui_maskFeather   = self::get_ui_num($anim_fields, 'ui_maskFeather');
+		//$ui_maskInset     = self::get_ui_num($anim_fields, 'ui_maskFeather');
+		//$ui_maskVariant;  = self::get_ui_num($anim_fields, 'ui_maskFeather');
+		//$ui_maskDirection = self::get_ui_num($anim_fields, 'ui_maskFeather');
 
 		$ctx = [
 			'keys'           => $keys,
@@ -142,13 +146,16 @@ final class WP_InView_Admin_Tab_Animation {
 			'easing_rows'    => $easing_rows,
 			'trigger_rows'   => $trigger_rows,
 			'opacity_chips'  => $opacity_chips,
-
+			//'ui_maskFeather'   => $ui_maskFeather,
+			//'ui_maskInset'     => $ui_maskInset,
+			//'ui_maskVariant'   => $ui_maskVariant,
+			//'ui_maskDirection' => $ui_maskDirection,
 		];
 
 		$view_path = WP_InView_Helpers::path('includes/Admin/Views/tabs/animation/layout.php');
 		if (! file_exists($view_path)) {
 			if (class_exists('WP_InView_Debug')) {
-				WP_InView_Debug::error('Missing animation tab view file', ['path' => $view_path]);
+				WP_InView_Debug::error('Missing animationtabviewfile', ['path' => $view_path]);
 			}
 			self::notice_missing_view();
 			return;

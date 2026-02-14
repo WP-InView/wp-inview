@@ -5,20 +5,32 @@
 	exit;
 	}
 
-	$ui_maskVariant   = is_array($ui_fields['maskVariant'] ?? null) ? $ui_fields['maskVariant'] : [];
-	$ui_maskDirection = is_array($ui_fields['maskDirection'] ?? null) ? $ui_fields['maskDirection'] : [];
-	$ui_maskFeather   = is_array($ui_fields['maskFeather'] ?? null) ? $ui_fields['maskFeather'] : [];
-	$ui_maskInset     = is_array($ui_fields['maskInset'] ?? null) ? $ui_fields['maskInset'] : [];
+	$ui_maskVariant = is_array($ui_fields['maskVariant'] ?? null) ? $ui_fields['maskVariant'] : [];
+	$maskDirection  = array_key_exists('maskDirection', $p)
+	? (string) $p['maskDirection']
+	: (string) ($defaults_preset['maskDirection'] ?? 'left');
+	$ui_maskFeather = is_array($ui_fields['maskFeather'] ?? null) ? $ui_fields['maskFeather'] : [];
+	$ui_maskInset   = is_array($ui_fields['maskInset'] ?? null) ? $ui_fields['maskInset'] : [];
 
 	$variantAllowed = is_array($ui_maskVariant['allowed'] ?? null)
 	? array_values(array_map('strval', $ui_maskVariant['allowed']))
-	: ['wipe', 'radial'];
+	: ['wipe'];
 
 	$dirAllowed = is_array($ui_maskDirection['allowed'] ?? null)
 	? array_values($ui_maskDirection['allowed'])
 	: ['up', 'down', 'left', 'right', 'center-horizontal', 'center-vertical'];
+	// chips list
+	$dir_chips = [];
+	foreach ($dirAllowed as $d) {
+	$d = (string) $d;
+	if ($d === '') {
+		continue;
+	}
 
+	$dir_chips[] = ['label' => ucwords(str_replace('-', ' ', $d)), 'value' => $d];
+	}
 ?>
+
 
 <div class="wp-inview-row">
 
@@ -26,14 +38,15 @@
     <div>
       <?php WP_InView_Admin_ViewHelpers::label_help('Mask variant', 'Wipe reveals content in one direction. Radial reveals from center.'); ?>
     </div>
-    <div>
-      <select name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][maskVariant]"); ?>">
-        <?php foreach ($variantAllowed as $k): ?>
-        <option value="<?php echo esc_attr($k); ?>" <?php selected((string) $maskVariant, $k); ?>>
-          <?php echo esc_html(ucfirst($k)); ?>
-        </option>
-        <?php endforeach; ?>
-      </select>
+
+    <div class="wp-inview-chips" role="radiogroup" aria-label="<?php echo esc_attr__('Mask variant', 'wp-inview'); ?>">
+      <?php foreach ($variantAllowed as $k): $k = (string) $k; ?>
+      <label class="wp-inview-chip">
+        <input type="radio" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr($k); ?>"
+          <?php checked($maskVariant, $k); ?> />
+        <span><?php echo esc_html(ucfirst($k)); ?></span>
+      </label>
+      <?php endforeach; ?>
     </div>
   </div>
 
@@ -41,14 +54,13 @@
     <div>
       <?php WP_InView_Admin_ViewHelpers::label_help('Direction', 'Reveal direction for wipe.'); ?>
     </div>
-    <div>
-      <select name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][maskDirection]"); ?>">
-        <?php foreach ($dirAllowed as $k): ?>
-        <option value="<?php echo esc_attr($k); ?>" <?php selected((string) $maskDirection, $k); ?>>
-          <?php echo esc_html(ucfirst($k)); ?>
-        </option>
-        <?php endforeach; ?>
-      </select>
+
+    <div data-wp-inview-chip-group="maskDirection">
+      <?php WP_InView_Admin_ViewHelpers::chips_list($dir_chips, 'data-value', ''); ?>
+
+      <input type="hidden" data-wp-inview-value="1"
+        name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][maskDirection]"); ?>"
+        value="<?php echo esc_attr($maskDirection); ?>" />
     </div>
   </div>
 

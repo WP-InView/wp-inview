@@ -127,11 +127,9 @@ final class WP_InView_ViewHelpers {
 				self::apply_int($data, $global_preset, $fields_ui, 'blurFrom', 'data-wp-inview-blur-from', 25);
 			}
 
-			//mask
-			// mask (GLOBAL)
 			if ($preset === 'mask') {
 				if (array_key_exists('maskVariant', $global_preset)) {
-					$allowed = self::ui_allowed($fields_ui, 'maskVariant', ['wipe', 'radial']);
+					$allowed = self::ui_allowed($fields_ui, 'maskVariant', ['wipe']);
 					$v       = self::sanitize_key((string) $global_preset['maskVariant']);
 					if (in_array($v, $allowed, true)) {
 						$data['data-wp-inview-mask-variant'] = $v;
@@ -218,7 +216,7 @@ final class WP_InView_ViewHelpers {
 			}
 			if ($preset === 'mask') {
 				if (array_key_exists('maskVariant', $cfg)) {
-					$allowed = self::ui_allowed($fields_ui, 'maskVariant', ['wipe', 'radial']);
+					$allowed = self::ui_allowed($fields_ui, 'maskVariant', ['wipe']);
 					$v       = self::sanitize_key((string) $cfg['maskVariant']);
 					if (in_array($v, $allowed, true)) {
 						$data['data-wp-inview-mask-variant'] = $v;

@@ -71,6 +71,13 @@ import { registerPresets } from "./presets/index.js";
 			el.classList.add(cfg.zoomMode === "out" ? "wp-inview--zoom-out" : "wp-inview--zoom-in");
 			if (cfg.rubber === true) el.classList.add("wp-inview--rubber");
 		}
+		if (cfg.preset === "mask") {
+			el.classList.add("wp-inview--preset-mask");
+
+			if (cfg.maskVariant) el.classList.add(`wp-inview--mask-${cfg.maskVariant}`);
+
+			if (cfg.maskDirection) el.classList.add(`wp-inview--mask-${cfg.maskDirection}`);
+		}
 
 		prepareElement(el, cfg);
 		items.push({ el, cfg });

@@ -45,8 +45,14 @@ const buildBaseCfg = (preset, base, globals, el) => {
 		distance: Number.isFinite(base.distance) ? base.distance : 0,
 
 		// blur-only
-		blurFrom: Number.isFinite(base.blurFrom) ? base.blurFrom : 10,
+		blurFrom: Number.isFinite(base.blurFrom) ? base.blurFrom : 0,
 		blur: 0,
+
+		// mask-only
+		maskVariant: normalizeEnum(base.maskVariant, ["wipe", "radial"], ""),
+		maskDirection: normalizeEnum(base.maskDirection, ["up", "down", "left", "right"], ""),
+		maskFeather: Number.isFinite(base.maskFeather) ? base.maskFeather : undefined,
+		maskInset: Number.isFinite(base.maskInset) ? base.maskInset : undefined,
 
 		// shared
 		opacityFrom: Number.isFinite(base.opacityFrom) ? base.opacityFrom : 0,
@@ -88,9 +94,21 @@ const applyElementOverrides = (el, cfg, globals) => {
 	if (distanceAttr !== undefined) cfg.distance = clampByUi(globals, "distance", distanceAttr, 0, 200);
 
 	//blur
-
 	const blurFromAttr = num(attr(el, "blur-from"));
-	if (blurFromAttr !== undefined) cfg.blurFrom = clampByUi(globals, "blurFrom", blurFromAttr, 0, 40);
+	if (blurFromAttr !== undefined) cfg.blurFrom = clampByUi(globals, "blurFrom", blurFromAttr, 0, 250);
+
+	// Mask element-level overrides
+	const maskVariantAttr = attr(el, "mask-variant");
+	if (maskVariantAttr) cfg.maskVariant = normalizeEnum(maskVariantAttr, ["wipe", "radial"], cfg.maskVariant);
+
+	const maskDirectionAttr = attr(el, "mask-direction");
+	if (maskDirectionAttr) cfg.maskDirection = normalizeEnum(maskDirectionAttr, ["up", "down", "left", "right"], cfg.maskDirection);
+
+	const maskFeatherAttr = num(attr(el, "mask-feather"));
+	if (maskFeatherAttr !== undefined) cfg.maskFeather = clamp(maskFeatherAttr, 0, 250);
+
+	const maskInsetAttr = num(attr(el, "mask-inset"));
+	if (maskInsetAttr !== undefined) cfg.maskInset = clamp(maskInsetAttr, 0, 100);
 
 	// zoom
 	const zoomModeAttr = attr(el, "zoom-mode");

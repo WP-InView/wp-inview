@@ -9,6 +9,7 @@ const PRESET_OPTIONS = [
 	{ label: "Fade", value: "fade" },
 	{ label: "Zoom", value: "zoom" },
 	{ label: "Blur", value: "blur" },
+	{ label: "Mask reveal", value: "mask" },
 ];
 
 const DIRECTION_OPTIONS = [
@@ -29,6 +30,7 @@ export default function AnimationPanel({ value, onChange }) {
 		isMove,
 		isZoom,
 		isBlur,
+		isMask,
 
 		easingList,
 		triggerList,
@@ -128,6 +130,35 @@ export default function AnimationPanel({ value, onChange }) {
 								</>
 							)}
 							{isBlur && <RangeControl label="Blur from (px)" value={Number.isFinite(blurFromValue) ? blurFromValue : 10} onChange={(next) => onChange({ blurFrom: Number(next) })} min={Number(blurMeta.min)} max={Number(blurMeta.max)} step={Number(blurMeta.step)} />}
+							{isMask && (
+								<>
+									<SelectControl
+										label="Mask variant"
+										value={String(v.maskVariant ?? defaults.maskVariant ?? "wipe")}
+										options={[
+											{ label: "Wipe", value: "wipe" },
+											{ label: "Radial", value: "radial" },
+										]}
+										onChange={(next) => onChange({ maskVariant: String(next || "wipe").trim() || "wipe" })}
+									/>
+
+									<SelectControl
+										label="Direction"
+										value={String(v.maskDirection ?? defaults.maskDirection ?? "up")}
+										options={[
+											{ label: "Up", value: "up" },
+											{ label: "Down", value: "down" },
+											{ label: "Left", value: "left" },
+											{ label: "Right", value: "right" },
+										]}
+										onChange={(next) => onChange({ maskDirection: String(next || "up").trim() || "up" })}
+									/>
+
+									<RangeControl label="Feather (px)" value={Number(typeof v.maskFeather === "number" ? v.maskFeather : defaults.maskFeather ?? 24)} onChange={(next) => onChange({ maskFeather: Number(next) })} min={0} max={250} step={1} />
+
+									<RangeControl label="Inset (%)" value={Number(typeof v.maskInset === "number" ? v.maskInset : defaults.maskInset ?? 20)} onChange={(next) => onChange({ maskInset: Number(next) })} min={5} max={95} step={1} />
+								</>
+							)}
 
 							<Divider />
 

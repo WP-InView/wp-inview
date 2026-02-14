@@ -58,7 +58,9 @@ export const prepareCascade = (rootEl, cfg) => {
 		if (el.classList.contains("wp-inview")) continue;
 
 		el.classList.add("wp-inview", `wp-inview--preset-${cfg.preset}`, "wp-inview--cascade-item");
-
+		if (cfg.preset === "mask") {
+			el.classList.add(cfg.maskVariant === "radial" ? "wp-inview--mask-radial" : "wp-inview--mask-wipe", `wp-inview--mask-${cfg.maskDirection || "up"}`);
+		}
 		// Each child inherits the same config but gets an incremented delay.
 		const childCfg = { ...cfg, delay: baseDelay + i * step };
 

@@ -15,7 +15,7 @@ export default function useAnimationPanelState(value) {
 	const isMove = preset === "move";
 	const isZoom = preset === "zoom";
 	const isBlur = preset === "blur";
-
+	const isMask = preset === "mask";
 	const ui = getAnimationUI();
 	const fields = pickMeta(ui.fields, {});
 	const easingList = Array.isArray(ui.easing) ? ui.easing : [];
@@ -71,6 +71,7 @@ export default function useAnimationPanelState(value) {
 		isMove,
 		isZoom,
 		isBlur,
+		isMask,
 
 		ui,
 		fields,

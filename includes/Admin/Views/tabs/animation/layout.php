@@ -28,16 +28,20 @@ $presets = isset($ctx['presets']) && is_array($ctx['presets']) ? $ctx['presets']
 $ui = isset($ctx['ui']) && is_array($ctx['ui']) ? $ctx['ui'] : [];
 
 // Prepared vars kept for partial compatibility
-$ui_duration    = isset($ctx['ui_duration']) && is_array($ctx['ui_duration']) ? $ctx['ui_duration'] : [];
-$ui_delay       = isset($ctx['ui_delay']) && is_array($ctx['ui_delay']) ? $ctx['ui_delay'] : [];
-$ui_distance    = isset($ctx['ui_distance']) && is_array($ctx['ui_distance']) ? $ctx['ui_distance'] : [];
-$ui_scaleFrom   = isset($ctx['ui_scaleFrom']) && is_array($ctx['ui_scaleFrom']) ? $ctx['ui_scaleFrom'] : [];
-$ui_rubberMode  = isset($ctx['ui_rubberMode']) && is_array($ctx['ui_rubberMode']) ? $ctx['ui_rubberMode'] : [];
-$ui_rubberAmp   = isset($ctx['ui_rubberAmp']) && is_array($ctx['ui_rubberAmp']) ? $ctx['ui_rubberAmp'] : [];
-$ui_opacityFrom = isset($ctx['ui_opacityFrom']) && is_array($ctx['ui_opacityFrom']) ? $ctx['ui_opacityFrom'] : [];
-$ui_threshold   = isset($ctx['ui_threshold']) && is_array($ctx['ui_threshold']) ? $ctx['ui_threshold'] : [];
-$ui_rootMargin  = isset($ctx['ui_rootMargin']) && is_array($ctx['ui_rootMargin']) ? $ctx['ui_rootMargin'] : [];
-$ui_blurFrom    = isset($ctx['ui_blurFrom']) && is_array($ctx['ui_blurFrom']) ? $ctx['ui_blurFrom'] : [];
+$ui_duration      = isset($ctx['ui_duration']) && is_array($ctx['ui_duration']) ? $ctx['ui_duration'] : [];
+$ui_delay         = isset($ctx['ui_delay']) && is_array($ctx['ui_delay']) ? $ctx['ui_delay'] : [];
+$ui_distance      = isset($ctx['ui_distance']) && is_array($ctx['ui_distance']) ? $ctx['ui_distance'] : [];
+$ui_scaleFrom     = isset($ctx['ui_scaleFrom']) && is_array($ctx['ui_scaleFrom']) ? $ctx['ui_scaleFrom'] : [];
+$ui_rubberMode    = isset($ctx['ui_rubberMode']) && is_array($ctx['ui_rubberMode']) ? $ctx['ui_rubberMode'] : [];
+$ui_rubberAmp     = isset($ctx['ui_rubberAmp']) && is_array($ctx['ui_rubberAmp']) ? $ctx['ui_rubberAmp'] : [];
+$ui_opacityFrom   = isset($ctx['ui_opacityFrom']) && is_array($ctx['ui_opacityFrom']) ? $ctx['ui_opacityFrom'] : [];
+$ui_threshold     = isset($ctx['ui_threshold']) && is_array($ctx['ui_threshold']) ? $ctx['ui_threshold'] : [];
+$ui_rootMargin    = isset($ctx['ui_rootMargin']) && is_array($ctx['ui_rootMargin']) ? $ctx['ui_rootMargin'] : [];
+$ui_blurFrom      = isset($ctx['ui_blurFrom']) && is_array($ctx['ui_blurFrom']) ? $ctx['ui_blurFrom'] : [];
+$ui_maskFeather   = isset($ctx['ui_maskFeather']) && is_array($ctx['ui_maskFeather']) ? $ctx['ui_maskFeather'] : [];
+$ui_maskInset     = isset($ctx['ui_maskInset']) && is_array($ctx['ui_maskInset']) ? $ctx['ui_maskInset'] : [];
+$ui_maskVariant   = isset($ctx['ui_maskVariant']) && is_array($ctx['ui_maskVariant']) ? $ctx['ui_maskVariant'] : [];
+$ui_maskDirection = isset($ctx['ui_maskDirection']) && is_array($ctx['ui_maskDirection']) ? $ctx['ui_maskDirection'] : [];
 
 $easing_rows   = isset($ctx['easing_rows']) && is_array($ctx['easing_rows']) ? $ctx['easing_rows'] : [];
 $trigger_rows  = isset($ctx['trigger_rows']) && is_array($ctx['trigger_rows']) ? $ctx['trigger_rows'] : [];
@@ -153,6 +157,21 @@ foreach ($keys as $preset_key_raw) {
 	$blurFrom = array_key_exists('blurFrom', $p)
 		? (float) $p['blurFrom']
 		: (float) ($defaults_preset['blurFrom'] ?? 10);
+	$maskVariant = array_key_exists('maskVariant', $p)
+		? (string) $p['maskVariant']
+		: (string) ($defaults_preset['maskVariant'] ?? 'wipe');
+
+	$maskDirection = array_key_exists('maskDirection', $p)
+		? (string) $p['maskDirection']
+		: (string) ($defaults_preset['maskDirection'] ?? 'right');
+
+	$maskFeather = array_key_exists('maskFeather', $p)
+		? (int) $p['maskFeather']
+		: (int) ($defaults_preset['maskFeather'] ?? 24);
+
+	$maskInset = array_key_exists('maskInset', $p)
+		? (int) $p['maskInset']
+		: (int) ($defaults_preset['maskInset'] ?? 20);
 
 	//Partials
 	$__p = $partials_dir . 'preset-card-open.php';
@@ -168,6 +187,9 @@ foreach ($keys as $preset_key_raw) {
 		if (file_exists($__p)) {require $__p;}
 	} elseif ($preset_key === 'blur') {
 		$__p = $partials_dir . 'preset-blur.php';
+		if (file_exists($__p)) {require $__p;}
+	} elseif ($preset_key === 'mask') {
+		$__p = $partials_dir . 'preset-mask.php';
 		if (file_exists($__p)) {require $__p;}
 	}
 	$__p = $partials_dir . 'preset-common.php';

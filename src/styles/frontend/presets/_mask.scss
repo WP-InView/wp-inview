@@ -1,0 +1,54 @@
+/* 1) baza presetu */
+.wp-inview.wp-inview--preset-mask {
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+
+	-webkit-mask-size: 200% 200%;
+	mask-size: 200% 200%;
+}
+
+/* 2) wipe image */
+.wp-inview.wp-inview--preset-mask.wp-inview--mask-wipe {
+	-webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 1) var(--wp-inview-mask-feather, 24px), rgba(0, 0, 0, 1) 100%);
+	mask-image: linear-gradient(to top, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 1) var(--wp-inview-mask-feather, 24px), rgba(0, 0, 0, 1) 100%);
+}
+
+/* 3) transitions w ready */
+.wp-inview.wp-inview--preset-mask.wp-inview--ready {
+	transition-property:
+		opacity,
+		transform,
+		filter,
+		-webkit-mask-position,
+		mask-position;
+	transition-duration: var(--wp-inview-duration, 650ms);
+	transition-timing-function: var(--wp-inview-easing, ease);
+	transition-delay: var(--wp-inview-delay, 0ms);
+}
+
+/* 4) START ukryty (READY) - mask jest “poza” */
+.wp-inview.wp-inview--preset-mask.wp-inview--mask-down.wp-inview--ready {
+	-webkit-mask-position: 0 calc(100% + var(--wp-inview-mask-inset, 20%));
+	mask-position: 0 calc(100% + var(--wp-inview-mask-inset, 20%));
+}
+
+.wp-inview.wp-inview--preset-mask.wp-inview--mask-up.wp-inview--ready {
+	-webkit-mask-position: 0 calc(0% - var(--wp-inview-mask-inset, 20%));
+	mask-position: 0 calc(0% - var(--wp-inview-mask-inset, 20%));
+}
+
+.wp-inview.wp-inview--preset-mask.wp-inview--mask-left.wp-inview--ready {
+	-webkit-mask-position: calc(0% - var(--wp-inview-mask-inset, 20%)) 0;
+	mask-position: calc(0% - var(--wp-inview-mask-inset, 20%)) 0;
+}
+
+.wp-inview.wp-inview--preset-mask.wp-inview--mask-right.wp-inview--ready {
+	-webkit-mask-position: calc(100% + var(--wp-inview-mask-inset, 20%)) 0;
+	mask-position: calc(100% + var(--wp-inview-mask-inset, 20%)) 0;
+}
+
+/* 5) KONIEC odsłonięty (INVIEW) - mask wraca na 0,0 */
+.wp-inview.wp-inview--preset-mask.wp-inview--inview {
+	-webkit-mask-position: 0 0 !important;
+	mask-position: 0 0 !important;
+}

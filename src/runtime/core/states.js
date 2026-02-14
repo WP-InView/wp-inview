@@ -29,14 +29,10 @@ export const prepareElement = (el, cfg) => {
 export const enterView = (el, cfg, observer) => {
 	if (!el) return;
 
-	// Once means: animate first entry only.
 	if (isOnce(cfg) && observer) observer.unobserve(el);
 
-	// 2x rAF makes the transition more reliable after rapid class toggles.
 	requestAnimationFrame(() => {
-		requestAnimationFrame(() => {
-			el.classList.add(CLASS_INVIEW);
-		});
+		el.classList.add(CLASS_INVIEW);
 	});
 };
 

@@ -32,9 +32,8 @@ const withControls = createHigherOrderComponent((BlockEdit) => {
 							onChange={(patch, meta) => {
 								const removeKeys = Array.isArray(meta?.removeKeys) ? meta.removeKeys : [];
 
-								// Switching to globals must remove per-block overrides (source of past bugs).
 								if (patch && patch.useGlobal === true) {
-									applyChange(patch, [...ANIM_OVERRIDE_KEYS, ...removeKeys]);
+									applyChange(patch);
 									return;
 								}
 

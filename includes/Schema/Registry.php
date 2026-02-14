@@ -256,7 +256,28 @@ trait WP_InView_Schema_Registry {
 						'group'   => 'trigger',
 					],
 				],
+			], 'mask' => [
+				'label'       => 'Mask reveal',
+				'description' => 'Reveals content using a CSS mask. Looks modern and clean.',
+				'fields'      => [
+					// common
+					'once'          => ['type' => 'bool', 'default' => true],
+					'opacityFrom'   => ['type' => 'float', 'default' => 0],
+					'duration'      => ['type' => 'int', 'default' => 650],
+					'delay'         => ['type' => 'int', 'default' => 0],
+					'easing'        => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
+					'triggerPreset' => ['type' => 'string', 'default' => 'natural'],
+					'threshold'     => ['type' => 'float', 'default' => 0.15],
+					'rootMargin'    => ['type' => 'string', 'default' => '0px 0px -6% 0px'],
+
+					// mask specific
+					'maskVariant'   => ['type' => 'string', 'default' => 'wipe'],
+					'maskDirection' => ['type' => 'string', 'default' => 'up'],
+					'maskFeather'   => ['type' => 'int', 'default' => 24],
+					'maskInset'     => ['type' => 'int', 'default' => 20],
+				],
 			],
+
 		];
 
 		return self::$cache_registry;

@@ -127,6 +127,29 @@ final class WP_InView_ViewHelpers {
 				self::apply_int($data, $global_preset, $fields_ui, 'blurFrom', 'data-wp-inview-blur-from', 25);
 			}
 
+			//mask
+			// mask (GLOBAL)
+			if ($preset === 'mask') {
+				if (array_key_exists('maskVariant', $global_preset)) {
+					$allowed = self::ui_allowed($fields_ui, 'maskVariant', ['wipe', 'radial']);
+					$v       = self::sanitize_key((string) $global_preset['maskVariant']);
+					if (in_array($v, $allowed, true)) {
+						$data['data-wp-inview-mask-variant'] = $v;
+					}
+				}
+
+				if (array_key_exists('maskDirection', $global_preset)) {
+					$allowed = self::ui_allowed($fields_ui, 'maskDirection', ['up', 'down', 'left', 'right']);
+					$v       = self::sanitize_key((string) $global_preset['maskDirection']);
+					if (in_array($v, $allowed, true)) {
+						$data['data-wp-inview-mask-direction'] = $v;
+					}
+				}
+
+				self::apply_int($data, $global_preset, $fields_ui, 'maskFeather', 'data-wp-inview-mask-feather', 24);
+				self::apply_int($data, $global_preset, $fields_ui, 'maskInset', 'data-wp-inview-mask-inset', 20);
+			}
+
 		} else {
 			// Block-level overrides, as before.
 
@@ -188,7 +211,26 @@ final class WP_InView_ViewHelpers {
 				// Blur (px). Clamp by UI schema.
 				self::apply_int($data, $cfg, $fields_ui, 'blurFrom', 'data-wp-inview-blur-from', 25);
 			}
+			if ($preset === 'mask') {
+				if (array_key_exists('maskVariant', $cfg)) {
+					$allowed = self::ui_allowed($fields_ui, 'maskVariant', ['wipe', 'radial']);
+					$v       = self::sanitize_key((string) $cfg['maskVariant']);
+					if (in_array($v, $allowed, true)) {
+						$data['data-wp-inview-mask-variant'] = $v;
+					}
+				}
 
+				if (array_key_exists('maskDirection', $cfg)) {
+					$allowed = self::ui_allowed($fields_ui, 'maskDirection', ['up', 'down', 'left', 'right']);
+					$v       = self::sanitize_key((string) $cfg['maskDirection']);
+					if (in_array($v, $allowed, true)) {
+						$data['data-wp-inview-mask-direction'] = $v;
+					}
+				}
+
+				self::apply_int($data, $cfg, $fields_ui, 'maskFeather', 'data-wp-inview-mask-feather', 24);
+				self::apply_int($data, $cfg, $fields_ui, 'maskInset', 'data-wp-inview-mask-inset', 20);
+			}
 		}
 
 		// If we cannot parse HTML safely, do nothing.
@@ -210,9 +252,31 @@ final class WP_InView_ViewHelpers {
 			$classes  = preg_split('/\s+/', trim($existing)) ?: [];
 			if (! in_array(self::CLASS_MARKER, $classes, true)) {
 				$classes[] = self::CLASS_MARKER;
-			}if ($preset === 'blur' && ! in_array('wp-inview--preset-blur', $classes, true)) {
+			}
+
+			if (! in_array('wp-inview--ready', $classes, true)) {
+				$classes[] = 'wp-inview--ready';
+			}
+
+			$presetClass = 'wp-inview--preset-' . $preset;
+			if (! in_array($presetClass, $classes, true)) {
+				$classes[] = $presetClass;
+			}
+
+// Bardzo ważne: NIE dodawaj tu wp-inview--inview
+// Jeśli gdzieś “zostało” w HTML, usuń:
+			$classes = array_values(array_diff($classes, ['wp-inview--inview']));
+
+			if ($preset === 'blur' && ! in_array('wp-inview--preset-blur', $classes, true)) {
 				$classes[] = 'wp-inview--preset-blur';
 			}
+
+			//USE IF MASK MAKES ISSUES IN VIEWPORT ====
+
+			//if ($preset === 'mask' && ! in_array('wp-inview--preset-mask', $classes, true)) {
+			//	$classes[] = 'wp-inview--preset-mask';
+			//}
+
 			$p->set_attribute('class', trim(implode(' ', array_filter($classes))));
 
 			foreach ($data as $k => $v) {
@@ -230,6 +294,13 @@ final class WP_InView_ViewHelpers {
 				$style .= ' --wp-inview-blur-from: ' . $blur . 'px;';
 
 				$p->set_attribute('style', trim($style));
+			}
+
+			if ($preset !== 'mask') {
+				$p->remove_attribute('data-wp-inview-mask-variant');
+				$p->remove_attribute('data-wp-inview-mask-direction');
+				$p->remove_attribute('data-wp-inview-mask-feather');
+				$p->remove_attribute('data-wp-inview-mask-inset');
 			}
 
 			return $p->get_updated_html();

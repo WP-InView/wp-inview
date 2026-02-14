@@ -62,6 +62,7 @@ trait WP_InView_Schema_UI {
 							['label' => 'Soft fade', 'value' => '0.2'],
 							['label' => 'Half ghost', 'value' => '0.5'],
 							['label' => 'Almost there', 'value' => '0.8'],
+							['label' => 'Fully visible', 'value' => '1.0'],
 							['label' => 'Custom…', 'value' => 'custom'],
 						],
 						'placeholder' => '0.35',
@@ -167,7 +168,36 @@ trait WP_InView_Schema_UI {
 						'max'   => 250,
 						'step'  => 1,
 						'unit'  => 'px',
+					], 'maskVariant' => [
+						'label'   => 'Mask variant',
+						'help'    => 'Wipe reveals content in one direction. Radial reveals from center.',
+						'allowed' => ['wipe', 'radial'],
+						'maxLen'  => 32,
 					],
+
+					'maskDirection' => [
+						'label'   => 'Direction',
+						'help'    => 'Reveal direction.',
+						'allowed' => ['up', 'down', 'left', 'right'],
+						'maxLen'  => 32,
+					],
+
+					'maskFeather'   => [
+						'label' => 'Feather',
+						'help'  => 'Softness of the mask edge in pixels.',
+						'min'   => 0,
+						'max'   => 250,
+						'step'  => 1,
+					],
+
+					'maskInset'     => [
+						'label' => 'Inset',
+						'help'  => 'How much is hidden at start, in percent.',
+						'min'   => 5,
+						'max'   => 100,
+						'step'  => 1,
+					],
+
 				],
 
 				'copy'     => [

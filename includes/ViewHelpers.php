@@ -139,8 +139,13 @@ final class WP_InView_ViewHelpers {
 				}
 
 				if (array_key_exists('maskDirection', $global_preset)) {
-					$allowed = self::ui_allowed($fields_ui, 'maskDirection', ['up', 'down', 'left', 'right']);
-					$v       = self::sanitize_key((string) $global_preset['maskDirection']);
+					$allowed = self::ui_allowed(
+						$fields_ui,
+						'maskDirection',
+						['up', 'down', 'left', 'right', 'center-horizontal', 'center-vertical']
+					);
+
+					$v = self::sanitize_key((string) $global_preset['maskDirection']);
 					if (in_array($v, $allowed, true)) {
 						$data['data-wp-inview-mask-direction'] = $v;
 					}

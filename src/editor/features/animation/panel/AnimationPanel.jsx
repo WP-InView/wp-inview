@@ -150,6 +150,8 @@ export default function AnimationPanel({ value, onChange }) {
 											{ label: "Down", value: "down" },
 											{ label: "Left", value: "left" },
 											{ label: "Right", value: "right" },
+											{ label: "Vertical", value: "center-vertical" },
+											{ label: "Horizontal", value: "center-horizontal" },
 										]}
 										onChange={(next) => onChange({ maskDirection: String(next || "up").trim() || "up" })}
 									/>

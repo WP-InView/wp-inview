@@ -50,7 +50,7 @@ const buildBaseCfg = (preset, base, globals, el) => {
 
 		// mask-only
 		maskVariant: normalizeEnum(base.maskVariant, ["wipe", "radial"], ""),
-		maskDirection: normalizeEnum(base.maskDirection, ["up", "down", "left", "right"], ""),
+		maskDirection: normalizeEnum(base.maskDirection, ["up", "down", "left", "right", "center-horizontal", "center-vertical"], ""),
 		maskFeather: Number.isFinite(base.maskFeather) ? base.maskFeather : undefined,
 		maskInset: Number.isFinite(base.maskInset) ? base.maskInset : undefined,
 

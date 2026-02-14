@@ -178,7 +178,7 @@ trait WP_InView_Schema_UI {
 					'maskDirection' => [
 						'label'   => 'Direction',
 						'help'    => 'Reveal direction.',
-						'allowed' => ['up', 'down', 'left', 'right'],
+						'allowed' => ["up", "down", "left", "right", "center-horizontal", "center-vertical"],
 						'maxLen'  => 32,
 					],
 

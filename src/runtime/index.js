@@ -72,11 +72,12 @@ import { registerPresets } from "./presets/index.js";
 			if (cfg.rubber === true) el.classList.add("wp-inview--rubber");
 		}
 		if (cfg.preset === "mask") {
-			el.classList.add("wp-inview--preset-mask");
-
+			// Do not fallback here, only add if value exists
+			console.log(cfg);
 			if (cfg.maskVariant) el.classList.add(`wp-inview--mask-${cfg.maskVariant}`);
-
 			if (cfg.maskDirection) el.classList.add(`wp-inview--mask-${cfg.maskDirection}`);
+			// Optional helpers if you want variant specific flags later
+			// el.classList.add(cfg.maskVariant === "radial" ? "wp-inview--mask-radial" : "wp-inview--mask-wipe");
 		}
 
 		prepareElement(el, cfg);

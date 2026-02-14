@@ -15,8 +15,9 @@
 	: ['wipe', 'radial'];
 
 	$dirAllowed = is_array($ui_maskDirection['allowed'] ?? null)
-	? array_values(array_map('strval', $ui_maskDirection['allowed']))
-	: ['up', 'down', 'left', 'right'];
+	? array_values($ui_maskDirection['allowed'])
+	: ['up', 'down', 'left', 'right', 'center-horizontal', 'center-vertical'];
+
 ?>
 
 <div class="wp-inview-row">

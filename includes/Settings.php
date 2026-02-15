@@ -42,8 +42,56 @@ final class WP_InView_Settings {
 	 * @param mixed $raw
 	 * @return array<string,mixed>
 	 */
+
 	public static function sanitize_callback($raw): array {
 		try {
+			// ============================================
+			// CRITICAL FIX #1: CSRF Protection
+			// ============================================
+
+			// Step 1: Verify user capability
+			if (! current_user_can('manage_options')) {
+				WP_InView_Debug::error('Unauthorized settings save attempt', [
+					'user_id' => get_current_user_id(),
+				]);
+
+				// Return current settings unchanged
+				$current = get_option(self::OPTION_KEY, null);
+				return is_array($current) ? $current : (array) WP_InView_Schema::defaults();
+			}
+
+			// Step 2: Verify nonce in admin context
+			// WordPress Settings API adds nonce automatically, but we verify it explicitly
+			if (is_admin() && ! wp_doing_ajax() && ! wp_doing_cron()) {
+				// Check if we're in a form submission context
+				if (isset($_POST['option_page']) && $_POST['option_page'] === 'wp_inview') {
+					// Verify the nonce that settings_fields() generated
+					$nonce_action = 'wp_inview-options';
+					$nonce_name   = '_wpnonce';
+
+					if (! isset($_POST[$nonce_name])) {
+						WP_InView_Debug::error('Missing nonce in settings save');
+						wp_die(
+							esc_html__('Security check failed: missing nonce.', 'wp-inview'),
+							esc_html__('Security Error', 'wp-inview'),
+							['response' => 403]
+						);
+					}
+
+					if (! wp_verify_nonce(wp_unslash($_POST[$nonce_name]), $nonce_action)) {
+						WP_InView_Debug::error('Invalid nonce in settings save', [
+							'nonce' => sanitize_text_field(wp_unslash($_POST[$nonce_name])),
+						]);
+						wp_die(
+							esc_html__('Security check failed: invalid nonce.', 'wp-inview'),
+							esc_html__('Security Error', 'wp-inview'),
+							['response' => 403]
+						);
+					}
+				}
+			}
+
+			// Step 3: Continue with sanitization (existing code)
 			$posted = is_array($raw) ? $raw : [];
 
 			if (WP_InView_Debug::enabled()) {
@@ -71,6 +119,7 @@ final class WP_InView_Settings {
 			WP_InView_Debug::error('Settings sanitize failed', [
 				'message' => $e->getMessage(),
 				'code'    => $e->getCode(),
+				'trace'   => $e->getTraceAsString(),
 			]);
 
 			$fallback = (array) WP_InView_Schema::defaults();

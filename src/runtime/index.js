@@ -73,7 +73,6 @@ import { registerPresets } from "./presets/index.js";
 		}
 		if (cfg.preset === "mask") {
 			// Do not fallback here, only add if value exists
-			console.log(cfg);
 			if (cfg.maskVariant) el.classList.add(`wp-inview--mask-${cfg.maskVariant}`);
 			if (cfg.maskDirection) el.classList.add(`wp-inview--mask-${cfg.maskDirection}`);
 			// Optional helpers if you want variant specific flags later

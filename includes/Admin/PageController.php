@@ -10,29 +10,60 @@ if (! defined('ABSPATH')) {
 final class WP_InView_Admin_PageController {
 
 	public static function render(string $menu_slug): void {
-		$tabs = self::get_tabs();
+		// ============================================
+		// HIGH PRIORITY FIX #6: Nonce in Tab Navigation
+		// ============================================
 
-		$tab_raw = $_GET['tab'] ?? '';
-		$tab_raw = is_string($tab_raw) ? $tab_raw : '';
-		$tab     = $tab_raw !== '' ? sanitize_key((string) wp_unslash($tab_raw)) : 'animation';
-
-		if (! isset($tabs[$tab])) {
-			if ($tab !== '' && class_exists('WP_InView_Debug')) {
-				WP_InView_Debug::warn('Unknown admin tab, falling back to animation', [
-					'tab' => $tab,
-				]);
-			}
-			$tab = 'animation';
+		// Step 1: Verify user capability
+		if (! current_user_can('manage_options')) {
+			wp_die(
+				esc_html__('You do not have sufficient permissions to access this page.', 'wp-inview'),
+				esc_html__('Insufficient Permissions', 'wp-inview'),
+				['response' => 403]
+			);
 		}
 
-		$current_tab = $tab;
+		$tabs = self::get_tabs();
 
+		// Step 2: Get and sanitize tab parameter
+		$tab_raw = isset($_GET['tab']) && is_string($_GET['tab'])
+			? sanitize_key(wp_unslash($_GET['tab']))
+			: 'animation';
+
+		// Step 3: Verify tab exists
+		if (! isset($tabs[$tab_raw])) {
+			if ($tab_raw !== '' && class_exists('WP_InView_Debug')) {
+				WP_InView_Debug::warn('Unknown admin tab, falling back to animation', [
+					'tab' => $tab_raw,
+				]);
+			}
+			$tab_raw = 'animation';
+		} // Optional: Verify nonce if present (for future enhancement)
+		if (isset($_GET['_wpnonce'])) {
+			$nonce_action = 'wp_inview_tab_' . $tab_raw;
+			if (! wp_verify_nonce(wp_unslash($_GET['_wpnonce']), $nonce_action)) {
+				wp_die(
+					esc_html__('Security check failed. Please try again.', 'wp-inview'),
+					esc_html__('Security Error', 'wp-inview'),
+					['response' => 403]
+				);
+			}
+		}
+
+		$current_tab = $tab_raw;
+
+		// Step 4: Verify view file exists
 		$view_path = WP_InView_Helpers::path('includes/Admin/Views/layout.php');
 		if (! file_exists($view_path)) {
 			if (class_exists('WP_InView_Debug')) {
 				WP_InView_Debug::error('Missing admin page view file', ['path' => $view_path]);
 			}
-			return;
+
+			wp_die(
+				esc_html__('Plugin template file is missing. Please reinstall the plugin.', 'wp-inview'),
+				esc_html__('Template Error', 'wp-inview'),
+				['response' => 500]
+			);
 		}
 
 		require $view_path;

@@ -76,14 +76,17 @@ final class WP_InView_ViewHelpers {
 			self::apply_float($data, $global_common, $fields_ui, 'threshold', 'data-wp-inview-threshold', 0.15);
 
 			if (array_key_exists('easing', $global_common)) {
-				$easing = self::sanitize_string($global_common['easing'], (int) ($fields_ui['easing']['maxLen'] ?? 120));
+
+				$easing = self::sanitize_string($global_common['easing'], 120);
 				if ($easing !== '') {
+					// sanitize_string already includes esc_attr, no double escaping
 					$data['data-wp-inview-easing'] = $easing;
 				}
 			}
 
 			if (array_key_exists('rootMargin', $global_common)) {
-				$rm = self::sanitize_string($global_common['rootMargin'], (int) ($fields_ui['rootMargin']['maxLen'] ?? 80));
+
+				$rm = self::sanitize_rootmargin($global_common['rootMargin']);
 				if ($rm !== '') {
 					$data['data-wp-inview-rootmargin'] = $rm;
 				}
@@ -417,22 +420,90 @@ final class WP_InView_ViewHelpers {
 		return is_string($s) ? $s : '';
 	}
 
-	private static function sanitize_string($v, int $maxLen = 120): string {
-		$s = is_string($v) ? trim($v) : '';
-		if ($s === '') {
+/**
+ * Sanitize string value with strict security rules.
+ *
+ * SECURITY: This is used for HTML attributes, so we apply multiple layers:
+ * 1. Type checking
+ * 2. Length limiting
+ * 3. HTML tag removal
+ * 4. Attribute escaping
+ *
+ * @param mixed $val Input value
+ * @param int $maxlen Maximum allowed length
+ * @return string Sanitized and escaped string
+ */
+	private static function sanitize_string($val, int $maxlen = 200): string {
+		// Step 1: Ensure it's a string
+		if (! is_string($val) && ! is_numeric($val)) {
 			return '';
 		}
-		$s = wp_strip_all_tags($s);
 
-		if (function_exists('mb_substr')) {
-			$s = (string) mb_substr($s, 0, $maxLen);
-		} else {
-			$s = (string) substr($s, 0, $maxLen);
+		$str = (string) $val;
+
+		// Step 2: Remove any HTML/XML tags
+		$str = wp_strip_all_tags($str);
+
+		// Step 3: Trim whitespace
+		$str = trim($str);
+
+		// Step 4: Limit length
+		if (mb_strlen($str) > $maxlen) {
+			$str = mb_substr($str, 0, $maxlen);
 		}
 
-		return trim($s);
-	}
+		// Step 5: Remove any control characters
+		$str = preg_replace('/[\x00-\x1F\x7F]/u', '', $str);
 
+		                       // Step 6: For easing strings, validate against allowed characters
+		                       // Easing can be: letters, numbers, dash, dot, parentheses, comma
+		                       // Example: "cubic-bezier(0.4, 0, 0.2, 1)"
+		if ($maxlen === 120) { // This is easing field
+			if (! preg_match('/^[a-zA-Z0-9\-\.\(\),\s]+$/', $str)) {
+				WP_InView_Debug::warn('Invalid characters in easing string', [
+					'input' => $str,
+				]);
+				return ''; // Reject invalid easing
+			}
+		}
+
+		// Step 7: Final escape for HTML attributes
+		return esc_attr($str);
+	}
+/**
+ * Sanitize rootMargin value with strict format validation.
+ *
+ * SECURITY: rootMargin must match CSS margin format exactly.
+ * Format: "10px" or "10px 20px" or "10px 20px 30px 40px" or "10%"
+ *
+ * @param mixed $val Input value
+ * @return string Sanitized rootMargin or empty string if invalid
+ */
+	private static function sanitize_rootmargin($val): string {
+		if (! is_string($val) && ! is_numeric($val)) {
+			return '';
+		}
+
+		$str = trim((string) $val);
+
+		// Remove all HTML tags
+		$str = wp_strip_all_tags($str);
+
+		// Validate format: only numbers, px, %, spaces, and minus sign
+		if (! preg_match('/^-?\d+(\.\d+)?(px|%)?(\s+-?\d+(\.\d+)?(px|%)?){0,3}$/', $str)) {
+			WP_InView_Debug::warn('Invalid rootMargin format', [
+				'input' => $str,
+			]);
+			return '0px'; // Safe default
+		}
+
+		// Limit length
+		if (mb_strlen($str) > 80) {
+			$str = mb_substr($str, 0, 80);
+		}
+
+		return esc_attr($str);
+	}
 	private static function sanitize_bool($v, bool $fallback): bool {
 		if (is_bool($v)) {
 			return $v;

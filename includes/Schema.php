@@ -15,13 +15,47 @@ $__wp_inview_schema_files = [
 	__DIR__ . '/Schema/Normalize.php',
 ];
 
+// ============================================
+// CRITICAL FIX #5: Prevent Fatal Errors
+// ============================================
 foreach ($__wp_inview_schema_files as $__file) {
+	// Check if file exists BEFORE requiring
 	if (! file_exists($__file)) {
-		// Keep hard require behavior, but emit a clean debug line before fatal.
+		// Log the error
 		if (class_exists('WP_InView_Debug')) {
-			WP_InView_Debug::error('Missing required schema file', ['path' => $__file]);
+			WP_InView_Debug::error('Missing required schema file', [
+				'path'     => $__file,
+				'exists'   => file_exists($__file),
+				'readable' => is_readable($__file),
+			]);
+		}
+
+		// Show user-friendly error instead of fatal PHP error
+		if (is_admin()) {
+			// In admin, show notice
+			add_action('admin_notices', function () use ($__file) {
+				$filename = basename($__file);
+				echo '<div class="notice notice-error"><p>';
+				echo '<strong>WP InView Error:</strong> ';
+				echo sprintf(
+					esc_html__('Critical plugin file missing: %s. Please reinstall the plugin.', 'wp-inview'),
+					esc_html($filename)
+				);
+				echo '</p></div>';
+			});
+
+			// Don't load the rest of the plugin
+			return;
+		} else {
+			// On frontend, fail silently but log
+			error_log('[WP InView] CRITICAL: Missing schema file: ' . $__file);
+
+			// Don't break the frontend, just don't load animations
+			return;
 		}
 	}
+
+	// File exists and is readable, safe to require
 	require_once $__file;
 }
 unset($__wp_inview_schema_files, $__file);
@@ -56,10 +90,28 @@ final class WP_InView_Schema {
 	private function __construct() {
 	}
 
+/**
+ * Flush all cache layers.
+ * Called after settings update.
+ */
 	public static function flush_cache(): void {
-		self::$cache_registry = null;
-		self::$cache_ui       = null;
-		self::$cache_defaults = null;
-		self::$cache_package  = null;
+		// Clear static cache
+		self::$cache = null;
+
+		// Clear transient cache (all versions for safety)
+		global $wpdb;
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+				$wpdb->esc_like('_transient_' . self::CACHE_KEY) . '%'
+			)
+		);
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+				$wpdb->esc_like('_transient_timeout_' . self::CACHE_KEY) . '%'
+			)
+		);
+		delete_transient('wp_inview_globals_v1');
 	}
 }

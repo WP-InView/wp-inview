@@ -98,17 +98,95 @@ trait WP_InView_Schema_Normalize {
 					$defaultStr = is_string($default) ? $default : (string) ($default ?? '');
 					$s          = trim(is_string($val) ? $val : ($val === null ? '' : (string) $val));
 
-					if ($fieldKey === 'rootMargin') {
-						$out[$fieldKey] = self::sanitize_root_margin($s, $defaultStr);
+					// SECURITY FIX #2: Strict validation based on field type
+					switch ($fieldKey) {
+					case 'easing':
+						// Validate easing format: alphanumeric, dash, dot, parens, comma
+						if ($s !== '' && ! preg_match('/^[a-zA-Z0-9\-\.\(\),\s]+$/', $s)) {
+							WP_InView_Debug::warn('Invalid easing value rejected', [
+								'field' => $fieldKey,
+								'value' => $s,
+							]);
+							$s = $defaultStr;
+						}
+						break;
+
+					case 'rootMargin':
+						// Validate rootMargin format: CSS margin syntax
+						if ($s !== '' && ! preg_match('/^-?\d+(\.\d+)?(px|%)?(\s+-?\d+(\.\d+)?(px|%)?){0,3}$/', $s)) {
+							WP_InView_Debug::warn('Invalid rootMargin value rejected', [
+								'field' => $fieldKey,
+								'value' => $s,
+							]);
+							$s = '0px 0px -10% 0px'; // Safe default
+						}
+						break;
+
+					case 'direction':
+						// Validate direction: only allowed values
+						$allowed = ['up', 'down', 'left', 'right'];
+						if ($s !== '' && ! in_array($s, $allowed, true)) {
+							WP_InView_Debug::warn('Invalid direction value rejected', [
+								'field'   => $fieldKey,
+								'value'   => $s,
+								'allowed' => $allowed,
+							]);
+							$s = $defaultStr;
+						}
+						break;
+
+					case 'maskDirection':
+						// Validate mask direction
+						$allowed = ['up', 'down', 'left', 'right', 'center-horizontal', 'center-vertical'];
+						if ($s !== '' && ! in_array($s, $allowed, true)) {
+							$s = $defaultStr;
+						}
+						break;
+
+					case 'maskVariant':
+						// Validate mask variant
+						$allowed = ['wipe', 'radial'];
+						if ($s !== '' && ! in_array($s, $allowed, true)) {
+							$s = $defaultStr;
+						}
+						break;
+
+					case 'zoomMode':
+						// Validate zoom mode
+						$allowed = ['in', 'out'];
+						if ($s !== '' && ! in_array($s, $allowed, true)) {
+							$s = $defaultStr;
+						}
+						break;
+
+					case 'cascadeMode':
+						// Validate cascade mode
+						$allowed = ['useDelay', 'fixed'];
+						if ($s !== '' && ! in_array($s, $allowed, true)) {
+							$s = $defaultStr;
+						}
+						break;
+
+					case 'cascadeSelector':
+						// Validate CSS selector (basic check)
+						if ($s !== '') {
+							// Remove potentially dangerous characters
+							$s = preg_replace('/[<>{}]/', '', $s);
+							// Limit length
+							if (mb_strlen($s) > 200) {
+								$s = mb_substr($s, 0, 200);
+							}
+						}
 						break;
 					}
 
-					$ui     = self::ui_field($fieldKey);
-					$maxLen = isset($ui['maxLen']) ? (int) $ui['maxLen'] : 0;
-					$s      = self::sanitize_text_maxlen($s, $maxLen);
-					$s      = self::sanitize_enum($fieldKey, $s, $defaultStr);
+					// Apply max length from UI schema
+					$maxlen = isset($fieldDef['maxLen']) ? (int) $fieldDef['maxLen'] : 200;
+					if (mb_strlen($s) > $maxlen) {
+						$s = mb_substr($s, 0, $maxlen);
+					}
 
-					$out[$fieldKey] = $s;
+					$out[$fieldKey] = $s !== '' ? $s : $defaultStr;
 					break;
 				}
 			}

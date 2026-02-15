@@ -12,6 +12,9 @@
 	$ui_maskFeather = is_array($ui_fields['maskFeather'] ?? null) ? $ui_fields['maskFeather'] : [];
 	$ui_maskInset   = is_array($ui_fields['maskInset'] ?? null) ? $ui_fields['maskInset'] : [];
 
+	// ✅ FIX: Define $name for radio inputs
+	$name = "wp_inview_settings[animation][presets][$preset_key][maskVariant]";
+
 	$variantAllowed = is_array($ui_maskVariant['allowed'] ?? null)
 	? array_values(array_map('strval', $ui_maskVariant['allowed']))
 	: ['wipe'];

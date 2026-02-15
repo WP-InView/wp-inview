@@ -11,6 +11,10 @@ final class WP_InView_Settings {
 
 	public const OPTION_KEY = 'wp_inview_settings';
 
+	private const CACHE_VERSION  = 'v1'; // Increment when schema changes
+	private const CACHE_KEY      = 'wp_inview_settings_cache';
+	private const CACHE_DURATION = HOUR_IN_SECONDS;
+
 	private const DEBUG_OPT_POSTED   = '_wp_inview_debug_last_posted';
 	private const DEBUG_OPT_SANITIZE = '_wp_inview_debug_last_sanitized';
 
@@ -45,9 +49,6 @@ final class WP_InView_Settings {
 
 	public static function sanitize_callback($raw): array {
 		try {
-			// ============================================
-			// CRITICAL FIX #1: CSRF Protection
-			// ============================================
 
 			// Step 1: Verify user capability
 			if (! current_user_can('manage_options')) {
@@ -135,11 +136,33 @@ final class WP_InView_Settings {
 	/**
 	 * @return array<string,mixed>
 	 */
+/**
+ * Get plugin settings with multi-layer caching.
+ *
+ * PERFORMANCE FIX #12:
+ * - Layer 1: Static cache (per-request)
+ * - Layer 2: Transient cache (persistent, 1 hour)
+ * - Layer 3: Database + computation
+ *
+ * @param bool $force_refresh Skip all caches
+ * @return array<string,mixed> Sanitized settings
+ */
 	public static function get(bool $force_refresh = false): array {
+		// Layer 1: Static cache (fastest)
 		if (! $force_refresh && is_array(self::$cache)) {
 			return self::$cache;
 		}
 
+		// Layer 2: Transient cache (fast)
+		if (! $force_refresh) {
+			$cached = get_transient(self::CACHE_KEY . '_' . self::CACHE_VERSION);
+			if (is_array($cached) && ! empty($cached)) {
+				self::$cache = $cached;
+				return $cached;
+			}
+		}
+
+		// Layer 3: Compute from database (slow)
 		$raw = get_option(self::OPTION_KEY, null);
 		$raw = is_array($raw) ? $raw : [];
 
@@ -148,9 +171,17 @@ final class WP_InView_Settings {
 		// Compat layer before schema sanitize.
 		self::compat_map_legacy_move($merged);
 
-		self::$cache = (array) WP_InView_Schema::sanitize_settings($merged);
+		$sanitized = (array) WP_InView_Schema::sanitize_settings($merged);
 
-		return self::$cache;
+		// Store in both caches
+		self::$cache = $sanitized;
+		set_transient(
+			self::CACHE_KEY . '_' . self::CACHE_VERSION,
+			$sanitized,
+			self::CACHE_DURATION
+		);
+
+		return $sanitized;
 	}
 
 	public static function flush_cache(): void {

@@ -27,9 +27,19 @@
         <nav class="wp-inview-admin__tabs">
           <?php foreach ($tabs as $key => $tab): ?>
           <?php
-          	$key_s  = sanitize_key((string) $key);
-          	$label  = is_array($tab) ? (string) ($tab['label'] ?? '') : '';
-          	$url    = admin_url('options-general.php?page=' . $menu_slug . '&tab=' . $key_s);
+          	$key_s = sanitize_key((string) $key);
+          	$label = is_array($tab) ? (string) ($tab['label'] ?? '') : '';
+
+          	// FIX #6: Add nonce to tab URLs
+          	$base_url = admin_url('options-general.php');
+          	$url      = add_query_arg([
+          		'page' => $menu_slug,
+          		'tab'  => $key_s,
+          	], $base_url);
+
+          	// Optional: Add nonce for extra security
+          	$url = wp_nonce_url($url, 'wp_inview_tab_' . $key_s);
+
           	$active = ($key_s === $current_tab) ? ' is-active' : '';
           ?>
           <a class="wp-inview-admin__tab<?php echo esc_attr($active); ?>" href="<?php echo esc_url($url); ?>">

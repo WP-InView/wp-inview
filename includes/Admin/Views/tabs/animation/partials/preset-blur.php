@@ -16,3 +16,4 @@
         value="<?php echo esc_attr((string) $blurFrom); ?>" />
     </div>
   </div>
+</div>

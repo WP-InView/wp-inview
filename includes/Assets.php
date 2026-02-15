@@ -19,9 +19,12 @@ final class WP_InView_Assets {
 
 	public static function enqueue_editor(): void {
 		$asset_file = WP_INVIEW_DIR . 'build/index.asset.php';
-		if (! file_exists($asset_file)) {
-			WP_InView_Debug::warn('Missing build asset manifest', ['path' => $asset_file]);
-			return;
+
+		if (! WP_InView_Debug::verify_file($asset_file, 'build asset manifest')) {
+			// In development, this returns false and we should stop
+			if (WP_InView_Debug::is_development()) {
+				return;
+			}
 		}
 
 		$asset = require $asset_file;
@@ -30,8 +33,11 @@ final class WP_InView_Assets {
 		$version = isset($asset['version']) ? (string) $asset['version'] : (string) WP_INVIEW_VERSION;
 
 		$index_js_path = WP_INVIEW_DIR . 'build/index.js';
-		if (! file_exists($index_js_path)) {
-			WP_InView_Debug::warn('Missing editor script', ['path' => $index_js_path]);
+
+		if (! WP_InView_Debug::verify_file($index_js_path, 'build asset manifest')) {
+			if (WP_InView_Debug::is_development()) {
+				return;
+			}
 		}
 
 		wp_enqueue_script(
@@ -43,6 +49,9 @@ final class WP_InView_Assets {
 		);
 
 		$editor_css_path = WP_INVIEW_DIR . 'build/editor.css';
+
+		WP_InView_Debug::verify_file($editor_css_path, 'editor stylesheet');
+
 		if (file_exists($editor_css_path)) {
 			$mtime = filemtime($editor_css_path);
 			if ($mtime === false) {
@@ -123,11 +132,28 @@ final class WP_InView_Assets {
 	 *
 	 * @return array<string,mixed>
 	 */
+/**
+ * Single globals payload for editor and frontend.
+ * Cached per request + transient.
+ *
+ * @return array<string,mixed>
+ */
 	private static function get_globals(): array {
+		// Static cache (per-request)
 		if (is_array(self::$globals_cache)) {
 			return self::$globals_cache;
 		}
 
+		// Try transient cache
+		$cache_key = 'wp_inview_globals_v1';
+		$cached    = get_transient($cache_key);
+
+		if (is_array($cached) && ! empty($cached)) {
+			self::$globals_cache = $cached;
+			return $cached;
+		}
+
+		// Compute
 		$settings = [];
 		if (class_exists('WP_InView_Settings') && method_exists('WP_InView_Settings', 'get')) {
 			$settings = (array) WP_InView_Settings::get();
@@ -141,7 +167,7 @@ final class WP_InView_Assets {
 			$schema_version = (int) WP_InView_Schema::SCHEMA_VERSION;
 		}
 
-		self::$globals_cache = [
+		$globals = [
 			'schemaVersion'  => $schema_version,
 			'pluginVersion'  => defined('WP_INVIEW_VERSION') ? (string) WP_INVIEW_VERSION : '',
 			'animation'      => $animation,
@@ -150,6 +176,11 @@ final class WP_InView_Assets {
 			'defaults'       => (array) WP_InView_Schema::defaults(),
 		];
 
-		return self::$globals_cache;
+		// Cache for 1 hour
+		set_transient($cache_key, $globals, HOUR_IN_SECONDS);
+
+		self::$globals_cache = $globals;
+
+		return $globals;
 	}
 }

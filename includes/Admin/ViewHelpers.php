@@ -10,18 +10,7 @@ if (! defined('ABSPATH')) {
 final class WP_InView_Admin_ViewHelpers {
 	private function __construct() {}
 
-	/**
-	 * Build numeric input attributes from UI schema field definition.
-	 * Supports: min, max, step, extendedMax.
-	 */
 /**
- * Build numeric input attributes from UI schema field definition.
- *
- * SECURITY: This method returns HTML attribute string that will be echo'd.
- * All values are escaped with esc_attr() to prevent XSS.
- *
- * Supports: min, max, step, extendedMax.
- *
  * @param array $field UI schema field definition
  * @param bool $extended Use extendedMax if available
  * @return string Safe HTML attributes string

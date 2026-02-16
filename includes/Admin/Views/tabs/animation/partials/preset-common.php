@@ -14,7 +14,7 @@
  * - $easing_rows, $trigger_rows
  * - $opacity_chips (optional)
  * - $ui_fields (optional, preferred)
- * - self::num_attrs(), self::text_attrs()
+ * - WP_InView_Admin_ViewHelpers::num_attrs(), self::text_attrs()
  */
 
 	// Resolve UI fields once. Do not re-fetch later in the file.
@@ -201,7 +201,7 @@
           <?php $render_label_help($op_label, $op_help); ?>
         </div>
         <div>
-          <input type="number" <?php echo self::num_attrs($op_ui); ?> data-wp-inview-custom-input="1"
+          <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($op_ui); ?> data-wp-inview-custom-input="1"
             value="<?php echo esc_attr($opacity_val); ?>" />
         </div>
       </div>
@@ -216,7 +216,7 @@
       <?php $render_label_help($du_label, $du_help); ?>
     </div>
     <div>
-      <input type="number" <?php echo self::num_attrs($du_ui); ?>
+      <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($du_ui); ?>
         name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][duration]"); ?>"
         value="<?php echo esc_attr($duration_val); ?>" />
     </div>
@@ -227,7 +227,7 @@
       <?php $render_label_help($de_label, $de_help); ?>
     </div>
     <div>
-      <input type="number" <?php echo self::num_attrs($de_ui); ?>
+      <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($de_ui); ?>
         name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][delay]"); ?>"
         value="<?php echo esc_attr($delay_val); ?>" />
     </div>
@@ -287,7 +287,7 @@
           <p class="wp-inview-field__help"><?php echo esc_html($thr_help); ?></p>
         </div>
         <div>
-          <input type="number" <?php echo self::num_attrs($thr_ui); ?> data-wp-inview-trigger-threshold="1"
+          <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($thr_ui); ?> data-wp-inview-trigger-threshold="1"
             name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][threshold]"); ?>"
             value="<?php echo esc_attr(isset($threshold) ? (string) $threshold : '0.15'); ?>" />
         </div>

@@ -51,6 +51,7 @@
 				if (type === "easing") this.initValueGroup(group, api, on, markDirty, { seed: "cubic-bezier(0.22, 1, 0.36, 1)", prefillCustomFromLastPreset: true });
 				if (type === "trigger") this.initTriggerGroup(group, api, on, markDirty, triggerMap);
 				if (type === "rubber") this.initRubberGroup(group, api, on, markDirty);
+				if (type === "maskDirection") this.initValueGroupNoCustom(group, api, on, markDirty, { seed: "right" });
 
 				if (type === "direction") this.initValueGroupNoCustom(group, api, on, markDirty, { seed: "up" });
 				if (type === "zoomMode") this.initZoomModeGroup(group, api, on, markDirty);

@@ -163,7 +163,7 @@ foreach ($keys as $preset_key_raw) {
 
 	$maskDirection = array_key_exists('maskDirection', $p)
 		? (string) $p['maskDirection']
-		: (string) ($defaults_preset['maskDirection'] ?? 'right');
+		: (string) ($defaults_preset['maskDirection'] ?? 'up');
 
 	$maskFeather = array_key_exists('maskFeather', $p)
 		? (int) $p['maskFeather']

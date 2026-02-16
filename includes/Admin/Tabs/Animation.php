@@ -21,6 +21,8 @@ final class WP_InView_Admin_Tab_Animation {
 	 * @return array<string,mixed>
 	 */
 	private static function safe_settings(): array {
+
+		error_log('[WP InView] SETTINGS RAW ' . wp_json_encode(WP_InView_Settings::get()));
 		try {
 			$s = WP_InView_Settings::get();
 			return is_array($s) ? $s : [];
@@ -30,6 +32,7 @@ final class WP_InView_Admin_Tab_Animation {
 					'message' => $e->getMessage(),
 				]);
 			}
+
 			return [];
 		}
 	}
@@ -119,7 +122,7 @@ final class WP_InView_Admin_Tab_Animation {
 		$ui_threshold   = self::get_ui_num($anim_fields, 'threshold');
 		$ui_rootMargin  = is_array($anim_fields['rootMargin'] ?? null) ? $anim_fields['rootMargin'] : [];
 
-		$ui_blurFrom = $ui_fields['blurFrom'] ?? [];
+		$ui_blurFrom = $anim_fields['blurFrom'] ?? [];
 		$ui_blurFrom = is_array($ui_blurFrom) ? $ui_blurFrom : [];
 
 		//$ui_maskFeather   = self::get_ui_num($anim_fields, 'ui_maskFeather');

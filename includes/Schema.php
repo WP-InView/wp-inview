@@ -113,5 +113,6 @@ final class WP_InView_Schema {
 			)
 		);
 		delete_transient('wp_inview_globals_v1');
+		delete_transient(self::CACHE_KEY . '_' . self::CACHE_VERSION);
 	}
 }

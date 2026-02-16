@@ -67,7 +67,38 @@ export default function AnimationPanel({ value, onChange }) {
 
 			{!!enabled && (
 				<>
-					<SelectControl label="Effect" value={preset} options={PRESET_OPTIONS} onChange={(next) => onChange({ preset: String(next || "move").trim() || "move" })} />
+					<SelectControl
+						label="Effect"
+						value={preset}
+						options={PRESET_OPTIONS}
+						onChange={(next) => {
+							const newPreset = String(next || "move").trim() || "move";
+
+							// No change, skip
+							if (newPreset === preset) return;
+
+							// Remove OLD preset-specific fields when changing presets
+							const removeKeys = [];
+
+							if (preset === "move") {
+								removeKeys.push("direction", "distance");
+							} else if (preset === "zoom") {
+								removeKeys.push("zoomMode", "scaleFrom", "rubber");
+							} else if (preset === "blur") {
+								removeKeys.push("blurFrom");
+							} else if (preset === "mask") {
+								removeKeys.push("maskVariant", "maskDirection", "maskFeather", "maskInset");
+							}
+
+							// If custom, seed new preset's defaults
+							if (!useGlobal) {
+								const seeded = seedPresetMissingFromGlobals(newPreset, {});
+								onChange({ preset: newPreset, ...seeded }, { removeKeys });
+							} else {
+								onChange({ preset: newPreset }, { removeKeys });
+							}
+						}}
+					/>
 
 					<ToggleControl title=" Cascade settings are available in the plugin settings." label="Cascade" checked={!!v.cascade} onChange={(next) => onChange({ cascade: !!next })} help="Animate inner elements in a cascade." />
 
@@ -132,15 +163,7 @@ export default function AnimationPanel({ value, onChange }) {
 							{isBlur && <RangeControl label="Blur from (px)" value={Number.isFinite(blurFromValue) ? blurFromValue : 10} onChange={(next) => onChange({ blurFrom: Number(next) })} min={Number(blurMeta.min)} max={Number(blurMeta.max)} step={Number(blurMeta.step)} />}
 							{isMask && (
 								<>
-									<SelectControl
-										label="Mask variant"
-										value={String(v.maskVariant ?? defaults.maskVariant ?? "wipe")}
-										options={[
-											{ label: "Wipe", value: "wipe" },
-											{ label: "Radial", value: "radial" },
-										]}
-										onChange={(next) => onChange({ maskVariant: String(next || "wipe").trim() || "wipe" })}
-									/>
+									<SelectControl label="Mask variant" value={String(v.maskVariant ?? defaults.maskVariant ?? "wipe")} options={[{ label: "Wipe", value: "wipe" }]} onChange={(next) => onChange({ maskVariant: String(next || "wipe").trim() || "wipe" })} />
 
 									<SelectControl
 										label="Direction"
@@ -150,15 +173,15 @@ export default function AnimationPanel({ value, onChange }) {
 											{ label: "Down", value: "down" },
 											{ label: "Left", value: "left" },
 											{ label: "Right", value: "right" },
-											{ label: "Vertical", value: "center-vertical" },
-											{ label: "Horizontal", value: "center-horizontal" },
+											{ label: "Vertical", value: "vertical" },
+											{ label: "Horizontal", value: "horizontal" },
 										]}
 										onChange={(next) => onChange({ maskDirection: String(next || "up").trim() || "up" })}
 									/>
 
 									<RangeControl label="Feather (px)" value={Number(typeof v.maskFeather === "number" ? v.maskFeather : defaults.maskFeather ?? 24)} onChange={(next) => onChange({ maskFeather: Number(next) })} min={0} max={250} step={1} />
 
-									<RangeControl label="Inset (%)" value={Number(typeof v.maskInset === "number" ? v.maskInset : defaults.maskInset ?? 20)} onChange={(next) => onChange({ maskInset: Number(next) })} min={5} max={95} step={1} />
+									<RangeControl label="Inset (%)" value={Number(typeof v.maskInset === "number" ? v.maskInset : defaults.maskInset ?? 20)} onChange={(next) => onChange({ maskInset: Number(next) })} min={5} max={100} step={1} />
 								</>
 							)}
 

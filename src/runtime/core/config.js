@@ -5,7 +5,7 @@ import { normalizePresetKey, normalizeEnum, normalizeString } from "../utils/nor
 
 const DIRECTIONS = ["up", "down", "left", "right"];
 const ZOOM_MODES = ["in", "out"];
-
+const MASK_DIRECTIONS = ["up", "down", "left", "right", "horizontal", "vertical"];
 // -----------------------------
 // Compat + UI helpers
 // -----------------------------
@@ -49,8 +49,8 @@ const buildBaseCfg = (preset, base, globals, el) => {
 		blur: 0,
 
 		// mask-only
-		maskVariant: normalizeEnum(base.maskVariant, ["wipe", "radial"], ""),
-		maskDirection: normalizeEnum(base.maskDirection, ["up", "down", "left", "right", "center-horizontal", "center-vertical"], ""),
+		maskVariant: normalizeEnum(base.maskVariant, ["wipe"], ""),
+		maskDirection: normalizeEnum(base.maskDirection, MASK_DIRECTIONS, ""),
 		maskFeather: Number.isFinite(base.maskFeather) ? base.maskFeather : undefined,
 		maskInset: Number.isFinite(base.maskInset) ? base.maskInset : undefined,
 
@@ -99,10 +99,10 @@ const applyElementOverrides = (el, cfg, globals) => {
 
 	// Mask element-level overrides
 	const maskVariantAttr = attr(el, "mask-variant");
-	if (maskVariantAttr) cfg.maskVariant = normalizeEnum(maskVariantAttr, ["wipe", "radial"], cfg.maskVariant);
+	if (maskVariantAttr) cfg.maskVariant = normalizeEnum(maskVariantAttr, ["wipe"], cfg.maskVariant);
 
 	const maskDirectionAttr = attr(el, "mask-direction");
-	if (maskDirectionAttr) cfg.maskDirection = normalizeEnum(maskDirectionAttr, ["up", "down", "left", "right"], cfg.maskDirection);
+	if (maskDirectionAttr) cfg.maskDirection = normalizeEnum(maskDirectionAttr, MASK_DIRECTIONS, cfg.maskDirection);
 
 	const maskFeatherAttr = num(attr(el, "mask-feather"));
 	if (maskFeatherAttr !== undefined) cfg.maskFeather = clamp(maskFeatherAttr, 0, 250);

@@ -20,8 +20,8 @@
    Logika: koło rozszerza się z danego punktu
 ================================ */
 
-/* WIPE LEFT - koło rozszerza się z lewej strony */
-.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-left.wp-inview--ready {
+/* WIPE RIGHT - koło rozszerza się z lewej strony */
+.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-right.wp-inview--ready {
 	-webkit-mask-image: radial-gradient(circle at 0% 50%, black 0%, black calc(100% - var(--wp-inview-mask-feather, 24px)), transparent 100%);
 	mask-image: radial-gradient(circle at 0% 50%, black 0%, black calc(100% - var(--wp-inview-mask-feather, 24px)), transparent 100%);
 
@@ -36,14 +36,14 @@
 	mask-repeat: no-repeat;
 }
 
-.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-left.wp-inview--ready.wp-inview--inview {
+.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-right.wp-inview--ready.wp-inview--inview {
 	/* END: koło duże = element widoczny */
 	-webkit-mask-size: 200% 200%;
 	mask-size: 200% 200%;
 }
 
-/* WIPE RIGHT - koło rozszerza się z prawej strony */
-.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-right.wp-inview--ready {
+/* WIPE left - koło rozszerza się z prawej strony */
+.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-left.wp-inview--ready {
 	-webkit-mask-image: radial-gradient(circle at 100% 50%, black 0%, black calc(100% - var(--wp-inview-mask-feather, 24px)), transparent 100%);
 	mask-image: radial-gradient(circle at 100% 50%, black 0%, black calc(100% - var(--wp-inview-mask-feather, 24px)), transparent 100%);
 
@@ -58,14 +58,14 @@
 	mask-repeat: no-repeat;
 }
 
-.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-right.wp-inview--ready.wp-inview--inview {
+.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-left.wp-inview--ready.wp-inview--inview {
 	/* END: koło duże = element widoczny */
 	-webkit-mask-size: 200% 200%;
 	mask-size: 200% 200%;
 }
 
 /* WIPE UP - koło rozszerza się z góry */
-.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-up.wp-inview--ready {
+.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-down.wp-inview--ready {
 	-webkit-mask-image: radial-gradient(circle at 50% 0%, black 0%, black calc(100% - var(--wp-inview-mask-feather, 24px)), transparent 100%);
 	mask-image: radial-gradient(circle at 50% 0%, black 0%, black calc(100% - var(--wp-inview-mask-feather, 24px)), transparent 100%);
 
@@ -80,14 +80,14 @@
 	mask-repeat: no-repeat;
 }
 
-.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-up.wp-inview--ready.wp-inview--inview {
+.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-down.wp-inview--ready.wp-inview--inview {
 	/* END: koło duże = element widoczny */
 	-webkit-mask-size: 200% 200%;
 	mask-size: 200% 200%;
 }
 
 /* WIPE DOWN - koło rozszerza się z dołu */
-.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-down.wp-inview--ready {
+.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-up.wp-inview--ready {
 	-webkit-mask-image: radial-gradient(circle at 50% 100%, black 0%, black calc(100% - var(--wp-inview-mask-feather, 24px)), transparent 100%);
 	mask-image: radial-gradient(circle at 50% 100%, black 0%, black calc(100% - var(--wp-inview-mask-feather, 24px)), transparent 100%);
 
@@ -102,14 +102,14 @@
 	mask-repeat: no-repeat;
 }
 
-.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-down.wp-inview--ready.wp-inview--inview {
+.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-up.wp-inview--ready.wp-inview--inview {
 	/* END: koło duże = element widoczny */
 	-webkit-mask-size: 200% 200%;
 	mask-size: 200% 200%;
 }
 
 /* WIPE CENTER HORIZONTAL - koło rozszerza się ze środka poziomo */
-.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-center-horizontal.wp-inview--ready {
+.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-horizontal.wp-inview--ready {
 	-webkit-mask-image: radial-gradient(ellipse at center, black 0%, black calc(100% - var(--wp-inview-mask-feather, 24px)), transparent 100%);
 	mask-image: radial-gradient(ellipse at center, black 0%, black calc(100% - var(--wp-inview-mask-feather, 24px)), transparent 100%);
 
@@ -124,14 +124,13 @@
 	mask-repeat: no-repeat;
 }
 
-.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-center-horizontal.wp-inview--ready.wp-inview--inview {
-	/* END: elipsa duża = element widoczny */
+.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-horizontal.wp-inview--ready.wp-inview--inview {
 	-webkit-mask-size: 200% 100%;
 	mask-size: 200% 100%;
 }
 
 /* WIPE CENTER VERTICAL - koło rozszerza się ze środka pionowo */
-.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-center-vertical.wp-inview--ready {
+.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-vertical.wp-inview--ready {
 	-webkit-mask-image: radial-gradient(ellipse at center, black 0%, black calc(100% - var(--wp-inview-mask-feather, 24px)), transparent 100%);
 	mask-image: radial-gradient(ellipse at center, black 0%, black calc(100% - var(--wp-inview-mask-feather, 24px)), transparent 100%);
 
@@ -146,8 +145,7 @@
 	mask-repeat: no-repeat;
 }
 
-.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-center-vertical.wp-inview--ready.wp-inview--inview {
-	/* END: elipsa duża = element widoczny */
+.wp-inview--preset-mask.wp-inview--mask-wipe.wp-inview--mask-vertical.wp-inview--ready.wp-inview--inview {
 	-webkit-mask-size: 100% 200%;
 	mask-size: 100% 200%;
 }

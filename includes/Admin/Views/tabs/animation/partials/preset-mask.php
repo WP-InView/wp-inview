@@ -8,7 +8,7 @@
 	$ui_maskVariant = is_array($ui_fields['maskVariant'] ?? null) ? $ui_fields['maskVariant'] : [];
 	$maskDirection  = array_key_exists('maskDirection', $p)
 	? (string) $p['maskDirection']
-	: (string) ($defaults_preset['maskDirection'] ?? 'left');
+	: (string) ($defaults_preset['maskDirection'] ?? 'up');
 	$ui_maskFeather = is_array($ui_fields['maskFeather'] ?? null) ? $ui_fields['maskFeather'] : [];
 	$ui_maskInset   = is_array($ui_fields['maskInset'] ?? null) ? $ui_fields['maskInset'] : [];
 
@@ -21,7 +21,7 @@
 
 	$dirAllowed = is_array($ui_maskDirection['allowed'] ?? null)
 	? array_values($ui_maskDirection['allowed'])
-	: ['up', 'down', 'left', 'right', 'center-horizontal', 'center-vertical'];
+	: ['up', 'down', 'left', 'right', 'horizontal', 'vertical'];
 	// chips list
 	$dir_chips = [];
 	foreach ($dirAllowed as $d) {
@@ -59,7 +59,7 @@
     </div>
 
     <div data-wp-inview-chip-group="maskDirection">
-      <?php WP_InView_Admin_ViewHelpers::chips_list($dir_chips, 'data-value', ''); ?>
+      <?php WP_InView_Admin_ViewHelpers::chips_list($dir_chips, 'data-value', $maskDirection); ?>
 
       <input type="hidden" data-wp-inview-value="1"
         name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][maskDirection]"); ?>"

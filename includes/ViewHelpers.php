@@ -143,7 +143,7 @@ final class WP_InView_ViewHelpers {
 					$allowed = self::ui_allowed(
 						$fields_ui,
 						'maskDirection',
-						['up', 'down', 'left', 'right', 'center-horizontal', 'center-vertical']
+						['up', 'down', 'left', 'right', 'horizontal', 'vertical']
 					);
 
 					$v = self::sanitize_key((string) $global_preset['maskDirection']);
@@ -354,7 +354,7 @@ final class WP_InView_ViewHelpers {
 			return [];
 		}
 
-		$s = (array) WP_InView_Settings::get();
+		$s = (array) WP_InView_Settings::get(true);
 		$a = isset($s['animation']) && is_array($s['animation']) ? $s['animation'] : [];
 		$p = isset($a['presets']) && is_array($a['presets']) ? $a['presets'] : [];
 

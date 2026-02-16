@@ -123,37 +123,14 @@ final class WP_InView_Assets {
 
 	/**
 	 * Single globals payload for editor and frontend.
-	 * Cached per request.
-	 *
-	 * Contract:
-	 * - animation, pageTransition: current settings
-	 * - defaults, ui: schema-driven references
-	 * - schemaVersion, pluginVersion: metadata
+	 * CACHE DISABLED - always compute fresh to ensure Admin → Gutenberg → Frontend sync.
 	 *
 	 * @return array<string,mixed>
 	 */
-/**
- * Single globals payload for editor and frontend.
- * Cached per request + transient.
- *
- * @return array<string,mixed>
- */
 	private static function get_globals(): array {
-		// Static cache (per-request)
-		if (is_array(self::$globals_cache)) {
-			return self::$globals_cache;
-		}
+		// CACHE DISABLED
+		// Always compute fresh to avoid stale data issues
 
-		// Try transient cache
-		$cache_key = 'wp_inview_globals_v1';
-		$cached    = get_transient($cache_key);
-
-		if (is_array($cached) && ! empty($cached)) {
-			self::$globals_cache = $cached;
-			return $cached;
-		}
-
-		// Compute
 		$settings = [];
 		if (class_exists('WP_InView_Settings') && method_exists('WP_InView_Settings', 'get')) {
 			$settings = (array) WP_InView_Settings::get();
@@ -176,11 +153,7 @@ final class WP_InView_Assets {
 			'defaults'       => (array) WP_InView_Schema::defaults(),
 		];
 
-		// Cache for 1 hour
-		set_transient($cache_key, $globals, HOUR_IN_SECONDS);
-
-		self::$globals_cache = $globals;
-
+		// CACHE DISABLED - return fresh data
 		return $globals;
 	}
 }

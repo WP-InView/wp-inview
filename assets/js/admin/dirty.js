@@ -124,8 +124,6 @@
 				delete Admin.clearDirty;
 				delete Admin.isDirty;
 				delete Admin.setSaving;
-
-				console.log("[WP InView] Dirty module cleaned up");
 			};
 		},
 	};

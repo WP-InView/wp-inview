@@ -55,5 +55,16 @@ export const seedPresetMissingFromGlobals = (presetKey, cfg) => {
 		fill("rubber");
 	}
 
+	if (presetKey === "blur") {
+		fill("blurFrom");
+	}
+
+	if (presetKey === "mask") {
+		fill("maskVariant");
+		fill("maskDirection");
+		fill("maskFeather");
+		fill("maskInset");
+	}
+
 	return out;
 };

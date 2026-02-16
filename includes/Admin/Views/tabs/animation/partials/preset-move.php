@@ -10,7 +10,7 @@
  * Expects:
  * - $preset_key
  * - $direction, $distance
- * - helper: self::num_attrs()
+ * - helper: WP_InView_Admin_ViewHelpers::num_attrs()
  */
 
 	$ui_schema = WP_InView_Schema::ui_schema();
@@ -93,7 +93,7 @@
   </div>
 
   <div class="wp-inview-inline">
-    <input type="number" <?php echo self::num_attrs($dst_ui); ?>
+    <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($dst_ui); ?>
       name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][distance]"); ?>"
       value="<?php echo esc_attr($distance_val); ?>" />
     <span class="wp-inview-suffix"><?php echo esc_html($dst_unit); ?></span>

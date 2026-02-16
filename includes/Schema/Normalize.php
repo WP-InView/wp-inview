@@ -137,7 +137,7 @@ trait WP_InView_Schema_Normalize {
 
 					case 'maskDirection':
 						// Validate mask direction
-						$allowed = ['up', 'down', 'left', 'right', 'center-horizontal', 'center-vertical'];
+						$allowed = ['up', 'down', 'left', 'right', 'horizontal', 'vertical'];
 						if ($s !== '' && ! in_array($s, $allowed, true)) {
 							$s = $defaultStr;
 						}
@@ -145,7 +145,7 @@ trait WP_InView_Schema_Normalize {
 
 					case 'maskVariant':
 						// Validate mask variant
-						$allowed = ['wipe', 'radial'];
+						$allowed = ['wipe'];
 						if ($s !== '' && ! in_array($s, $allowed, true)) {
 							$s = $defaultStr;
 						}

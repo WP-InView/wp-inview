@@ -1,5 +1,6 @@
 <?php
 // includes/Schema/Defaults.php
+// COPY TO: includes/Schema/Defaults.php
 
 declare (strict_types = 1);
 
@@ -28,9 +29,9 @@ trait WP_InView_Schema_Defaults {
 			],
 
 			'pageTransition' => [
-				'variant'  => 'fade',
-				'duration' => 450,
-				'easing'   => 'cubic-bezier(0.22, 1, 0.36, 1)',
+				'enabled'       => false,
+				'activeVariant' => 'fade',
+				'variants'      => [],
 			],
 		];
 
@@ -43,13 +44,24 @@ trait WP_InView_Schema_Defaults {
 			}
 		}
 
+		// Initialize pageTransition variants
+		foreach (self::page_transition_registry() as $variantKey => $variantDef) {
+			$fields = is_array($variantDef['fields'] ?? null) ? $variantDef['fields'] : [];
+
+			$out['pageTransition']['variants'][$variantKey] = [
+				// v1: only fade is enabled by default, others are placeholders
+				'enabled' => ($variantKey === 'fade'),
+			];
+
+			foreach ($fields as $fieldKey => $fieldDef) {
+				$out['pageTransition']['variants'][$variantKey][$fieldKey] = $fieldDef['default'] ?? null;
+			}
+		}
+
 		self::$cache_defaults = $out;
 		return self::$cache_defaults;
 	}
 
-	/**
-	 * Bundle for Admin/JS. This is a stable public contract.
-	 */
 	public static function package(): array {
 		if (is_array(self::$cache_package)) {
 			return self::$cache_package;

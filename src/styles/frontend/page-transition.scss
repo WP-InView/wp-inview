@@ -1,0 +1,115 @@
+/**
+ * Page Transition Styles
+ * src/styles/frontend/page-transition.scss
+ *
+ * Klasy ustawiane przez JS (page-transition.js):
+ *   #wp-inview-pt-overlay
+ *     .wp-inview-pt-fade | .wp-inview-pt-curtain   ← wariant
+ *     .wp-inview-pt-from-{left|right|top|bottom}   ← kierunek (curtain)
+ *     .wp-inview-pt-active                          ← blokuje kliknięcia
+ *     .wp-inview-pt-out                             ← overlay wjeżdża (zasłania)
+ *     .wp-inview-pt-in                              ← overlay wyjeżdża (odsłania)
+ */
+
+#wp-inview-pt-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 99999;
+	pointer-events: none;
+	opacity: 0;
+
+	--wp-inview-pt-duration: 450ms;
+	--wp-inview-pt-easing: cubic-bezier(0.22, 1, 0.36, 1);
+	--wp-inview-pt-color: #ffffff;
+	--wp-inview-pt-opacity: 1;
+}
+
+#wp-inview-pt-overlay.wp-inview-pt-active {
+	pointer-events: all;
+}
+
+/* ============================================
+   FADE
+   ============================================ */
+#wp-inview-pt-overlay.wp-inview-pt-fade {
+	background-color: var(--wp-inview-pt-color);
+	opacity: 0;
+	transition:
+		opacity var(--wp-inview-pt-duration) var(--wp-inview-pt-easing),
+		background-color var(--wp-inview-pt-duration) var(--wp-inview-pt-easing);
+}
+
+#wp-inview-pt-overlay.wp-inview-pt-fade.wp-inview-pt-out {
+	opacity: var(--wp-inview-pt-opacity);
+}
+
+#wp-inview-pt-overlay.wp-inview-pt-fade.wp-inview-pt-in {
+	opacity: 0;
+}
+
+/* ============================================
+   CURTAIN
+   Wjeżdża z wybranej strony (.wp-inview-pt-out),
+   wyjeżdża w przeciwną (.wp-inview-pt-in).
+   ============================================ */
+#wp-inview-pt-overlay.wp-inview-pt-curtain {
+	background-color: var(--wp-inview-pt-color);
+	opacity: var(--wp-inview-pt-opacity);
+	transition: transform var(--wp-inview-pt-duration) var(--wp-inview-pt-easing);
+}
+
+/* LEFT — wjeżdża z lewej, wyjeżdża w prawo */
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-left {
+	transform: translateX(-100%);
+}
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-left.wp-inview-pt-out {
+	transform: translateX(0);
+}
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-left.wp-inview-pt-in {
+	transform: translateX(100%);
+}
+
+/* RIGHT — wjeżdża z prawej, wyjeżdża w lewo */
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-right {
+	transform: translateX(100%);
+}
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-right.wp-inview-pt-out {
+	transform: translateX(0);
+}
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-right.wp-inview-pt-in {
+	transform: translateX(-100%);
+}
+
+/* TOP — wjeżdża z góry, wyjeżdża w dół */
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-top {
+	transform: translateY(-100%);
+}
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-top.wp-inview-pt-out {
+	transform: translateY(0);
+}
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-top.wp-inview-pt-in {
+	transform: translateY(100%);
+}
+
+/* BOTTOM — wjeżdża z dołu, wyjeżdża w górę */
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-bottom {
+	transform: translateY(100%);
+}
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-bottom.wp-inview-pt-out {
+	transform: translateY(0);
+}
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-bottom.wp-inview-pt-in {
+	transform: translateY(-100%);
+}
+
+/* ============================================
+   ACCESSIBILITY
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+	#wp-inview-pt-overlay {
+		transition-duration: 1ms !important;
+	}
+}

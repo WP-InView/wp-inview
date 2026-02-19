@@ -91,8 +91,10 @@ final class WP_InView_Admin {
 				'duration' => ['file' => 'duration.js', 'deps' => ['wp-inview-admin-core']],
 			],
 			'transition' => [
-				'dirty'    => ['file' => 'dirty.js', 'deps' => ['wp-inview-admin-core']],
-				'switches' => ['file' => 'switches.js', 'deps' => ['wp-inview-admin-core']],
+				'dirty'        => ['file' => 'dirty.js', 'deps' => ['wp-inview-admin-core']],
+				'chips'        => ['file' => 'chips.js', 'deps' => ['wp-inview-admin-core']],
+				'switches'     => ['file' => 'switches.js', 'deps' => ['wp-inview-admin-core']],
+				'color-picker' => ['file' => 'color-picker.js', 'deps' => ['wp-inview-admin-core', 'wp-inview-admin-chips']],
 			],
 		];
 

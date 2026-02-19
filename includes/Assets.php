@@ -12,16 +12,97 @@ final class WP_InView_Assets {
 	/** @var array<string,mixed>|null */
 	private static $globals_cache = null;
 
+	/**
+	 * Must match runtime key.
+	 */
+	private const PAGE_TRANSITION_STORAGE_KEY = 'wp_inview_page_transition_v1';
+
+	/**
+	 * Must match runtime overlay id.
+	 */
+	private const PAGE_TRANSITION_OVERLAY_ID = 'wp-inview-pt-overlay';
+
 	public static function register(): void {
 		add_action('enqueue_block_editor_assets', [self::class, 'enqueue_editor']);
 		add_action('wp_enqueue_scripts', [self::class, 'enqueue_frontend']);
+
+		// Earliest possible in head.
+		add_action('wp_head', [self::class, 'output_page_transition_bootstrap'], 0);
+
+		// Fallback for templates missing wp_head().
+		add_action('wp_body_open', [self::class, 'output_page_transition_bootstrap'], 0);
+	}
+
+	/**
+	 * Early bootstrap to prevent intro flicker.
+	 * Locks body visibility when sessionStorage contains intro payload.
+	 * Does NOT create the overlay — that is done by runtime JS after body exists.
+	 */
+	public static function output_page_transition_bootstrap(): void {
+		static $printed = false;
+		if ($printed) {
+			return;
+		}
+		$printed = true;
+
+		// Respect plugin settings. If disabled, do nothing.
+		$settings = [];
+		if (class_exists('WP_InView_Settings') && method_exists('WP_InView_Settings', 'get')) {
+			$settings = (array) WP_InView_Settings::get();
+		}
+
+		$page_transition = isset($settings['pageTransition']) && is_array($settings['pageTransition']) ? $settings['pageTransition'] : [];
+		$enabled         = (bool) ($page_transition['enabled'] ?? false);
+
+		if (! $enabled) {
+			return;
+		}
+
+		$key = esc_js(self::PAGE_TRANSITION_STORAGE_KEY);
+
+		// Pre-paint lock CSS (only active when html has .wp-inview-pt-pre)
+		echo '<style id="wp-inview-pt-pre">
+html.wp-inview-pt-pre{background:var(--wp-inview-pt-pre-bg,#ffffff)!important;}
+html.wp-inview-pt-pre body{visibility:hidden!important;opacity:0!important;}
+html.wp-inview-pt-pre body *{animation:none!important;transition:none!important;}
+</style>' . "\n";
+
+		// Bootstrap JS: if intro payload exists, lock body before first paint.
+		// Overlay is created by runtime JS once body exists.
+		$js = "(function(){try{
+  window.__WP_INVIEW_PT_BOOTSTRAP = { ran:true, hadRaw:false, hadState:false, locked:false };
+
+  var k='{$key}';
+
+  var raw=sessionStorage.getItem(k);
+  window.__WP_INVIEW_PT_BOOTSTRAP.hadRaw = !!raw;
+  if(!raw){return;}
+
+  var st; try{st=JSON.parse(raw);}catch(e){return;}
+  window.__WP_INVIEW_PT_BOOTSTRAP.hadState = !!st;
+  if(!st){return;}
+
+  // Lock body before first paint — runtime JS will unlock after overlay is ready.
+  var color=String(st.overlayColor||'#ffffff');
+  document.documentElement.classList.add('wp-inview-pt-pre');
+  document.documentElement.style.setProperty('--wp-inview-pt-pre-bg', color);
+  window.__WP_INVIEW_PT_BOOTSTRAP.locked = true;
+
+  // Safety: if runtime JS fails to load, unlock after 4s to prevent permanent white screen.
+  setTimeout(function(){
+    document.documentElement.classList.remove('wp-inview-pt-pre');
+  }, 4000);
+}catch(e){
+  try{console.error('[WP InView PT bootstrap]', e);}catch(_){}
+}})();";
+
+		echo '<script>' . $js . '</script>' . "\n";
 	}
 
 	public static function enqueue_editor(): void {
 		$asset_file = WP_INVIEW_DIR . 'build/index.asset.php';
 
 		if (! WP_InView_Debug::verify_file($asset_file, 'build asset manifest')) {
-			// In development, this returns false and we should stop
 			if (WP_InView_Debug::is_development()) {
 				return;
 			}
@@ -128,9 +209,6 @@ final class WP_InView_Assets {
 	 * @return array<string,mixed>
 	 */
 	private static function get_globals(): array {
-		// CACHE DISABLED
-		// Always compute fresh to avoid stale data issues
-
 		$settings = [];
 		if (class_exists('WP_InView_Settings') && method_exists('WP_InView_Settings', 'get')) {
 			$settings = (array) WP_InView_Settings::get();
@@ -153,7 +231,6 @@ final class WP_InView_Assets {
 			'defaults'       => (array) WP_InView_Schema::defaults(),
 		];
 
-		// CACHE DISABLED - return fresh data
 		return $globals;
 	}
 }

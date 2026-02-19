@@ -6,6 +6,7 @@ import { prepareElement } from "./core/states.js";
 import { initObservers } from "./core/observer.js";
 import { prepareCascade } from "./core/cascade.js";
 import { registerPresets } from "./presets/index.js";
+import { initPageTransitions } from "./page-transition.js"; // <<< ADDED THIS LINE
 
 (function boot() {
 	if (isBlockedContext()) return;
@@ -86,4 +87,7 @@ import { registerPresets } from "./presets/index.js";
 	requestAnimationFrame(() => {
 		initObservers(items);
 	});
+
+	// <<< ADDED: Initialize page transitions (tylko ta linia!)
+	initPageTransitions();
 })();

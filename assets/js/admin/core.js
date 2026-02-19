@@ -52,8 +52,23 @@
 
 		getCtx() {
 			const g = w.WP_INVIEW_GLOBALS || {};
-			const ui = g.ui && g.ui.animation ? g.ui.animation : {};
+			// Detect current tab
+			const tab = this.getCurrentTab(); // animation, cascade, transition
+
+			let ui = {};
+			if (tab === "animation" || tab === "cascade") {
+				ui = g.ui && g.ui.animation ? g.ui.animation : {};
+			} else if (tab === "transition") {
+				ui = g.ui && g.ui.pageTransition ? g.ui.pageTransition : {};
+			}
+
 			return { globals: g, ui };
+		},
+
+		getCurrentTab() {
+			// Read from URL
+			const params = new URLSearchParams(window.location.search);
+			return params.get("tab") || "animation";
 		},
 
 		unmount() {

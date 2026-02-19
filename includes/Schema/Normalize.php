@@ -195,6 +195,94 @@ trait WP_InView_Schema_Normalize {
 		return $out;
 	}
 
+	/**
+	 * Sanitize a single page transition variant's fields against its registry definition.
+	 *
+	 * @param string $variantKey
+	 * @param array  $src        Raw input for this variant.
+	 * @param array  $defaults   Default values for this variant.
+	 * @return array
+	 */
+	private static function normalize_pt_variant(string $variantKey, array $src, array $defaults): array {
+		$registry   = self::page_transition_registry();
+		$variantDef = $registry[$variantKey] ?? null;
+		$fields     = is_array($variantDef['fields'] ?? null) ? $variantDef['fields'] : [];
+
+		$out = [];
+
+		// Preserve 'enabled' per-variant (bool, not in fields registry)
+		$out['enabled'] = isset($src['enabled']) ? (bool) $src['enabled'] : (bool) ($defaults['enabled'] ?? false);
+
+		foreach ($fields as $fieldKey => $fieldDef) {
+			$type    = (string) ($fieldDef['type'] ?? 'string');
+			$default = $fieldDef['default'] ?? null;
+
+			$val = array_key_exists($fieldKey, $src)
+				? $src[$fieldKey]
+				: (array_key_exists($fieldKey, $defaults) ? $defaults[$fieldKey] : $default);
+
+			switch ($type) {
+			case 'bool':
+				$out[$fieldKey] = (bool) $val;
+				break;
+
+			case 'int':{
+					$ui             = self::ui_pt_field($fieldKey);
+					$min            = isset($ui['min']) ? (int) $ui['min'] : PHP_INT_MIN;
+					$max            = isset($ui['max']) ? (int) $ui['max'] : PHP_INT_MAX;
+					$out[$fieldKey] = self::clamp_int($val, $min, $max);
+					break;
+				}
+
+			case 'float':{
+					$ui             = self::ui_pt_field($fieldKey);
+					$min            = isset($ui['min']) ? (float) $ui['min'] : -PHP_FLOAT_MAX;
+					$max            = isset($ui['max']) ? (float) $ui['max'] : PHP_FLOAT_MAX;
+					$out[$fieldKey] = self::clamp_float($val, $min, $max);
+					break;
+				}
+
+			default: {
+					$defaultStr = is_string($default) ? $default : (string) ($default ?? '');
+					$s          = trim(is_string($val) ? $val : ($val === null ? '' : (string) $val));
+
+					switch ($fieldKey) {
+					case 'easing':
+						if ($s !== '' && ! preg_match('/^[a-zA-Z0-9\-\.\(\),\s]+$/', $s)) {
+							$s = $defaultStr;
+						}
+						break;
+
+					case 'overlayColor':
+						// Allow hex colors and CSS variables
+						if ($s !== '' && ! preg_match('/^(#[0-9a-fA-F]{3,8}|var\(--[a-zA-Z0-9\-,\s#\.]+\))$/', $s)) {
+							$s = $defaultStr;
+						}
+						break;
+
+					case 'direction':
+						$allowed = ['left', 'right', 'top', 'bottom', 'center'];
+						if ($s !== '' && ! in_array($s, $allowed, true)) {
+							$s = $defaultStr;
+						}
+						break;
+					}
+
+					$ui_field = self::ui_pt_field($fieldKey);
+					$maxlen   = isset($ui_field['maxLen']) ? (int) $ui_field['maxLen'] : 200;
+					if (mb_strlen($s) > $maxlen) {
+						$s = mb_substr($s, 0, $maxlen);
+					}
+
+					$out[$fieldKey] = $s !== '' ? $s : $defaultStr;
+					break;
+				}
+			}
+		}
+
+		return $out;
+	}
+
 	public static function normalize_settings(array $src): array {
 		$defaults = self::defaults();
 
@@ -300,7 +388,7 @@ trait WP_InView_Schema_Normalize {
 		];
 
 		// -------------------------
-		// Page transition (placeholder, but sanitize)
+		// Page Transition
 		// -------------------------
 		$pt = $src['pageTransition'] ?? [];
 		if (! is_array($pt)) {
@@ -309,36 +397,33 @@ trait WP_InView_Schema_Normalize {
 
 		$ptDefaults = is_array($defaults['pageTransition'] ?? null) ? $defaults['pageTransition'] : [];
 
-		$ptVariantDefault = (string) ($ptDefaults['variant'] ?? 'fade');
-		$ptVariant        = isset($pt['variant']) ? trim((string) $pt['variant']) : $ptVariantDefault;
-		$ptVariantAllowed = self::allowed_for_pt('variant');
-		$ptVariant        = self::sanitize_enum_value($ptVariantAllowed, $ptVariant, $ptVariantDefault);
+		// enabled (global toggle)
+		$enabledDefault = (bool) ($ptDefaults['enabled'] ?? false);
+		$enabled        = isset($pt['enabled']) ? (bool) $pt['enabled'] : $enabledDefault;
 
-		$ptDurationUi = self::ui_pt_field('duration');
-		$ptMin        = isset($ptDurationUi['min']) ? (int) $ptDurationUi['min'] : 0;
-		$ptMax        = isset($ptDurationUi['max']) ? (int) $ptDurationUi['max'] : 60000;
+		// activeVariant
+		$activeVariantDefault = (string) ($ptDefaults['activeVariant'] ?? 'fade');
+		$activeVariantAllowed = array_keys(self::page_transition_registry());
+		$activeVariantRaw     = isset($pt['activeVariant']) ? trim((string) $pt['activeVariant']) : $activeVariantDefault;
+		$activeVariant        = self::sanitize_enum_value($activeVariantAllowed, $activeVariantRaw, $activeVariantDefault);
 
-		$ptDurationDefault = (int) ($ptDefaults['duration'] ?? 450);
-		$ptDuration        = isset($pt['duration'])
-			? self::clamp_int($pt['duration'], $ptMin, $ptMax)
-			: $ptDurationDefault;
+		// variants — iterate all registry variants
+		$ptVariantsSrc      = isset($pt['variants']) && is_array($pt['variants']) ? $pt['variants'] : [];
+		$ptVariantsDefaults = isset($ptDefaults['variants']) && is_array($ptDefaults['variants']) ? $ptDefaults['variants'] : [];
 
-		$ptEasingUi     = self::ui_pt_field('easing');
-		$ptEasingMaxLen = isset($ptEasingUi['maxLen']) ? (int) $ptEasingUi['maxLen'] : 120;
+		$outVariants = [];
+		foreach (self::page_transition_registry() as $variantKey => $_variantDef) {
+			$variantKey     = (string) $variantKey;
+			$variantSrc     = is_array($ptVariantsSrc[$variantKey] ?? null) ? $ptVariantsSrc[$variantKey] : [];
+			$variantDefault = is_array($ptVariantsDefaults[$variantKey] ?? null) ? $ptVariantsDefaults[$variantKey] : [];
 
-		$ptEasingDefault = (string) ($ptDefaults['easing'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)');
-		$ptEasing        = isset($pt['easing']) ? trim((string) $pt['easing']) : $ptEasingDefault;
-		$ptEasing        = self::sanitize_text_maxlen($ptEasing, $ptEasingMaxLen);
-		$ptEasing        = trim($ptEasing);
-
-		if ($ptEasing === '') {
-			$ptEasing = $ptEasingDefault !== '' ? $ptEasingDefault : 'cubic-bezier(0.22, 1, 0.36, 1)';
+			$outVariants[$variantKey] = self::normalize_pt_variant($variantKey, $variantSrc, $variantDefault);
 		}
 
 		$out['pageTransition'] = [
-			'variant'  => $ptVariant,
-			'duration' => $ptDuration,
-			'easing'   => $ptEasing,
+			'enabled'       => $enabled,
+			'activeVariant' => $activeVariant,
+			'variants'      => $outVariants,
 		];
 
 		return $out;

@@ -47,17 +47,31 @@
 				const type = String(group.getAttribute("data-wp-inview-chip-group") || "").trim();
 				if (!type) return;
 
+				// Generic value groups (work for both tabs)
 				if (type === "opacity") this.initValueGroup(group, api, on, markDirty, { seed: "0.2", prefillCustomFromLastPreset: true });
 				if (type === "easing") this.initValueGroup(group, api, on, markDirty, { seed: "cubic-bezier(0.22, 1, 0.36, 1)", prefillCustomFromLastPreset: true });
-				if (type === "trigger") this.initTriggerGroup(group, api, on, markDirty, triggerMap);
+
+				// Page transition specific (no custom input needed)
+				if (type === "variant") this.initValueGroupNoCustom(group, api, on, markDirty, { seed: "fade" });
+				if (type.startsWith("color-")) this.initValueGroup(group, api, on, markDirty, { seed: "#ffffff", prefillCustomFromLastPreset: true });
+				if (type.startsWith("opacity-")) this.initValueGroup(group, api, on, markDirty, { seed: "1", prefillCustomFromLastPreset: true });
+				if (type.startsWith("easing-")) this.initValueGroup(group, api, on, markDirty, { seed: "cubic-bezier(0.22, 1, 0.36, 1)", prefillCustomFromLastPreset: true });
+				if (type === "curtain-direction") this.initValueGroupNoCustom(group, api, on, markDirty, { seed: "left" });
+
+				// Animation-specific (require animation UI)
+				if (ctx.ui && ctx.ui.triggers) {
+					if (type === "trigger") this.initTriggerGroup(group, api, on, markDirty, triggerMap);
+				}
 				if (type === "rubber") this.initRubberGroup(group, api, on, markDirty);
 				if (type === "maskDirection") this.initValueGroupNoCustom(group, api, on, markDirty, { seed: "right" });
-
 				if (type === "direction") this.initValueGroupNoCustom(group, api, on, markDirty, { seed: "up" });
 				if (type === "zoomMode") this.initZoomModeGroup(group, api, on, markDirty);
 			});
 
-			this.initScaleSync(root, api, ctx.ui, on, markDirty);
+			// Only init scaleSync if we have animation UI
+			if (ctx.ui && ctx.ui.fields && ctx.ui.fields.scaleFrom) {
+				this.initScaleSync(root, api, ctx.ui, on, markDirty);
+			}
 
 			return () => {
 				if (controller) controller.abort();

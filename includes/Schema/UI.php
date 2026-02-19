@@ -204,7 +204,7 @@ trait WP_InView_Schema_UI {
 
 				'copy'     => [
 					'scaleFromHint' => 'Shown as percent. Stored as scale. Example: 92% equals 0.92.',
-					'easingTip'     => 'Tip: if you don’t know what to pick, choose Smooth.',
+					'easingTip'     => 'Tip: if you don\'t know what to pick, choose Smooth.',
 					'rubberAmpHint' => 'Example: 3.5% equals 0.035.',
 				],
 
@@ -307,30 +307,96 @@ trait WP_InView_Schema_UI {
 			],
 
 			'pageTransition' => [
-				'fields' => [
-					'variant'  => [
-						'label'   => 'Variant',
-						'help'    => 'Choose how the page transition looks.',
-						'allowed' => ['fade', 'slide'],
+				'fields'  => [
+					'enabled'        => [
+						'label' => 'Enable page transitions',
+						'help'  => 'Enable smooth page transitions across your site.',
+					],
+					'activeVariant'  => [
+						'label'   => 'Active transition',
+						'help'    => 'Choose which transition effect to use.',
+						'allowed' => ['fade', 'blur', 'curtain'],
 						'chips'   => [
 							['label' => 'Fade', 'value' => 'fade'],
-							['label' => 'Slide', 'value' => 'slide'],
+							['label' => 'Blur', 'value' => 'blur'],
+							['label' => 'Curtain', 'value' => 'curtain'],
 						],
 					],
-					'duration' => [
+					'duration'       => [
 						'label' => 'Duration',
-						'help'  => 'Transition time (ms).',
+						'help'  => 'Transition time in milliseconds.',
 						'min'   => 100,
-						'max'   => 4000,
+						'max'   => 2000,
 						'step'  => 50,
 						'unit'  => 'ms',
 					],
-					'easing'   => [
+					'easing'         => [
 						'label'       => 'Easing',
-						'help'        => 'CSS easing function used for the transition.',
+						'help'        => 'Choose the timing function or enter custom cubic-bezier.',
 						'placeholder' => 'cubic-bezier(0.22, 1, 0.36, 1)',
 						'maxLen'      => 120,
 					],
+					'overlayColor'   => [
+						'label'       => 'Overlay color',
+						'help'        => 'Color of the transition overlay.',
+						'placeholder' => '#ffffff',
+						'maxLen'      => 9,
+					],
+					'overlayOpacity' => [
+						'label' => 'Overlay opacity',
+						'help'  => 'Opacity of the overlay (0-1).',
+						'min'   => 0,
+						'max'   => 1,
+						'step'  => 0.05,
+					],
+					'blurAmount'     => [
+						'label' => 'Blur amount',
+						'help'  => 'Blur intensity in pixels (for blur variant).',
+						'min'   => 0,
+						'max'   => 50,
+						'step'  => 1,
+						'unit'  => 'px',
+					],
+					'direction'      => [
+						'label'   => 'Curtain direction',
+						'help'    => 'Direction the curtain slides from.',
+						'allowed' => ['left', 'right', 'top', 'bottom', 'center'],
+						'chips'   => [
+							['label' => 'Left', 'value' => 'left'],
+							['label' => 'Right', 'value' => 'right'],
+							['label' => 'Top', 'value' => 'top'],
+							['label' => 'Bottom', 'value' => 'bottom'],
+							['label' => 'Center', 'value' => 'center'],
+						],
+					],
+					'splitMode'      => [
+						'label' => 'Split mode',
+						'help'  => 'Divide curtain into two panels from center.',
+					],
+				],
+
+				'easing'  => [
+					['key' => 'smooth', 'label' => 'Smooth', 'value' => 'cubic-bezier(0.12, 1, 0.42, 1)', 'type' => 'preset'],
+					['key' => 'standard', 'label' => 'Standard', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'preset'],
+					['key' => 'easeOut', 'label' => 'Ease out', 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'preset'],
+					['key' => 'easeIO', 'label' => 'Ease in-out', 'value' => 'cubic-bezier(0.45, 0, 0.55, 1)', 'type' => 'preset'],
+					['key' => 'linear', 'label' => 'Linear', 'value' => 'cubic-bezier(0, 0, 1, 1)', 'type' => 'preset'],
+					['key' => 'custom', 'label' => 'Custom…', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'custom'],
+				],
+
+				'colors'  => [
+					['label' => 'White', 'value' => '#ffffff'],
+					['label' => 'Black', 'value' => '#000000'],
+					['label' => 'Brand primary', 'value' => 'var(--wp--preset--color--primary, #3858e9)'],
+					['label' => 'Custom…', 'value' => 'custom'],
+				],
+
+				'opacity' => [
+					['label' => 'Transparent', 'value' => '0'],
+					['label' => 'Light', 'value' => '0.5'],
+					['label' => 'Medium', 'value' => '0.8'],
+					['label' => 'Solid', 'value' => '1'],
+					['label' => 'Custom…', 'value' => 'custom'],
 				],
 			],
 		];

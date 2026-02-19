@@ -11,6 +11,13 @@
  *     .wp-inview-pt-in                              ← overlay wyjeżdża (odsłania)
  */
 
+:root {
+	--wp-inview-pt-duration: 450ms;
+	--wp-inview-pt-easing: cubic-bezier(0.22, 1, 0.36, 1);
+	--wp-inview-pt-color: #ffffff;
+	--wp-inview-pt-opacity: 1;
+}
+
 #wp-inview-pt-overlay {
 	position: fixed;
 	top: 0;
@@ -19,12 +26,7 @@
 	height: 100%;
 	z-index: 99999;
 	pointer-events: none;
-	opacity: 0;
-
-	--wp-inview-pt-duration: 450ms;
-	--wp-inview-pt-easing: cubic-bezier(0.22, 1, 0.36, 1);
-	--wp-inview-pt-color: #ffffff;
-	--wp-inview-pt-opacity: 1;
+	opacity: var(--wp-inview-pt-opacity);
 }
 
 #wp-inview-pt-overlay.wp-inview-pt-active {
@@ -54,11 +56,14 @@
    CURTAIN
    Wjeżdża z wybranej strony (.wp-inview-pt-out),
    wyjeżdża w przeciwną (.wp-inview-pt-in).
+   Opacity nigdy nie jest 0 — kurtyna jest zawsze
+   widoczna, animujemy tylko transform.
    ============================================ */
 #wp-inview-pt-overlay.wp-inview-pt-curtain {
 	background-color: var(--wp-inview-pt-color);
 	opacity: var(--wp-inview-pt-opacity);
 	transition: transform var(--wp-inview-pt-duration) var(--wp-inview-pt-easing);
+	will-change: transform;
 }
 
 /* LEFT — wjeżdża z lewej, wyjeżdża w prawo */

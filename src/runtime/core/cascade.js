@@ -61,6 +61,10 @@ export const prepareCascade = (rootEl, cfg) => {
 		if (cfg.preset === "mask") {
 			el.classList.add(cfg.maskVariant === "radial" ? "wp-inview--mask-radial" : "wp-inview--mask-wipe", `wp-inview--mask-${cfg.maskDirection || "up"}`);
 		}
+		if (cfg.preset === "zoom") {
+			el.classList.add(cfg.zoomMode === "out" ? "wp-inview--zoom-out" : "wp-inview--zoom-in");
+			if (cfg.rubber) el.classList.add("wp-inview--rubber");
+		}
 		// Each child inherits the same config but gets an incremented delay.
 		const childCfg = { ...cfg, delay: baseDelay + i * step };
 

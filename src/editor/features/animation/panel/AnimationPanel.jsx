@@ -63,7 +63,7 @@ export default function AnimationPanel({ value, onChange }) {
 
 	return (
 		<PanelBody title="WP InView" initialOpen={true}>
-			<ToggleControl label={`Animation ${!enabled ? "Diabled" : "Enabled"}`} checked={enabled} onChange={(next) => onChange({ enabled: !!next })} />
+			<ToggleControl label={`Animation ${!enabled ? "Disabled" : "Enabled"}`} checked={enabled} onChange={(next) => onChange({ enabled: !!next })} />
 
 			{!!enabled && (
 				<>

@@ -30,12 +30,10 @@
 	];
 	}
 ?>
-
-<div class="wp-inview-card-wrap">
-
+<div>
   <!-- Global Settings -->
-  <div class="wp-inview-card">
-    <h2 class="wp-inview-card__title">Page Transitions</h2>
+  <div class="wp-inview-card-wrap">
+    <h2 class="wp-inview-card__title">Page Transition</h2>
     <p class="wp-inview-card__desc">
       Smooth animated transitions between pages. Your visitors will experience seamless navigation
       similar to modern single-page applications.
@@ -75,31 +73,18 @@
     <?php else: ?>
     <input type="hidden" name="wp_inview_settings[pageTransition][activeVariant]" value="fade" />
     <?php endif; ?>
-
-    <!-- Coming Soon Notice -->
-    <?php if (! empty($coming_soon_variants)): ?>
-    <div class="wp-inview-notice wp-inview-notice--info">
-      <p>
-        <strong>Coming Soon:</strong>
-        <?php
-        	$soon_labels = array_map(fn($def) => $def['label'] ?? '', $coming_soon_variants);
-        	echo esc_html(implode(' and ', $soon_labels));
-        ?>
-        transition effects will be available in the next update.
-      </p>
-    </div>
-    <?php endif; ?>
   </div>
+
+
 
   <!-- Variant Configuration Cards -->
   <?php foreach ($available_variants as $variant_key => $variant_def):
   		$variant_data = $variants[$variant_key] ?? [];
   		$is_active    = ($variant_key === $activeVariant);
   ?>
-  <div class="wp-inview-card wp-inview-variant-config" data-variant="<?php echo esc_attr($variant_key); ?>"
-    <?php if (! $is_active): ?>style="display:none;" <?php endif; ?>>
+  <div class="wp-inview-card wp-inview-variant-config" data-variant="<?php echo esc_attr($variant_key); ?>">
 
-    <h3 class="wp-inview-card__subtitle">
+    <h3 class="wp-inview-card__title">
       <?php echo esc_html($variant_def['label'] ?? ucfirst($variant_key)); ?> Settings
     </h3>
 

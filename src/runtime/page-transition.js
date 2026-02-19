@@ -75,6 +75,7 @@ export class PageTransitionEngine {
 
 	clearAll() {
 		this.overlay.classList.remove(...VARIANT_CLASSES, ...DIRECTION_CLASSES, ...STATE_CLASSES);
+		this.overlay.style.opacity = "";
 	}
 
 	applyCssVars(cfg, duration) {
@@ -88,6 +89,9 @@ export class PageTransitionEngine {
 	getActiveVariant() {
 		const key = this.config.activeVariant || "fade";
 		const config = (this.config.variants || {})[key];
+		if (!config) {
+			console.warn(`[WP InView PT] Unknown variant: ${key}, falling back to fade`);
+		}
 		return config ? { key, config } : { key: "fade", config: { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)", overlayColor: "#ffffff", overlayOpacity: 1 } };
 	}
 
@@ -154,7 +158,6 @@ export class PageTransitionEngine {
 		const duration = cfg.duration || 450;
 
 		this.applyCssVars(cfg, duration);
-		this.setVariant(key);
 
 		const payload = {
 			ts: now(),
@@ -167,12 +170,35 @@ export class PageTransitionEngine {
 
 		if (key === "curtain") {
 			const dir = cfg.direction || "left";
-			this.setDirection(dir);
 			payload.direction = dir;
+
+			// Ensure we start clean.
+			this.overlay.classList.remove(...STATE_CLASSES);
+			this.overlay.style.transition = "none";
+
+			this.setVariant(key);
+			this.setDirection(dir);
+
+			// Commit the off-screen starting position.
+			void this.overlay.offsetHeight;
 			await raf();
+
+			// Re-enable CSS transitions.
+			this.overlay.style.transition = "";
 			await raf();
+
+			// Animate to covering state.
+			this.setState("out");
+			await wait(duration);
+
+			sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+			location.href = url;
+
+			return;
 		}
 
+		// Fade path
+		this.setVariant(key);
 		this.setState("out");
 		await wait(duration);
 
@@ -236,13 +262,17 @@ export class PageTransitionEngine {
 
 	async introCurtain(state, duration) {
 		const entryDir = state.direction || "left";
-		const exitDir = OPPOSITE[entryDir] || "right";
+		const exitDir = state.direction || "right";
 
+		// Position curtain at "out" (covering) state — same position it ended in during outro.
+		// Use entry direction so CSS puts it at translateX/Y(0).
 		this.setDirection(entryDir);
 		this.setState("out");
 		this.unlockBody();
 
-		await raf();
+		// Force reflow so browser commits the covering position,
+		// then switch direction so it exits the opposite way.
+		void this.overlay.offsetHeight;
 		await raf();
 
 		this.setDirection(exitDir);

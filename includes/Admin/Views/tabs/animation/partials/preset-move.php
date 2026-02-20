@@ -1,57 +1,38 @@
 <?php
+	// includes/Admin/Views/tabs/animation/partials/preset-move.php
 
-	if (! defined('ABSPATH')) {
-	exit;
-	}
+	if (! defined('ABSPATH')) {exit;}
 
 	/**
- * Motion chunk for "move" preset (direction + distance).
- *
- * Expects:
- * - $preset_key
- * - $direction, $distance
- * - helper: WP_InView_Admin_ViewHelpers::num_attrs()
+ * Expects (in scope from layout.php):
+ * - $preset_key  string
+ * - $direction   string
+ * - $distance    int
+ * - $ui_fields   array
  */
-
-	$ui_schema = WP_InView_Schema::ui_schema();
-	$ui_anim   = is_array($ui_schema['animation'] ?? null) ? $ui_schema['animation'] : [];
-	$ui_fields = is_array($ui_anim['fields'] ?? null) ? $ui_anim['fields'] : [];
 
 	$dir_ui = is_array($ui_fields['direction'] ?? null) ? $ui_fields['direction'] : [];
 	$dst_ui = is_array($ui_fields['distance'] ?? null) ? $ui_fields['distance'] : [];
 
 	$dir_label = (string) ($dir_ui['label'] ?? 'Direction');
 	$dir_help  = (string) ($dir_ui['help'] ?? '');
-
 	$dst_label = (string) ($dst_ui['label'] ?? 'Distance');
 	$dst_help  = (string) ($dst_ui['help'] ?? '');
 	$dst_unit  = (string) ($dst_ui['unit'] ?? 'px');
 
-	$direction_val = isset($direction) ? (string) $direction : 'up';
-	if ($direction_val === '') {
-	$direction_val = 'up';
-	}
+	$direction_val = ($direction !== '') ? $direction : 'up';
+	$distance_val  = (string) $distance;
 
-	$distance_val = isset($distance) ? (string) $distance : '24';
-
-	// Chips list for direction comes from schema UI (preferred), otherwise fallback.
 	$direction_chips = [];
-	if (isset($dir_ui['chips']) && is_array($dir_ui['chips'])) {
+	if (is_array($dir_ui['chips'] ?? null)) {
 	foreach ($dir_ui['chips'] as $chip) {
-		if (! is_array($chip)) {
-			continue;
-		}
-
+		if (! is_array($chip)) {continue;}
 		$lbl = (string) ($chip['label'] ?? '');
 		$val = (string) ($chip['value'] ?? '');
-		if ($lbl === '' || $val === '') {
-			continue;
-		}
-
+		if ($lbl === '' || $val === '') {continue;}
 		$direction_chips[] = ['label' => $lbl, 'value' => $val];
 	}
 	}
-
 	if (! $direction_chips) {
 	$direction_chips = [
 		['label' => 'Up', 'value' => 'up'],
@@ -70,13 +51,8 @@
     <p class="wp-inview-field__help"><?php echo esc_html($dir_help); ?></p>
     <?php endif; ?>
   </div>
-
   <div data-wp-inview-chip-group="direction">
-    <?php
-    	// chips.js expects chips with data-value, and a hidden input with data-wp-inview-value="1".
-    	WP_InView_Admin_ViewHelpers::chips_list($direction_chips, 'data-value', $direction_val);
-    ?>
-
+    <?php WP_InView_Admin_ViewHelpers::chips_list($direction_chips, 'data-value', $direction_val); ?>
     <input type="hidden" data-wp-inview-value="1"
       name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][direction]"); ?>"
       value="<?php echo esc_attr($direction_val); ?>" />
@@ -91,7 +67,6 @@
     <p class="wp-inview-field__help"><?php echo esc_html($dst_help); ?></p>
     <?php endif; ?>
   </div>
-
   <div class="wp-inview-inline">
     <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($dst_ui); ?>
       name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][distance]"); ?>"

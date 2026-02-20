@@ -260,8 +260,8 @@ trait WP_InView_Schema_Normalize {
 						break;
 
 					case 'overlayColor':
-						// Allow hex colors and CSS variables
-						if ($s !== '' && ! preg_match('/^(#[0-9a-fA-F]{6}|var\(--[a-zA-Z0-9-]+\))$/', $s)) {
+						// Allow hex colors (#rgb, #rgba, #rrggbb, #rrggbbaa) and CSS variables
+						if ($s !== '' && ! preg_match('/^(#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|var\(--[a-zA-Z0-9-]+\))$/', $s)) {
 							$s = $defaultStr;
 						}
 						break;

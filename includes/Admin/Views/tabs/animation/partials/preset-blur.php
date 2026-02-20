@@ -1,7 +1,16 @@
 <?php
-	// preset-blur.php
+	// includes/Admin/Views/tabs/animation/partials/preset-blur.php
 
-	$ui_blurFrom = isset($ui_fields['blurFrom']) && is_array($ui_fields['blurFrom']) ? $ui_fields['blurFrom'] : [];
+	if (! defined('ABSPATH')) {exit;}
+
+	/**
+ * Expects (in scope from layout.php):
+ * - $preset_key  string
+ * - $blurFrom    float
+ * - $ui_fields   array
+ */
+
+	$ui_blurFrom = is_array($ui_fields['blurFrom'] ?? null) ? $ui_fields['blurFrom'] : [];
 ?>
 
 <div class="wp-inview-row">

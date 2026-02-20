@@ -1,17 +1,18 @@
 <?php
+	// includes/Admin/Views/tabs/animation/partials/preset-once.php
 
-	if (! defined('ABSPATH')) {
-	exit;
-	}
+	if (! defined('ABSPATH')) {exit;}
 
-	$ui_schema = WP_InView_Schema::ui_schema();
-	$ui_anim   = is_array($ui_schema['animation'] ?? null) ? $ui_schema['animation'] : [];
-	$ui_fields = is_array($ui_anim['fields'] ?? null) ? $ui_anim['fields'] : [];
+	/**
+ * Expects (in scope from layout.php):
+ * - $preset_key  string
+ * - $once        bool
+ * - $ui_fields   array
+ */
 
 	$once_ui = is_array($ui_fields['once'] ?? null) ? $ui_fields['once'] : [];
-
-	$label = (string) ($once_ui['label'] ?? 'Animate once');
-	$help  = (string) ($once_ui['help'] ?? 'Run only on first view.');
+	$label   = (string) ($once_ui['label'] ?? 'Animate once');
+	$help    = (string) ($once_ui['help'] ?? 'Run only on first view.');
 
 	$once_bool = ! empty($once);
 	$name      = "wp_inview_settings[animation][presets][$preset_key][once]";
@@ -20,14 +21,9 @@
 
 <div class="wp-inview-field">
   <div>
-    <div class="wp-inview-field__label">
-      <?php echo esc_html($label); ?>
-    </div>
-    <p class="wp-inview-field__help">
-      <?php echo esc_html($help); ?>
-    </p>
+    <div class="wp-inview-field__label"><?php echo esc_html($label); ?></div>
+    <p class="wp-inview-field__help"><?php echo esc_html($help); ?></p>
   </div>
-
   <div>
     <label class="wp-inview-switch" for="<?php echo esc_attr($id); ?>">
       <input type="hidden" name="<?php echo esc_attr($name); ?>" value="0" />

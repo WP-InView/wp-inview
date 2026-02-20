@@ -1,21 +1,24 @@
 <?php
+	// includes/Admin/Views/tabs/animation/partials/tab-header.php
+
 	declare (strict_types = 1);
 
 	if (! defined('ABSPATH')) {exit;}
 
 	/** @var array<string,mixed> $ctx */
+	/** @var array<string,mixed> $ui_info — set by layout.php from $ctx */
+	/** @var array<string,mixed> $settings — set by layout.php from $ctx */
 
-	$settings_all  = isset($ctx['settings']) && is_array($ctx['settings']) ? $ctx['settings'] : [];
-	$anim_settings = is_array($settings_all['animation']['settings'] ?? null) ? $settings_all['animation']['settings'] : [];
-	$anim_enabled  = array_key_exists('enabled', $anim_settings) ? (bool) $anim_settings['enabled'] : true;
+	$anim_settings = is_array($settings['animation']['settings'] ?? null)
+	? $settings['animation']['settings']
+	: [];
+	$anim_enabled = array_key_exists('enabled', $anim_settings)
+	? (bool) $anim_settings['enabled']
+	: true;
 
-	// Copy
-	$ui   = WP_InView_Schema::ui_schema();
-	$info = is_array($ui['animation']['info'] ?? null) ? $ui['animation']['info'] : [];
-
-	$title = (string) ($info['title']);
-	$desc  = (string) ($info['desc']);
-	$help  = (string) ($info['toggleSwitchHelp']);
+	$title = (string) ($ui_info['title'] ?? 'Animations');
+	$desc  = (string) ($ui_info['desc'] ?? '');
+	$help  = (string) ($ui_info['toggleSwitchHelp'] ?? '');
 ?>
 
 <header data-wp-inview-tabhead="1">
@@ -34,12 +37,10 @@
             <input type="checkbox" name="wp_inview_settings[animation][settings][enabled]" value="1"
               <?php checked($anim_enabled, true); ?> />
             <span class="wp-inview-switch__control" aria-hidden="true"></span>
-            <span class="wp-inview-switch__text"><?php echo esc_html($$anim_enabled ? 'On' : 'Off'); ?></span>
+            <span class="wp-inview-switch__text"><?php echo esc_html($anim_enabled ? 'On' : 'Off'); ?></span>
           </label>
         </div>
       </div>
     </div>
   </div>
-
-
 </header>

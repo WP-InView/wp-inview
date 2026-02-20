@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: WP InView
- * Description: Lightweight, modern animations for blocks via sidebar controls.
- * Version: 0.2.1
- * Author: Social Factory
+ * Description: Lightweight animation plugin that adds modern scroll and page transition effects to WordPress blocks. Configure animations directly from the block sidebar, with precise control over triggers, timing, easing and global presets.
+ * Version: 0.6.0
+ * Author: Dev Factory
  * Text Domain: wp-inview
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -16,6 +16,37 @@ if (! defined('ABSPATH')) {
 define('WP_INVIEW_MIN_PHP', '7.4');
 define('WP_INVIEW_MIN_WP', '6.0');
 
+/**
+ * Quick link "Ustawienia" in Plugins list.
+ * Target: /wp-admin/options-general.php?page=wp-inview
+ */
+add_filter('plugin_action_links_wp-inview/wp-inview.php', function (array $links): array {
+	$url = admin_url('options-general.php?page=wp-inview');
+	array_unshift(
+		$links,
+		sprintf('<a href="%s">%s</a>', esc_url($url), esc_html__('Ustawienia', 'wp-inview'))
+	);
+	return $links;
+});
+/**
+ * Row meta links under plugin description in Plugins list.
+ * Adds: "Zobacz szczegóły" -> docs URL
+ */
+add_filter('plugin_row_meta', function (array $links, string $file): array {
+	if ($file !== 'wp-inview/wp-inview.php') {
+		return $links;
+	}
+
+	$docs_url = 'https://example.com/docs/wp-inview'; // podmień później
+
+	$links[] = sprintf(
+		'<a href="%s" target="_blank" rel="noopener">%s</a>',
+		esc_url($docs_url),
+		esc_html__('Zobacz szczegóły', 'wp-inview')
+	);
+
+	return $links;
+}, 10, 2);
 /**
  * Admin notice helper.
  */
@@ -60,7 +91,7 @@ if (version_compare($cur_wp, WP_INVIEW_MIN_WP, '<')) {
  * Keep aliases for backward-compatibility with current codebase.
  */
 if (! defined('WP_INVIEW_VERSION')) {
-	define('WP_INVIEW_VERSION', '0.2.1');
+	define('WP_INVIEW_VERSION', '0.6.0');
 }
 
 if (! defined('WP_INVIEW_FILE')) {

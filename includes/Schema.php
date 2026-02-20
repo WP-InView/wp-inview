@@ -78,29 +78,11 @@ final class WP_InView_Schema {
 	private function __construct() {
 	}
 
-/**
- * Flush all cache layers.
- * Called after settings update.
- */
 	public static function flush_cache(): void {
-		// Clear static cache
-		self::$cache = null;
+		self::$cache_registry = null;
+		self::$cache_ui       = null;
+		self::$cache_defaults = null;
+		self::$cache_package  = null;
 
-		// Clear transient cache (all versions for safety)
-		global $wpdb;
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
-				$wpdb->esc_like('_transient_' . self::CACHE_KEY) . '%'
-			)
-		);
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
-				$wpdb->esc_like('_transient_timeout_' . self::CACHE_KEY) . '%'
-			)
-		);
-		delete_transient('wp_inview_globals_v1');
-		delete_transient(self::CACHE_KEY . '_' . self::CACHE_VERSION);
 	}
 }

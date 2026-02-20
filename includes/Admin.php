@@ -85,7 +85,6 @@ final class WP_InView_Admin {
 				'chips'    => ['file' => 'chips.js', 'deps' => ['wp-inview-admin-core']],
 				'duration' => ['file' => 'duration.js', 'deps' => ['wp-inview-admin-core']],
 				'switches' => ['file' => 'switches.js', 'deps' => ['wp-inview-admin-core']],
-				'utils'    => ['file' => 'utils.js', 'deps' => ['wp-inview-admin-core']],
 				'preview'  => ['file' => 'preview.js', 'deps' => ['wp-inview-admin-core']],
 			],
 			'cascade'    => [

@@ -46,7 +46,7 @@
 
   <h2 class="wp-inview-card__title"><?php echo esc_html($title); ?> </h2>
   <p class="wp-inview-card__desc">
-    <?php echo esc_html__($desc); ?>
+    <?php echo esc_html($desc); ?>
   </p>
 
   <!-- Enable Toggle -->

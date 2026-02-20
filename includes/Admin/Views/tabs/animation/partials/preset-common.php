@@ -82,6 +82,26 @@ $render_label_help = static function (string $label, string $help): void {?>
 	$easing_val = ($easing !== '') ? $easing : (string) ($ea_ui['placeholder'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)');
 ?>
 
+
+<!-- Duration + Delay -->
+
+<div class="wp-inview-field">
+  <div><?php $render_label_help($du_label, $du_help); ?></div>
+  <div>
+    <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($du_ui); ?>
+      name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][duration]"); ?>"
+      value="<?php echo esc_attr((string) $duration); ?>" />
+  </div>
+</div>
+<div class="wp-inview-field">
+  <div><?php $render_label_help($de_label, $de_help); ?></div>
+  <div>
+    <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($de_ui); ?>
+      name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][delay]"); ?>"
+      value="<?php echo esc_attr((string) $delay); ?>" />
+  </div>
+</div>
+
 <!-- Opacity -->
 <div class="wp-inview-field">
   <div><?php $render_label_help($op_label, $op_help); ?></div>
@@ -101,27 +121,6 @@ $render_label_help = static function (string $label, string $help): void {?>
     </div>
   </div>
 </div>
-
-<!-- Duration + Delay -->
-<div class="wp-inview-row">
-  <div class="wp-inview-field">
-    <div><?php $render_label_help($du_label, $du_help); ?></div>
-    <div>
-      <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($du_ui); ?>
-        name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][duration]"); ?>"
-        value="<?php echo esc_attr((string) $duration); ?>" />
-    </div>
-  </div>
-  <div class="wp-inview-field">
-    <div><?php $render_label_help($de_label, $de_help); ?></div>
-    <div>
-      <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($de_ui); ?>
-        name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][delay]"); ?>"
-        value="<?php echo esc_attr((string) $delay); ?>" />
-    </div>
-  </div>
-</div>
-
 <!-- Easing -->
 <div class="wp-inview-field">
   <div><?php $render_label_help($ea_label, $ea_help); ?></div>

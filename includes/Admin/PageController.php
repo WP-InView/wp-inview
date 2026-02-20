@@ -86,6 +86,10 @@ final class WP_InView_Admin_PageController {
 				'label'  => 'Page transition',
 				'render' => [WP_InView_Admin_Tab_PageTransition::class, 'render'],
 			],
+			'settings'   => [
+				'label'  => 'Settings',
+				'render' => [WP_InView_Admin_Tab_Settings::class, 'render'],
+			],
 		];
 	}
 }

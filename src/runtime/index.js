@@ -10,21 +10,20 @@ import { initPageTransitions } from "./page-transition.js"; // <<< ADDED THIS LI
 
 (function boot() {
 	if (isBlockedContext()) return;
-	if (prefersReducedMotion()) return;
+	if (prefersReducedMotion()) {
+		document.documentElement.setAttribute("data-wp-inview-disabled", "1");
+		return;
+	}
+	initPageTransitions();
 
 	const globals = window.WP_INVIEW_GLOBALS || {};
-
-	// Contract guard + backward compatibility:
-	// Runtime expects globals.animation.* but older builds exposed settings.animation.*
-	if (!globals.animation && globals.settings?.animation) {
-		globals.animation = globals.settings.animation;
-	}
-	if (!globals.transition && globals.settings?.transition) {
-		globals.transition = globals.settings.transition;
-	}
-
 	const debug = globals?.debug === true;
+	const enabled = globals?.animation?.settings.enabled !== false;
 
+	if (!enabled) {
+		document.documentElement.setAttribute("data-wp-inview-disabled", "1");
+		return;
+	}
 	const logWarn = (msg, meta) => {
 		if (!debug) return;
 		// eslint-disable-next-line no-console
@@ -87,7 +86,4 @@ import { initPageTransitions } from "./page-transition.js"; // <<< ADDED THIS LI
 	requestAnimationFrame(() => {
 		initObservers(items);
 	});
-
-	// <<< ADDED: Initialize page transitions (tylko ta linia!)
-	initPageTransitions();
 })();

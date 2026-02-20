@@ -284,17 +284,25 @@ trait WP_InView_Schema_Normalize {
 	}
 
 	public static function normalize_settings(array $src): array {
+
 		$defaults = self::defaults();
 
-		// Base output = defaults (single source of truth)
+// Base output = defaults (single source of truth)
 		$out = is_array($defaults) ? $defaults : [];
 
-		// Force current schema version
+// Force current schema version
 		$out['schemaVersion'] = (int) self::SCHEMA_VERSION;
 
-		// Hard safety in case defaults were modified/partial
+// Hard safety in case defaults were modified/partial
 		if (! isset($out['animation']) || ! is_array($out['animation'])) {
-			$out['animation'] = ['presets' => [], 'cascade' => []];
+			$out['animation'] = [
+				'settings' => [],
+				'presets'  => [],
+				'cascade'  => [],
+			];
+		}
+		if (! isset($out['animation']['settings']) || ! is_array($out['animation']['settings'])) {
+			$out['animation']['settings'] = [];
 		}
 		if (! isset($out['animation']['presets']) || ! is_array($out['animation']['presets'])) {
 			$out['animation']['presets'] = [];
@@ -305,6 +313,30 @@ trait WP_InView_Schema_Normalize {
 		if (! isset($out['pageTransition']) || ! is_array($out['pageTransition'])) {
 			$out['pageTransition'] = [];
 		}
+
+// --------------------------
+// Animation Settings (global)
+// --------------------------
+		$animSrc = $src['animation'] ?? [];
+		$animSrc = is_array($animSrc) ? $animSrc : [];
+
+		$animSettingsSrc = $animSrc['settings'] ?? [];
+		$animSettingsSrc = is_array($animSettingsSrc) ? $animSettingsSrc : [];
+
+		$animDefaults       = is_array($defaults['animation']['settings'] ?? null) ? $defaults['animation']['settings'] : [];
+		$animEnabledDefault = (bool) ($animDefaults['enabled'] ?? true);
+
+// Checkbox pattern: '1' or '0'. If missing, keep default.
+		$animEnabledRaw = $animSettingsSrc['enabled'] ?? null;
+
+		if ($animEnabledRaw === null) {
+			$animEnabled = $animEnabledDefault;
+		} else {
+			$animEnabled = ((string) $animEnabledRaw === '1');
+		}
+
+// Set only the key, do not overwrite whole settings array (future-proof)
+		$out['animation']['settings']['enabled'] = $animEnabled;
 
 		// -------------------------
 		// Presets

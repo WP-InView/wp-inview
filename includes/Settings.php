@@ -89,7 +89,16 @@ final class WP_InView_Settings {
 			}
 
 			$defaults = (array) WP_InView_Schema::defaults();
-			$merged   = self::deep_merge($defaults, $posted);
+
+// 1) current saved option
+			$current = get_option(self::OPTION_KEY, []);
+			$current = is_array($current) ? $current : [];
+
+// 2) normalize current by defaults (fills missing keys, but keeps saved values)
+			$base = self::deep_merge($defaults, $current);
+
+// 3) overlay posted values onto base (only changes what was submitted)
+			$merged = self::deep_merge($base, $posted);
 
 			if (WP_InView_Debug::enabled()) {
 				update_option(self::DEBUG_OPT_SANITIZE, $merged, false);

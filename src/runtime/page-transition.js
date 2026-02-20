@@ -7,7 +7,8 @@ const STORAGE_KEY = "wp_inview_page_transition_v1";
 const OVERLAY_ID = "wp-inview-pt-overlay";
 const PRE_CLASS = "wp-inview-pt-pre";
 
-const VARIANT_CLASSES = ["wp-inview-pt-fade", "wp-inview-pt-curtain"];
+const VARIANT_CLASSES = ["wp-inview-pt-fade", "wp-inview-pt-curtain", "wp-inview-pt-blur"];
+
 const DIRECTION_CLASSES = ["wp-inview-pt-from-left", "wp-inview-pt-from-right", "wp-inview-pt-from-top", "wp-inview-pt-from-bottom"];
 const STATE_CLASSES = ["wp-inview-pt-out", "wp-inview-pt-in", "wp-inview-pt-active"];
 
@@ -84,6 +85,7 @@ export class PageTransitionEngine {
 		o.style.setProperty("--wp-inview-pt-easing", cfg.easing || "cubic-bezier(0.22, 1, 0.36, 1)");
 		o.style.setProperty("--wp-inview-pt-color", cfg.overlayColor || "#ffffff");
 		o.style.setProperty("--wp-inview-pt-opacity", String(cfg.overlayOpacity ?? 1));
+		o.style.setProperty("--wp-inview-pt-blur", `${cfg.blurAmount ?? 10}px`);
 	}
 
 	getActiveVariant() {
@@ -257,6 +259,46 @@ export class PageTransitionEngine {
 		for (const el of this.targets) {
 			el.style.transition = "";
 			el.style.opacity = "";
+		}
+	}
+	async introBlur(state, duration) {
+		const blurAmount = state.blurAmount ?? 10;
+		const easing = state.easing || "cubic-bezier(0.22, 1, 0.36, 1)";
+
+		// Start content hidden + blurred (matching end of outro)
+		for (const el of this.targets) {
+			el.style.transition = "none";
+			el.style.opacity = "0";
+			el.style.filter = `blur(${blurAmount}px)`;
+			el.style.willChange = "filter, opacity";
+		}
+
+		// Overlay covering, then we reveal content while overlay goes away
+		this.unlockBody();
+		this.setState("out");
+
+		await raf();
+		await raf();
+
+		// Animate content back
+		for (const el of this.targets) {
+			el.style.transition = `filter ${duration}ms ${easing}, opacity ${duration}ms ${easing}`;
+			el.style.opacity = "1";
+			el.style.filter = "blur(0px)";
+		}
+
+		// Overlay exits
+		this.setState("in");
+
+		await wait(duration);
+
+		// Cleanup
+		this.clearAll();
+		for (const el of this.targets) {
+			el.style.transition = "";
+			el.style.opacity = "";
+			el.style.filter = "";
+			el.style.willChange = "";
 		}
 	}
 

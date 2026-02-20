@@ -16,6 +16,10 @@ trait WP_InView_Schema_UI {
 
 		self::$cache_ui = [
 			'animation'      => [
+				'info'     => [
+					'title' => "Animation dashboard",
+
+				],
 				'fields'   => [
 					'once'          => [
 						'label' => 'Animate once',
@@ -353,7 +357,7 @@ trait WP_InView_Schema_UI {
 						'label' => 'Blur amount',
 						'help'  => 'Blur intensity in pixels (for blur variant).',
 						'min'   => 0,
-						'max'   => 50,
+						'max'   => 500,
 						'step'  => 1,
 						'unit'  => 'px',
 					],
@@ -387,7 +391,6 @@ trait WP_InView_Schema_UI {
 				'colors'  => [
 					['label' => 'White', 'value' => '#ffffff'],
 					['label' => 'Black', 'value' => '#000000'],
-					['label' => 'Brand primary', 'value' => 'var(--wp--preset--color--primary, #3858e9)'],
 					['label' => 'Custom…', 'value' => 'custom'],
 				],
 

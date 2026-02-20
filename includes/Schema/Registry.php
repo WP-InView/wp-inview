@@ -118,7 +118,7 @@ trait WP_InView_Schema_Registry {
 			'fade'    => [
 				'label'       => 'Fade',
 				'description' => 'Smooth fade through custom color to white',
-				'available'   => true, // v1: READY
+				'available'   => true,
 				'version'     => '1.0',
 				'order'       => 10,
 				'fields'      => [
@@ -131,17 +131,16 @@ trait WP_InView_Schema_Registry {
 
 			'blur'    => [
 				'label'       => 'Blur',
-				'description' => 'Blur content while fading (Coming in v1.1)',
-				'available'   => false, // v1: COMING SOON
-				'comingSoon'  => true,
-				'version'     => null,
+				'description' => 'Fades through overlay color while blurring the page content.',
+				'available'   => true,
+				'version'     => '1.2',
 				'order'       => 20,
 				'fields'      => [
 					'duration'       => ['type' => 'int', 'default' => 500],
 					'easing'         => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
 					'blurAmount'     => ['type' => 'int', 'default' => 10],
 					'overlayColor'   => ['type' => 'string', 'default' => '#ffffff'],
-					'overlayOpacity' => ['type' => 'float', 'default' => 0.8],
+					'overlayOpacity' => ['type' => 'float', 'default' => 1],
 				],
 			],
 

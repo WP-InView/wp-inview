@@ -131,6 +131,7 @@ final class WP_InView_Admin_Tab_Animation {
 		//$ui_maskDirection = self::get_ui_num($anim_fields, 'ui_maskFeather');
 
 		$ctx = [
+			'settings'       => $settings,
 			'keys'           => $keys,
 			'presets'        => $presets,
 			'ui'             => $ui,

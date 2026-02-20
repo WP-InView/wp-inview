@@ -27,17 +27,17 @@
 	$reset_url = (string) ($ctx['reset_url'] ?? '');
 ?>
 
-<div class="wp-inview-card-wrap">
-  <div class="">
-    <div>
-      <h2 class="wp-inview-card__title">Cascade</h2>
-      <p class="wp-inview-card__desc">
-        Cascade staggers child animations. Enable Cascade per-block in the sidebar, global settings define which
-        children are affected.
-      </p>
-    </div>
-  </div>
 
+<div class="">
+  <div class="wp-inview-card-wrap">
+    <h2 class="wp-inview-card__title">Cascade</h2>
+    <p class="wp-inview-card__desc">
+      Cascade staggers child animations. Enable Cascade per-block in the sidebar, global settings define which
+      children are affected.
+    </p>
+  </div>
+</div>
+<div class="wp-inview-card">
   <div class="wp-inview-row">
     <div class="wp-inview-field">
       <div>
@@ -97,8 +97,7 @@
       </div>
     </div>
   </div>
-
-  <?php if ($reset_url !== ''): ?>
-  <p><a href="<?php echo esc_url($reset_url); ?>">Reset settings to defaults</a></p>
-  <?php endif; ?>
 </div>
+<?php if ($reset_url !== ''): ?>
+<p><a href="<?php echo esc_url($reset_url); ?>">Reset settings to defaults</a></p>
+<?php endif; ?>

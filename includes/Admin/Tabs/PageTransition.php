@@ -40,21 +40,44 @@ final class WP_InView_Admin_Tab_PageTransition {
 
 	public static function render(): void {
 		$settings = self::safe_settings();
-		$pt       = isset($settings['pageTransition']) && is_array($settings['pageTransition'])
+
+		$pt = isset($settings['pageTransition']) && is_array($settings['pageTransition'])
 			? $settings['pageTransition']
 			: [];
 
-		$enabled       = $pt['enabled'] ?? false;
-		$activeVariant = $pt['activeVariant'] ?? 'fade';
-		$variants      = isset($pt['variants']) && is_array($pt['variants']) ? $pt['variants'] : [];
-
 		$registry = WP_InView_Schema::page_transition_registry();
 		$registry = is_array($registry) ? $registry : [];
+
+		// Defaults as safety net (registry-driven)
+		$defaults   = WP_InView_Schema::defaults();
+		$ptDefaults = is_array($defaults['pageTransition'] ?? null) ? $defaults['pageTransition'] : [];
+
+		// Enabled: strict checkbox semantics (prefer stored value, fallback default)
+		$enabled = isset($pt['enabled'])
+			? (bool) $pt['enabled']
+			: (bool) ($ptDefaults['enabled'] ?? false);
+
+		// Active variant: fallback to default, then to first registry key
+		$activeVariant = isset($pt['activeVariant']) && is_string($pt['activeVariant']) && $pt['activeVariant'] !== ''
+			? (string) $pt['activeVariant']
+			: (string) ($ptDefaults['activeVariant'] ?? 'fade');
+
+		$variants = isset($pt['variants']) && is_array($pt['variants']) ? $pt['variants'] : [];
+
+		// Ensure all registry variants exist in ctx (important right after adding new variants like blur)
+		foreach ($registry as $k => $_def) {
+			$k = (string) $k;
+			if (! isset($variants[$k]) || ! is_array($variants[$k])) {
+				// fallback from defaults if present, else empty
+				$variants[$k] = is_array(($ptDefaults['variants'][$k] ?? null)) ? $ptDefaults['variants'][$k] : [];
+			}
+		}
 
 		$ui    = self::safe_schema_ui();
 		$pt_ui = is_array($ui['pageTransition'] ?? null) ? $ui['pageTransition'] : [];
 
 		$ctx = [
+			'settings'      => $settings, // future-proof, header may want it
 			'enabled'       => $enabled,
 			'activeVariant' => $activeVariant,
 			'variants'      => $variants,

@@ -181,11 +181,12 @@ export class PageTransitionEngine {
 
 		const payload = {
 			ts: now(),
-			variant: variantKey,
+			variant: key,
 			duration,
 			easing: cfg.easing || "cubic-bezier(0.22, 1, 0.36, 1)",
 			overlayColor: cfg.overlayColor || "#ffffff",
 			overlayOpacity: cfg.overlayOpacity ?? 1,
+			blurAmount: cfg.blurAmount ?? 10,
 		};
 
 		if (variantKey === "curtain") {
@@ -196,6 +197,37 @@ export class PageTransitionEngine {
 			// Paint off-screen position first, then animate in
 			await raf();
 			await raf();
+		}
+		if (key === "blur") {
+			const blurAmount = cfg.blurAmount ?? 10;
+
+			this.setVariant(key);
+
+			// Prepare target animation
+			for (const el of this.targets) {
+				el.style.transition = `filter ${duration}ms ${cfg.easing || "cubic-bezier(0.22, 1, 0.36, 1)"}, opacity ${duration}ms ${cfg.easing || "cubic-bezier(0.22, 1, 0.36, 1)"}`;
+				el.style.willChange = "filter, opacity";
+			}
+
+			// Ensure starting state is committed
+			void this.overlay.offsetHeight;
+			await raf();
+
+			// Animate overlay + blur content
+			this.setState("out");
+			for (const el of this.targets) {
+				el.style.filter = `blur(${blurAmount}px)`;
+				el.style.opacity = "0";
+			}
+
+			await wait(duration);
+
+			try {
+				sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+			} catch (_) {}
+
+			location.href = url;
+			return;
 		}
 
 		this.overlay.classList.add("active", "out");
@@ -228,10 +260,12 @@ export class PageTransitionEngine {
 		this.applyOverlayCssVars(state, duration);
 		this.setVariantClass(variantKey);
 
-		if (variantKey === "curtain") {
-			await this.runIntroCurtain(state, duration);
+		if (key === "curtain") {
+			await this.introCurtain(state, duration);
+		} else if (key === "blur") {
+			await this.introBlur(state, duration);
 		} else {
-			await this.runIntroFade(state, duration);
+			await this.introFade(state, duration);
 		}
 	}
 

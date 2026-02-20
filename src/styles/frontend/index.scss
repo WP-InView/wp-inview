@@ -10,3 +10,10 @@
 @import "presets/zoom";
 @import "presets/blur";
 @import "presets/mask";
+
+html[data-wp-inview-disabled="1"] .wp-inview {
+	opacity: 1 !important;
+	transform: none !important;
+	filter: none !important;
+	clip-path: none !important;
+}

@@ -65,6 +65,8 @@ $defaults_pres = is_array($defaults_pres) ? $defaults_pres : [];
 
 // Alias used by some partials
 $ui_fields = is_array($anim_ui['fields'] ?? null) ? $anim_ui['fields'] : [];
+$__p       = $partials_dir . 'tab-header.php';
+if (file_exists($__p)) {require $__p;}
 
 // Render preset cards
 foreach ($keys as $preset_key_raw) {
@@ -174,6 +176,7 @@ foreach ($keys as $preset_key_raw) {
 		: (int) ($defaults_preset['maskInset'] ?? 20);
 
 	//Partials
+
 	$__p = $partials_dir . 'preset-card-open.php';
 	if (file_exists($__p)) {require $__p;}
 

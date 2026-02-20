@@ -70,7 +70,7 @@
       <?php echo esc_html($direction_ui['label'] ?? 'Enter from'); ?>
     </div>
     <p class="wp-inview-field__help">
-      The curtain slides in from this side, then exits in the opposite direction.
+      The curtain slides in from this side.
     </p>
   </div>
   <div data-wp-inview-chip-group="curtain-direction">
@@ -80,99 +80,100 @@
       value="<?php echo esc_attr($direction); ?>" />
   </div>
 </div>
-
-<!-- Duration -->
-<div class="wp-inview-field">
-  <div>
-    <div class="wp-inview-field__label">
-      <?php echo esc_html($duration_ui['label'] ?? 'Duration'); ?>
+<div class="wp-inview-row wp-inview-card__content">
+  <!-- Duration -->
+  <div class="wp-inview-field">
+    <div>
+      <div class="wp-inview-field__label">
+        <?php echo esc_html($duration_ui['label'] ?? 'Duration'); ?>
+      </div>
+      <p class="wp-inview-field__help">
+        <?php echo esc_html($duration_ui['help'] ?? 'Transition time in milliseconds. Recommended: 500–700ms'); ?>
+      </p>
     </div>
-    <p class="wp-inview-field__help">
-      <?php echo esc_html($duration_ui['help'] ?? 'Transition time in milliseconds. Recommended: 500–700ms'); ?>
-    </p>
-  </div>
-  <div>
-    <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($duration_ui); ?>
-      name="<?php echo esc_attr("wp_inview_settings[pageTransition][variants][$variant_key][duration]"); ?>"
-      value="<?php echo esc_attr((string) $duration); ?>" />
-  </div>
-</div>
-
-<!-- Easing -->
-<div class="wp-inview-field">
-  <div>
-    <div class="wp-inview-field__label">
-      <?php echo esc_html($easing_ui['label'] ?? 'Easing'); ?>
+    <div>
+      <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($duration_ui); ?>
+        name="<?php echo esc_attr("wp_inview_settings[pageTransition][variants][$variant_key][duration]"); ?>"
+        value="<?php echo esc_attr((string) $duration); ?>" />
     </div>
-    <p class="wp-inview-field__help">
-      <?php echo esc_html($easing_ui['help'] ?? 'Animation timing function.'); ?>
-    </p>
   </div>
-  <div data-wp-inview-chip-group="easing-curtain">
-    <?php WP_InView_Admin_ViewHelpers::chips_list($easing_chips, 'data-value', ''); ?>
 
-    <input type="hidden" data-wp-inview-value="1"
-      name="<?php echo esc_attr("wp_inview_settings[pageTransition][variants][$variant_key][easing]"); ?>"
-      value="<?php echo esc_attr($easing); ?>" />
+  <!-- Easing -->
+  <div class="wp-inview-field">
+    <div>
+      <div class="wp-inview-field__label">
+        <?php echo esc_html($easing_ui['label'] ?? 'Easing'); ?>
+      </div>
+      <p class="wp-inview-field__help">
+        <?php echo esc_html($easing_ui['help'] ?? 'Animation timing function.'); ?>
+      </p>
+    </div>
+    <div data-wp-inview-chip-group="easing-curtain">
+      <?php WP_InView_Admin_ViewHelpers::chips_list($easing_chips, 'data-value', ''); ?>
 
-    <div class="wp-inview-row wp-inview-hidden" data-wp-inview-custom-wrap="1">
-      <div class="wp-inview-field">
-        <div>
-          <div class="wp-inview-field__label">Custom easing</div>
-          <p class="wp-inview-field__help">
-            CSS cubic-bezier, e.g. <code>cubic-bezier(0.22, 1, 0.36, 1)</code>
-          </p>
-        </div>
-        <div>
-          <input type="text" data-wp-inview-custom-input="1" value="<?php echo esc_attr($easing); ?>"
-            placeholder="<?php echo esc_attr($easing_ui['placeholder'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)'); ?>"
-            maxlength="<?php echo esc_attr((string) ($easing_ui['maxLen'] ?? 120)); ?>" />
+      <input type="hidden" data-wp-inview-value="1"
+        name="<?php echo esc_attr("wp_inview_settings[pageTransition][variants][$variant_key][easing]"); ?>"
+        value="<?php echo esc_attr($easing); ?>" />
+
+      <div class="wp-inview-row wp-inview-hidden" data-wp-inview-custom-wrap="1">
+        <div class="wp-inview-field">
+          <div>
+            <div class="wp-inview-field__label">Custom easing</div>
+            <p class="wp-inview-field__help">
+              CSS cubic-bezier, e.g. <code>cubic-bezier(0.22, 1, 0.36, 1)</code>
+            </p>
+          </div>
+          <div>
+            <input type="text" data-wp-inview-custom-input="1" value="<?php echo esc_attr($easing); ?>"
+              placeholder="<?php echo esc_attr($easing_ui['placeholder'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)'); ?>"
+              maxlength="<?php echo esc_attr((string) ($easing_ui['maxLen'] ?? 120)); ?>" />
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 
-<!-- Curtain Color -->
-<div class="wp-inview-field">
-  <div>
-    <div class="wp-inview-field__label">
-      <?php echo esc_html($color_ui['label'] ?? 'Curtain color'); ?>
-    </div>
-    <p class="wp-inview-field__help">
-      Color of the curtain overlay.
-    </p>
-  </div>
-  <div data-wp-inview-chip-group="color-curtain">
-
-    <div class="wp-inview-chips">
-      <?php WP_InView_Admin_ViewHelpers::chips_list($color_chips, 'data-value', ''); ?>
-
-      <!-- Custom chip with color swatch -->
-      <div class="wp-inview-chip <?php echo $color_is_custom ? 'is-active' : ''; ?>" data-value="custom"
-        data-wp-inview-color-chip="1">
-        <span class="wp-inview-chip__dot" aria-hidden="true"></span>
-        <span class="wp-inview-chip__label">Custom</span>
-        <span class="wp-inview-chip__color-swatch" style="background: <?php echo esc_attr($color_picker_value); ?>"
-          aria-hidden="true"></span>
+  <!-- Curtain Color -->
+  <div class="wp-inview-field">
+    <div>
+      <div class="wp-inview-field__label">
+        <?php echo esc_html($color_ui['label'] ?? 'Curtain color'); ?>
       </div>
+      <p class="wp-inview-field__help">
+        Color of the curtain overlay.
+      </p>
     </div>
+    <div data-wp-inview-chip-group="color-curtain">
 
-    <input type="hidden" data-wp-inview-value="1"
-      name="<?php echo esc_attr("wp_inview_settings[pageTransition][variants][$variant_key][overlayColor]"); ?>"
-      value="<?php echo esc_attr($overlayColor); ?>" />
+      <div class="wp-inview-chips">
+        <?php WP_InView_Admin_ViewHelpers::chips_list($color_chips, 'data-value', ''); ?>
 
-    <div class="wp-inview-row wp-inview-hidden" data-wp-inview-custom-wrap="1">
-      <div class="wp-inview-field">
-        <div>
-          <div class="wp-inview-field__label">Custom color</div>
-        </div>
-        <div>
-          <input type="color" data-wp-inview-custom-input="1" data-wp-inview-color-input="1"
-            value="<?php echo esc_attr($color_picker_value); ?>" />
+        <!-- Custom chip with color swatch -->
+        <div class="wp-inview-chip <?php echo $color_is_custom ? 'is-active' : ''; ?>" data-value="custom"
+          data-wp-inview-color-chip="1">
+          <span class="wp-inview-chip__dot" aria-hidden="true"></span>
+          <span class="wp-inview-chip__label">Custom</span>
+          <span class="wp-inview-chip__color-swatch" style="background: <?php echo esc_attr($color_picker_value); ?>"
+            aria-hidden="true"></span>
         </div>
       </div>
-    </div>
 
+      <input type="hidden" data-wp-inview-value="1"
+        name="<?php echo esc_attr("wp_inview_settings[pageTransition][variants][$variant_key][overlayColor]"); ?>"
+        value="<?php echo esc_attr($overlayColor); ?>" />
+
+      <div class="wp-inview-row wp-inview-hidden" data-wp-inview-custom-wrap="1">
+        <div class="wp-inview-field">
+          <div>
+            <div class="wp-inview-field__label">Custom color</div>
+          </div>
+          <div>
+            <input type="color" data-wp-inview-custom-input="1" data-wp-inview-color-input="1"
+              value="<?php echo esc_attr($color_picker_value); ?>" />
+          </div>
+        </div>
+      </div>
+
+    </div>
   </div>
 </div>

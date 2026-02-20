@@ -19,8 +19,11 @@ trait WP_InView_Schema_Defaults {
 			'schemaVersion'  => (int) self::SCHEMA_VERSION,
 
 			'animation'      => [
-				'presets' => [],
-				'cascade' => [
+				'settings' => [
+					'enabled' => true,
+				],
+				'presets'  => [],
+				'cascade'  => [
 					'mode'     => 'useDelay',
 					'step'     => 120,
 					'limit'    => 12,

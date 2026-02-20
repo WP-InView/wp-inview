@@ -91,7 +91,7 @@
 .wp-inview-admin__tabs {
 	display: flex;
 	justify-content: flex-end;
-	gap: 8px;
+	/*gap: 8px;*/
 	flex-wrap: wrap;
 	margin: 12px 0 18px;
 }
@@ -99,9 +99,9 @@
 .wp-inview-admin__tab {
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
-	padding: 8px 12px;
-	border-radius: 999px;
+	padding: 16px 24px;
+	font-size: 1rem;
+	/*border-radius: 999px;*/
 	text-decoration: none;
 	color: var(--wp-inview-link);
 	background: rgba(255, 255, 255, 0.06);
@@ -115,13 +115,12 @@
 .wp-inview-admin__tab:hover {
 	background: rgba(255, 255, 255, 0.1);
 	border-color: rgba(255, 255, 255, 0.16);
-	transform: translateY(-1px);
 }
 
 .wp-inview-admin__tab.is-active {
 	pointer-events: none;
-	background: rgba(255, 255, 255, 0.14);
-	border-color: rgba(255, 255, 255, 0.22);
+	background: rgba(72, 187, 120, 0.15);
+	border-color: rgba(72, 187, 120, 0.45);
 	color: var(--wp-inview-muted);
 }
 
@@ -131,13 +130,13 @@
 }
 .wp-inview-card-wrap {
 	border-radius: var(--wp-inview-radius);
-	padding: 1.5rem;
+	padding: 1.5rem 3.5rem;
 }
 
 .wp-inview-card {
 	background: rgba(255, 255, 255, 0.06);
 	box-shadow: 0 0px 8px rgba(0, 0, 0, 0.25);
-	padding: 2.5rem;
+	padding: 2.5rem 3.5rem;
 }
 
 .wp-inview-card--close .wp-inview-card__content {
@@ -149,6 +148,7 @@
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 12px;
+	padding-bottom: 2.5rem;
 }
 
 .wp-inview-card__title {
@@ -183,6 +183,11 @@
 	border-radius: var(--wp-inview-radius-sm);
 	background: rgba(255, 255, 255, 0.04);
 	border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wp-inview-field.bg--transparent {
+	background: transparent;
+	border-color: transparent;
 }
 
 @media (max-width: 900px) {

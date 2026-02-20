@@ -30,36 +30,38 @@
 	];
 	}
 ?>
-<div>
-  <!-- Global Settings -->
-  <div class="wp-inview-card-wrap">
-    <h2 class="wp-inview-card__title">Page Transition</h2>
-    <p class="wp-inview-card__desc">
-      Smooth animated transitions between pages. Your visitors will experience seamless navigation
-      similar to modern single-page applications.
-    </p>
 
-    <!-- Enable Toggle -->
-    <div class="wp-inview-row">
-      <div class="wp-inview-field">
-        <div>
-          <div class="wp-inview-field__label">Enable page transitions</div>
-          <p class="wp-inview-field__help">Turn on smooth transitions across your entire site.</p>
-        </div>
-        <div>
-          <label class="wp-inview-switch">
-            <input type="checkbox" name="wp_inview_settings[pageTransition][enabled]" value="1"
-              <?php checked($enabled, true); ?> />
-            <span class="wp-inview-switch__control" aria-hidden="true"></span>
-            <span class="wp-inview-switch__text"><?php echo $enabled ? 'On' : 'Off'; ?></span>
-          </label>
-        </div>
+<!-- Global Settings -->
+<div class="wp-inview-card-wrap">
+  <h2 class="wp-inview-card__title">Page Transition</h2>
+  <p class="wp-inview-card__desc">
+    Smooth animated transitions between pages. Your visitors will experience seamless navigation
+    similar to modern single-page applications.
+  </p>
+
+  <!-- Enable Toggle -->
+  <div class="wp-inview-row">
+    <div class="wp-inview-field bg--transparent">
+      <div>
+        <div class="wp-inview-field__label">Enable page transitions</div>
+        <p class="wp-inview-field__help">Turn on smooth transitions across your entire site.</p>
+      </div>
+      <div>
+        <label class="wp-inview-switch">
+          <input type="hidden" name="wp_inview_settings[pageTransition][enabled]" value="0" />
+          <input type="checkbox" name="wp_inview_settings[pageTransition][enabled]" value="1"
+            <?php checked($enabled, true); ?> />
+          <span class="wp-inview-switch__control" aria-hidden="true"></span>
+          <span class="wp-inview-switch__text"><?php echo $enabled ? 'On' : 'Off'; ?></span>
+        </label>
       </div>
     </div>
+  </div>
 
+  <div class="wp-inview-row">
     <!-- Variant Selection -->
     <?php if (count($variant_chips) > 1): ?>
-    <div class="wp-inview-field">
+    <div class="wp-inview-field bg--transparent">
       <div>
         <div class="wp-inview-field__label">Transition effect</div>
         <p class="wp-inview-field__help">Choose the animation style for page transitions.</p>
@@ -74,46 +76,47 @@
     <input type="hidden" name="wp_inview_settings[pageTransition][activeVariant]" value="fade" />
     <?php endif; ?>
   </div>
-
-
-
-  <!-- Variant Configuration Cards -->
-  <?php foreach ($available_variants as $variant_key => $variant_def):
-  		$variant_data = $variants[$variant_key] ?? [];
-  		$is_active    = ($variant_key === $activeVariant);
-  ?>
-  <div class="wp-inview-card wp-inview-variant-config" data-variant="<?php echo esc_attr($variant_key); ?>">
-
-    <h3 class="wp-inview-card__title">
-      <?php echo esc_html($variant_def['label'] ?? ucfirst($variant_key)); ?> Settings
-    </h3>
-
-    <?php if (! empty($variant_def['description'])): ?>
-    <p class="wp-inview-card__desc">
-      <?php echo esc_html($variant_def['description']); ?>
-    </p>
-    <?php endif; ?>
-
-    <?php
-    	$variant_ctx = [
-    		'variant_key'  => $variant_key,
-    		'variant_data' => $variant_data,
-    		'variant_def'  => $variant_def,
-    		'fields_ui'    => $fields_ui,
-    		'easing_rows'  => $ui['easing'] ?? [],
-    		'colors_rows'  => $ui['colors'] ?? [],
-    		'opacity_rows' => $ui['opacity'] ?? [],
-    	];
-
-    	$partial_path = WP_InView_Helpers::path("includes/Admin/Views/tabs/page-transition/partials/variant-{$variant_key}.php");
-
-    	if (file_exists($partial_path)) {
-    		require $partial_path;
-    	} else {
-    		require WP_InView_Helpers::path('includes/Admin/Views/tabs/page-transition/partials/variant-common.php');
-    	}
-    ?>
-  </div>
-  <?php endforeach; ?>
-
 </div>
+
+
+
+<!-- Variant Configuration Cards -->
+<?php foreach ($available_variants as $variant_key => $variant_def):
+	$variant_data = $variants[$variant_key] ?? [];
+	$is_active    = ($variant_key === $activeVariant);
+?>
+<div class="wp-inview-card" data-variant="<?php echo esc_attr($variant_key); ?>">
+
+  <h3 class="wp-inview-card__title">
+    <?php echo esc_html($variant_def['label'] ?? ucfirst($variant_key)); ?> Settings
+  </h3>
+
+  <?php if (! empty($variant_def['description'])): ?>
+  <p class="wp-inview-card__desc">
+    <?php echo esc_html($variant_def['description']); ?>
+  </p>
+  <?php endif; ?>
+
+  <?php
+  	$variant_ctx = [
+  		'variant_key'  => $variant_key,
+  		'variant_data' => $variant_data,
+  		'variant_def'  => $variant_def,
+  		'fields_ui'    => $fields_ui,
+  		'easing_rows'  => $ui['easing'] ?? [],
+  		'colors_rows'  => $ui['colors'] ?? [],
+  		'opacity_rows' => $ui['opacity'] ?? [],
+  	];
+
+  	$partial_path = WP_InView_Helpers::path("includes/Admin/Views/tabs/page-transition/partials/variant-{$variant_key}.php");
+
+  	if (file_exists($partial_path)) {
+  		require $partial_path;
+  	}
+
+  	//else {
+  	//	require WP_InView_Helpers::path('includes/Admin/Views/tabs/page-transition/partials/variant-common.php');
+  	//}
+  ?>
+</div>
+<?php endforeach; ?>

@@ -16,6 +16,7 @@
 	--wp-inview-pt-easing: cubic-bezier(0.22, 1, 0.36, 1);
 	--wp-inview-pt-color: #ffffff;
 	--wp-inview-pt-opacity: 1;
+	--wp-inview-pt-blur: 10px;
 }
 
 #wp-inview-pt-overlay {
@@ -50,6 +51,42 @@
 
 #wp-inview-pt-overlay.wp-inview-pt-fade.wp-inview-pt-in {
 	opacity: 0;
+}
+/* ============================================
+   BLUR
+   Blur tła robi overlay (backdrop-filter).
+   Animujemy opacity + blur od 0 do wartości docelowej.
+   ============================================ */
+#wp-inview-pt-overlay.wp-inview-pt-blur {
+	background-color: var(--wp-inview-pt-color);
+
+	opacity: 0;
+
+	/* start: zero blur */
+	backdrop-filter: blur(0px);
+	-webkit-backdrop-filter: blur(0px);
+
+	transition:
+		opacity var(--wp-inview-pt-duration) var(--wp-inview-pt-easing),
+		background-color var(--wp-inview-pt-duration) var(--wp-inview-pt-easing),
+		backdrop-filter var(--wp-inview-pt-duration) var(--wp-inview-pt-easing),
+		-webkit-backdrop-filter var(--wp-inview-pt-duration) var(--wp-inview-pt-easing);
+}
+
+#wp-inview-pt-overlay.wp-inview-pt-blur.wp-inview-pt-out {
+	opacity: var(--wp-inview-pt-opacity);
+
+	/* outro: dojście do blur */
+	backdrop-filter: blur(var(--wp-inview-pt-blur, 10px));
+	-webkit-backdrop-filter: blur(var(--wp-inview-pt-blur, 10px));
+}
+
+#wp-inview-pt-overlay.wp-inview-pt-blur.wp-inview-pt-in {
+	opacity: 0;
+
+	/* intro: zejście do 0 */
+	backdrop-filter: blur(0px);
+	-webkit-backdrop-filter: blur(0px);
 }
 
 /* ============================================

@@ -27,6 +27,15 @@
 	$opacity_ui  = $fields_ui['overlayOpacity'] ?? [];
 	$blur_ui     = $fields_ui['blurAmount'] ?? [];
 
+	// Copy strings from Schema
+	$pt_copy       = is_array($variant_ctx['pt_copy'] ?? null) ? $variant_ctx['pt_copy'] : [];
+	$lbl_custom    = (string) ($pt_copy['customLabel']      ?? __('Custom', 'wp-inview'));
+	$lbl_c_easing  = (string) ($pt_copy['customEasing']     ?? __('Custom easing', 'wp-inview'));
+	$lbl_c_e_help  = (string) ($pt_copy['customEasingHelp'] ?? __('CSS cubic-bezier, e.g. cubic-bezier(0.22, 1, 0.36, 1)', 'wp-inview'));
+	$lbl_c_color   = (string) ($pt_copy['customColor']      ?? __('Custom color', 'wp-inview'));
+	$lbl_c_opacity = (string) ($pt_copy['customOpacity']    ?? __('Custom opacity', 'wp-inview'));
+	$lbl_c_op_help = (string) ($pt_copy['customOpacityHelp'] ?? __('Value between 0 (transparent) and 1 (solid).', 'wp-inview'));
+
 	// Build easing chips, presets only, Custom appended manually
 	$easing_chips = [];
 	foreach ($easing_rows as $row) {
@@ -38,7 +47,7 @@
 	}
 	$easing_chips[] = ['label' => $row['label'], 'value' => $row['value']];
 	}
-	$easing_chips[] = ['label' => 'Custom…', 'value' => 'custom'];
+	$easing_chips[] = ['label' => $lbl_custom . '…', 'value' => 'custom'];
 
 	// Build color chips, skip custom
 	$color_chips = [];
@@ -99,9 +108,9 @@
       <div class="wp-inview-row wp-inview-hidden" data-wp-inview-custom-wrap="1">
         <div class="wp-inview-field">
           <div>
-            <div class="wp-inview-field__label">Custom easing</div>
+            <div class="wp-inview-field__label"><?php echo esc_html($lbl_c_easing); ?></div>
             <p class="wp-inview-field__help">
-              CSS cubic-bezier, e.g. <code>cubic-bezier(0.22, 1, 0.36, 1)</code>
+              <?php echo esc_html($lbl_c_e_help); ?>
             </p>
           </div>
           <div>
@@ -142,7 +151,7 @@
         <div class="wp-inview-chip <?php echo $color_is_custom ? 'is-active' : ''; ?>" data-value="custom"
           data-wp-inview-color-chip="1">
           <span class="wp-inview-chip__dot" aria-hidden="true"></span>
-          <span class="wp-inview-chip__label">Custom</span>
+          <span class="wp-inview-chip__label"><?php echo esc_html($lbl_custom); ?></span>
           <span class="wp-inview-chip__color-swatch" style="background: <?php echo esc_attr($color_picker_value); ?>"
             aria-hidden="true"></span>
         </div>
@@ -155,7 +164,7 @@
       <div class="wp-inview-row wp-inview-hidden" data-wp-inview-custom-wrap="1">
         <div class="wp-inview-field">
           <div>
-            <div class="wp-inview-field__label">Custom color</div>
+            <div class="wp-inview-field__label"><?php echo esc_html($lbl_c_color); ?></div>
           </div>
           <div>
             <input type="color" data-wp-inview-custom-input="1" data-wp-inview-color-input="1"

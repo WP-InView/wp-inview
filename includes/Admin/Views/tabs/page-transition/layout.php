@@ -62,7 +62,10 @@
           <input type="checkbox" name="wp_inview_settings[pageTransition][enabled]" value="1"
             <?php checked($enabled, true); ?> />
           <span class="wp-inview-switch__control" aria-hidden="true"></span>
-          <span class="wp-inview-switch__text"><?php echo $enabled ? 'On' : 'Off'; ?></span>
+          <span class="wp-inview-switch__text"><?php echo esc_html($enabled
+                                               			? (string) ($info['switchOn'] ?? __('On', 'wp-inview'))
+                                               		: (string) ($info['switchOff'] ?? __('Off', 'wp-inview'))
+                                               ); ?></span>
         </label>
       </div>
     </div>
@@ -96,9 +99,9 @@
 	$is_active    = ($variant_key === $activeVariant);
 ?>
 <div class="wp-inview-card" data-variant="<?php echo esc_attr($variant_key); ?>">
-
+  <div class="wp-inview-card__head"></div>
   <h3 class="wp-inview-card__title">
-    <?php echo esc_html($variant_def['label'] ?? ucfirst($variant_key)); ?> Settings
+    <?php echo esc_html(($variant_def['label'] ?? ucfirst($variant_key))); ?>
   </h3>
 
   <?php if (! empty($variant_def['description'])): ?>
@@ -116,6 +119,7 @@
   		'easing_rows'  => $ui['easing'] ?? [],
   		'colors_rows'  => $ui['colors'] ?? [],
   		'opacity_rows' => $ui['opacity'] ?? [],
+  		'pt_copy'      => $ui['copy'] ?? [],
   	];
 
   	$partial_path = WP_InView_Helpers::path("includes/Admin/Views/tabs/page-transition/partials/variant-{$variant_key}.php");

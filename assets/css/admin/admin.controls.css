@@ -1,0 +1,229 @@
+/* assets/css/admin/admin.controls.css */
+
+.wp-inview-admin input[type="text"],
+.wp-inview-admin input[type="number"],
+.wp-inview-admin select {
+	/*width: min(160px, 100%);*/
+	height: 48px;
+	padding: 2px 16px;
+	border-radius: 10px;
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	background: rgba(255, 255, 255, 0.06);
+	color: var(--wp-inview-text);
+	outline: none;
+}
+
+.wp-inview-admin input[type="text"]::placeholder {
+	color: rgba(255, 255, 255, 0.45);
+}
+
+.wp-inview-admin input[type="text"]:focus,
+.wp-inview-admin input[type="number"]:focus,
+.wp-inview-admin select:focus {
+	border-color: rgba(255, 255, 255, 0.26);
+	box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08);
+}
+
+.wp-inview-field select:hover,
+.wp-inview-field select:focus {
+	color: var(--wp-inview-text);
+}
+
+.wp-inview-field option {
+	background: var(--wp-inview-bg);
+	color: var(--wp-inview-text);
+}
+
+/* Switch */
+.wp-inview-switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	position: relative;
+}
+
+.wp-inview-switch__control {
+	position: relative;
+	width: 46px;
+	height: 26px;
+	cursor: pointer;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.14);
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	transition:
+		background 0.15s ease,
+		border-color 0.15s ease;
+	flex: 0 0 auto;
+}
+.wp-inview-switch__control:hover {
+	background: rgba(255, 255, 255, 0.24);
+}
+.wp-inview-switch__control::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 3px;
+	width: 20px;
+	height: 20px;
+	transform: translateY(-50%);
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.92);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+	transition:
+		left 0.15s ease,
+		background 0.15s ease;
+}
+
+.wp-inview-switch input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.wp-inview-switch input:checked + .wp-inview-switch__control {
+	background: rgba(72, 187, 120, 0.28);
+	border-color: rgba(72, 187, 120, 0.45);
+}
+.wp-inview-switch input:checked + .wp-inview-switch__control:hover {
+	background: rgba(72, 187, 120, 0.48);
+}
+
+.wp-inview-switch input:checked + .wp-inview-switch__control::after {
+	left: 23px;
+}
+
+.wp-inview-switch__text {
+	font-size: 13px;
+	color: var(--wp-inview-muted);
+}
+
+/* Chips */
+.wp-inview-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+.wp-inview-chip {
+	display: inline-flex;
+	align-items: center;
+	height: 36px;
+	padding: 12px 18px;
+	font-size: 14px;
+	border-radius: 999px;
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	background: rgba(255, 255, 255, 0.06);
+	color: rgba(255, 255, 255, 0.86);
+	cursor: pointer;
+	user-select: none;
+	transition: all 0.175s ease;
+}
+
+.wp-inview-chip:hover {
+	background: rgba(255, 255, 255, 0.1);
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+.wp-inview-chip input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.wp-inview-chip.is-active {
+	pointer-events: none;
+	background: rgba(255, 255, 255, 0.14);
+	border-color: rgba(255, 255, 255, 0.24);
+	color: rgba(72, 187, 120, 1);
+	border-color: rgba(72, 187, 120, 0.25);
+	box-shadow: inset 0 0 18px rgba(72, 187, 120, 0.075);
+}
+
+.wp-inview-chip__dot {
+	flex-shrink: 0;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.55);
+}
+.wp-inview-chip__label {
+	padding-inline: 8px;
+	/*flex-grow: 1;
+	text-align: center;*/
+}
+
+.wp-inview-chip.is-active .wp-inview-chip__dot {
+	background: rgba(112, 250, 170, 0.8);
+}
+
+/* Color picker chip swatch */
+.wp-inview-chip__color-swatch {
+	flex-shrink: 0;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	margin-left: 4px;
+}
+
+/* Color picker input */
+input[type="color"].wp-inview-color-input,
+[data-wp-inview-color-input="1"] {
+	width: 44px;
+	height: 44px;
+	padding: 2px;
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.06);
+	cursor: pointer;
+	display: block;
+}
+
+[data-wp-inview-color-input="1"]::-webkit-color-swatch-wrapper {
+	padding: 2px;
+}
+
+[data-wp-inview-color-input="1"]::-webkit-color-swatch {
+	border: none;
+	border-radius: 4px;
+}
+
+[data-wp-inview-color-input="1"]::-moz-color-swatch {
+	border: none;
+	border-radius: 4px;
+}
+
+/* Buttons */
+.wp-inview-btn {
+	font-size: 18px;
+	padding: 12px 18px;
+	border-radius: 4px;
+	box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.135);
+	cursor: pointer;
+	transition: all 0.175s ease;
+}
+.wp-inview-btn:hover {
+	box-shadow: inset 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.wp-inview-btn--save {
+	/*min-width: 120px;*/
+	background: rgba(87, 199, 134, 0.068);
+	border-color: rgba(72, 187, 120, 1);
+	color: silver;
+}
+.wp-inview-btn--save:hover {
+	background: rgba(72, 187, 120, 0.433);
+	border-color: rgba(72, 187, 120, 1);
+}
+
+.wp-inview-btn--danger {
+	/*min-width: 120px;*/
+	background: rgba(199, 87, 98, 0.068);
+	border-color: rgb(187, 72, 78);
+	color: silver;
+}
+.wp-inview-btn--danger:hover {
+	background: rgba(199, 87, 98, 0.433);
+	border-color: rgba(187, 72, 78, 1);
+}

@@ -1,0 +1,73 @@
+<?php
+	// includes/Admin/Views/tabs/settings/layout.php
+
+	if (! defined('ABSPATH')) {
+	exit;
+	}
+
+	/** @var array<string,mixed> $ctx */
+	$lang       = (string) ($ctx['lang'] ?? 'auto');
+	$just_reset = ! empty($ctx['just_reset']);
+	$option_key = (string) ($ctx['option_key'] ?? 'wp_inview_settings');
+?>
+
+<div class="wp-inview-card-wrap">
+  <h2 class="wp-inview-card__title"><?php echo esc_html__('Settings', 'wp-inview'); ?></h2>
+
+  <?php if ($just_reset): ?>
+  <div class="wp-inview-admin__notice wp-inview-admin__notice--success">
+    <p><?php echo esc_html__('Settings have been restored to defaults.', 'wp-inview'); ?></p>
+  </div>
+  <?php endif; ?>
+</div>
+
+<div class="wp-inview-card">
+  <div class="wp-inview-row wp-inview-card__content">
+    <!-- UI LANGUAGE -->
+    <div class="wp-inview-field">
+      <div>
+        <div class="wp-inview-field__label">
+          <?php echo esc_html__('UI language', 'wp-inview'); ?>
+        </div>
+        <p class="wp-inview-field__help">
+          <?php echo esc_html__('Override the plugin UI language. "Auto" follows your WordPress language setting.', 'wp-inview'); ?>
+        </p>
+      </div>
+      <div class="wp-inview-inline">
+        <select id="wp_inview_ui_language" class="wp-inview-admin__select"
+          name="<?php echo esc_attr($option_key . '[ui][language]'); ?>">
+          <option value="auto" <?php selected($lang, 'auto'); ?>>
+            <?php echo esc_html__('Auto (WordPress)', 'wp-inview'); ?>
+          </option>
+
+          <option value="en" <?php selected($lang, 'en'); ?>>
+            English
+          </option>
+
+          <option value="pl" <?php selected($lang, 'pl'); ?>>
+            Polski
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- RESET -->
+    <div class="wp-inview-field">
+      <div>
+        <div class="wp-inview-field__label">
+          <?php echo esc_html__('Reset settings', 'wp-inview'); ?>
+        </div>
+        <p class="wp-inview-field__help">
+          <?php echo esc_html__('Resets all plugin settings to defaults. This cannot be undone.', 'wp-inview'); ?>
+        </p>
+      </div>
+
+      <div class="wp-inview-inline">
+        <button type="button" class="wp-inview-btn wp-inview-btn--danger" data-wp-inview-reset-trigger="1"
+          data-confirm="<?php echo esc_attr__('Are you sure you want to restore default settings? This cannot be undone.', 'wp-inview'); ?>">
+          <?php echo esc_html__('Restore default settings', 'wp-inview'); ?>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

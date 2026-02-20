@@ -1,0 +1,559 @@
+# Polish translation for WP InView
+# Copyright (C) 2025 WP InView
+# This file is distributed under the same license as the WP InView plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: WP InView 0.6.0\n"
+"Report-Msgid-Bugs-To: https://example.com/support\n"
+"POT-Creation-Date: 2026-02-20T00:00:00+00:00\n"
+"PO-Revision-Date: 2026-02-20T00:00:00+00:00\n"
+"Last-Translator: WP InView Team\n"
+"Language-Team: Polish\n"
+"Language: pl_PL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
+"X-Generator: WP InView manual\n"
+"X-Domain: wp-inview\n"
+
+# === TABS ===
+msgid "Animation"
+msgstr "Animacja"
+
+msgid "Cascade"
+msgstr "Kaskada"
+
+msgid "Page transition"
+msgstr "Przejście stron"
+
+msgid "Settings"
+msgstr "Ustawienia"
+
+# === GENERAL UI ===
+msgid "On"
+msgstr "Wł."
+
+msgid "Off"
+msgstr "Wył."
+
+msgid "Custom"
+msgstr "Własny"
+
+msgid "Custom…"
+msgstr "Własny…"
+
+msgid "Reset settings to defaults"
+msgstr "Przywróć ustawienia domyślne"
+
+msgid "Enable animations"
+msgstr "Włącz animacje"
+
+msgid "Enable page transitions"
+msgstr "Włącz przejścia stron"
+
+# === ANIMATION INFO ===
+msgid "Animation dashboard"
+msgstr "Panel animacji"
+
+msgid "Global settings and presets for in-view animations."
+msgstr "Globalne ustawienia i presety dla animacji wejścia w widok."
+
+msgid "Page transitions are unaffected."
+msgstr "Przejścia stron nie są zmieniane."
+
+# === CASCADE INFO ===
+msgid "Cascade staggers child animations. Enable Cascade per-block in the sidebar, global settings define which children are affected."
+msgstr "Kaskada rozdziela w czasie animacje elementów potomnych. Włącz kaskadę per blok na pasku bocznym — globalne ustawienia decydują, które dzieci są animowane."
+
+# === ANIMATION FIELDS ===
+msgid "Animate once"
+msgstr "Animuj raz"
+
+msgid "If enabled, the animation runs only the first time the element enters the viewport."
+msgstr "Jeśli włączone, animacja uruchamia się tylko przy pierwszym wejściu elementu w widok."
+
+msgid "Trigger"
+msgstr "Wyzwalacz"
+
+msgid "Pick a trigger profile. Custom lets you set threshold and root margin manually."
+msgstr "Wybierz profil wyzwalacza. Własny pozwala ustawić próg i margines ręcznie."
+
+msgid "Direction"
+msgstr "Kierunek"
+
+msgid "Where the element comes from."
+msgstr "Skąd pojawia się element."
+
+msgid "Up"
+msgstr "Góra"
+
+msgid "Down"
+msgstr "Dół"
+
+msgid "Left"
+msgstr "Lewo"
+
+msgid "Right"
+msgstr "Prawo"
+
+msgid "Distance"
+msgstr "Dystans"
+
+msgid "How far the element moves (px)."
+msgstr "Jak daleko przesuwa się element (px)."
+
+msgid "Opacity from"
+msgstr "Krycie startowe"
+
+msgid "Pick a start transparency. Custom unlocks manual value."
+msgstr "Wybierz startową przezroczystość. Własny odblokowuje ręczną wartość."
+
+msgid "Invisible start"
+msgstr "Niewidoczny start"
+
+msgid "Soft fade"
+msgstr "Delikatne fade"
+
+msgid "Half ghost"
+msgstr "Półprzezroczysty"
+
+msgid "Almost there"
+msgstr "Prawie gotowy"
+
+msgid "Fully visible"
+msgstr "W pełni widoczny"
+
+msgid "Duration"
+msgstr "Czas trwania"
+
+msgid "Animation time (ms)."
+msgstr "Czas trwania animacji (ms)."
+
+msgid "Delay"
+msgstr "Opóźnienie"
+
+msgid "Wait before starting (ms)."
+msgstr "Poczekaj przed startem (ms)."
+
+msgid "Easing"
+msgstr "Przebieg"
+
+msgid "Pick a feel. Custom unlocks the curve input."
+msgstr "Wybierz charakter. Własny odblokowuje pole z krzywą."
+
+msgid "Custom easing"
+msgstr "Własny przebieg"
+
+msgid "CSS cubic-bezier value, e.g. cubic-bezier(0.22, 1, 0.36, 1)."
+msgstr "Wartość CSS cubic-bezier, np. cubic-bezier(0.22, 1, 0.36, 1)."
+
+msgid "CSS cubic-bezier, e.g. cubic-bezier(0.22, 1, 0.36, 1)"
+msgstr "CSS cubic-bezier, np. cubic-bezier(0.22, 1, 0.36, 1)"
+
+msgid "Only if you know what you're doing. If not, pick a preset and save your future self."
+msgstr "Tylko jeśli wiesz co robisz. Jeśli nie — wybierz preset i oszczędź sobie kłopotów."
+
+msgid "Trigger threshold"
+msgstr "Próg wyzwalacza"
+
+msgid "How much needs to be visible (0–1)."
+msgstr "Ile elementu musi być widoczne (0–1)."
+
+msgid "Root margin"
+msgstr "Margines rootowy"
+
+msgid "Adjusts how early the animation can trigger. Negative bottom starts earlier."
+msgstr "Dostosowuje jak wcześnie animacja może się uruchomić. Ujemny dolny margines uruchamia wcześniej."
+
+# === ZOOM ===
+msgid "Zoom mode"
+msgstr "Tryb zoomu"
+
+msgid "In starts below 1, Out starts above 1. Always ends at 1."
+msgstr "In startuje poniżej 1, Out powyżej 1. Zawsze kończy na 1."
+
+msgid "Zoom in"
+msgstr "Przybliż"
+
+msgid "Zoom out"
+msgstr "Oddal"
+
+msgid "Scale start"
+msgstr "Skala startowa"
+
+msgid "Shown as percent. Stored as scale. Example: 92% equals 0.92."
+msgstr "Wyświetlane w procentach. Przechowywane jako skala. Przykład: 92% = 0.92."
+
+msgid "Rubber"
+msgstr "Sprężyna"
+
+msgid "Adds a small overshoot at the end. Custom unlocks amplitude."
+msgstr "Dodaje małe wybicie na końcu. Własny odblokowuje amplitudę."
+
+msgid "Off"
+msgstr "Wył."
+
+msgid "Soft"
+msgstr "Delikatna"
+
+msgid "Medium"
+msgstr "Średnia"
+
+msgid "Hard"
+msgstr "Mocna"
+
+msgid "Rubber amplitude"
+msgstr "Amplituda sprężyny"
+
+msgid "How strong the overshoot is. Example: 3.5% equals 0.035."
+msgstr "Jak silne jest wybicie. Przykład: 3.5% = 0.035."
+
+# === BLUR ===
+msgid "Blur from"
+msgstr "Rozmycie startowe"
+
+msgid "Start blur strength (px). Ends at 0."
+msgstr "Startowa siła rozmycia (px). Kończy na 0."
+
+# === MASK ===
+msgid "Mask variant"
+msgstr "Wariant maski"
+
+msgid "Wipe reveals content in one direction. Radial reveals from center."
+msgstr "Wipe odsłania treść w jednym kierunku. Radial odsłania od środka."
+
+msgid "Wipe"
+msgstr "Wipe"
+
+msgid "Reveal direction for wipe."
+msgstr "Kierunek odsłaniania dla wipe."
+
+msgid "Horizontal"
+msgstr "Poziomo"
+
+msgid "Vertical"
+msgstr "Pionowo"
+
+msgid "Feather"
+msgstr "Rozmycie krawędzi"
+
+msgid "Softness of the mask edge in pixels."
+msgstr "Miękkość krawędzi maski w pikselach."
+
+msgid "Inset"
+msgstr "Wcięcie"
+
+msgid "How much is hidden at start, in percent."
+msgstr "Ile jest ukryte na starcie, w procentach."
+
+# === EASING PRESETS ===
+msgid "Smooth"
+msgstr "Płynny"
+
+msgid "Standard"
+msgstr "Standardowy"
+
+msgid "Ease out"
+msgstr "Łagodne wyjście"
+
+msgid "Ease in-out"
+msgstr "Łagodne wejście-wyjście"
+
+msgid "Linear"
+msgstr "Liniowy"
+
+# === TRIGGER PRESETS ===
+msgid "Natural"
+msgstr "Naturalny"
+
+msgid "Clear entry into viewport, best default."
+msgstr "Wyraźne wejście w widok, najlepszy domyślny."
+
+msgid "Early bird"
+msgstr "Wczesny ptak"
+
+msgid "Starts a bit earlier, feels snappier."
+msgstr "Startuje odrobinę wcześniej, wygląda żwawiej."
+
+msgid "On focus"
+msgstr "Na skupieniu"
+
+msgid "Triggers when it is more in view."
+msgstr "Wyzwala gdy więcej elementu jest widoczne."
+
+msgid "Just in time"
+msgstr "W ostatniej chwili"
+
+msgid "Triggers exactly on entry, very predictable."
+msgstr "Wyzwala dokładnie przy wejściu, bardzo przewidywalny."
+
+msgid "Late entrance"
+msgstr "Późne wejście"
+
+msgid "Waits longer, more subtle."
+msgstr "Czeka dłużej, bardziej subtelny."
+
+msgid "Set values manually."
+msgstr "Ustaw wartości ręcznie."
+
+# === SPEEDS ===
+msgid "Fast"
+msgstr "Szybki"
+
+msgid "Regular"
+msgstr "Zwykły"
+
+msgid "Slow"
+msgstr "Wolny"
+
+# === CASCADE FIELDS ===
+msgid "Child selector"
+msgstr "Selektor potomków"
+
+msgid "Choose which child elements should animate. * animates every child element. Example: li animates only list items."
+msgstr "Wybierz, które elementy potomne mają być animowane. * animuje każde dziecko. Przykład: li animuje tylko pozycje listy."
+
+msgid "Limit"
+msgstr "Limit"
+
+msgid "Maximum number of children to animate."
+msgstr "Maksymalna liczba potomków do animowania."
+
+msgid "Step mode"
+msgstr "Tryb kroku"
+
+msgid "Use the block delay as step, or set a fixed step value."
+msgstr "Użyj opóźnienia bloku jako kroku lub ustaw stałą wartość kroku."
+
+msgid "Use block delay"
+msgstr "Użyj opóźnienia bloku"
+
+msgid "Fixed step"
+msgstr "Stały krok"
+
+msgid "Used only when Step mode is Fixed."
+msgstr "Używany tylko gdy tryb to Stały krok."
+
+# === PAGE TRANSITION INFO ===
+msgid "Page Transition"
+msgstr "Przejście stron"
+
+msgid "Your visitors will experience seamless navigation similar to modern single-page applications."
+msgstr "Twoi odwiedzający doświadczą płynnej nawigacji podobnej do nowoczesnych aplikacji jednostronicowych."
+
+msgid "Smooth animated transitions between pages."
+msgstr "Płynne animowane przejścia między stronami."
+
+msgid "Transition effect"
+msgstr "Efekt przejścia"
+
+msgid "Choose the animation style for page transitions."
+msgstr "Wybierz styl animacji dla przejść między stronami."
+
+msgid "Settings"
+msgstr "Ustawienia"
+
+# === PAGE TRANSITION FIELDS ===
+msgid "Active transition"
+msgstr "Aktywne przejście"
+
+msgid "Choose which transition effect to use."
+msgstr "Wybierz efekt przejścia do użycia."
+
+msgid "Fade"
+msgstr "Przenikanie"
+
+msgid "Blur"
+msgstr "Rozmycie"
+
+msgid "Curtain"
+msgstr "Kurtyna"
+
+msgid "Transition time in milliseconds."
+msgstr "Czas trwania przejścia w milisekundach."
+
+msgid "Choose the timing function or enter custom cubic-bezier."
+msgstr "Wybierz funkcję czasową lub wpisz własny cubic-bezier."
+
+msgid "Overlay color"
+msgstr "Kolor nakładki"
+
+msgid "Color of the transition overlay."
+msgstr "Kolor nakładki podczas przejścia."
+
+msgid "Overlay opacity"
+msgstr "Krycie nakładki"
+
+msgid "Opacity of the overlay (0–1)."
+msgstr "Krycie nakładki (0–1)."
+
+msgid "Blur amount"
+msgstr "Poziom rozmycia"
+
+msgid "Blur intensity in pixels (for blur variant)."
+msgstr "Intensywność rozmycia w pikselach (dla wariantu blur)."
+
+msgid "Curtain direction"
+msgstr "Kierunek kurtyny"
+
+msgid "Direction the curtain slides from."
+msgstr "Kierunek, z którego wsuwa się kurtyna."
+
+msgid "Top"
+msgstr "Góra"
+
+msgid "Bottom"
+msgstr "Dół"
+
+msgid "Center"
+msgstr "Środek"
+
+msgid "Split mode"
+msgstr "Tryb podziału"
+
+msgid "Divide curtain into two panels from center."
+msgstr "Podziel kurtynę na dwa panele od środka."
+
+# === PAGE TRANSITION COPY ===
+msgid "Custom color"
+msgstr "Własny kolor"
+
+msgid "Custom opacity"
+msgstr "Własne krycie"
+
+msgid "Value between 0 (transparent) and 1 (solid)."
+msgstr "Wartość między 0 (przezroczysty) a 1 (nieprzezroczysty)."
+
+msgid "The curtain slides in from this side."
+msgstr "Kurtyna wsuwa się z tej strony."
+
+msgid "Color of the curtain overlay."
+msgstr "Kolor nakładki kurtyny."
+
+# === PAGE TRANSITION COLORS/OPACITY ===
+msgid "White"
+msgstr "Biały"
+
+msgid "Black"
+msgstr "Czarny"
+
+msgid "Transparent"
+msgstr "Przezroczysty"
+
+msgid "Light"
+msgstr "Jasny"
+
+msgid "Solid"
+msgstr "Pełny"
+
+# === PRESET REGISTRY ===
+msgid "Move"
+msgstr "Ruch"
+
+msgid "Move + fade-in (directional translate)."
+msgstr "Ruch + przenikanie (translacja kierunkowa)."
+
+msgid "Fade-in only (no translate)."
+msgstr "Samo przenikanie (bez ruchu)."
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Zoom + fade-in with optional rubber finish."
+msgstr "Zoom + przenikanie z opcjonalnym efektem sprężyny."
+
+msgid "Blur + fade-in (backdrop-filter blur)."
+msgstr "Rozmycie + przenikanie (backdrop-filter blur)."
+
+msgid "Mask reveal"
+msgstr "Odsłonięcie maską"
+
+msgid "Reveals content using a CSS mask. Looks modern and clean."
+msgstr "Odsłania treść za pomocą maski CSS. Wygląda nowocześnie i elegancko."
+
+msgid "Smooth fade through custom color."
+msgstr "Płynne przenikanie przez wybrany kolor."
+
+msgid "Fades through overlay color while blurring the page content."
+msgstr "Przenika przez kolor nakładki rozmywając przy tym zawartość strony."
+
+msgid "Overlay slides in from chosen direction, then exits the opposite way."
+msgstr "Nakładka wsuwa się z wybranego kierunku, a następnie wysuwa w przeciwnym."
+
+# === GUTENBERG PANEL ===
+msgid "Animation Disabled"
+msgstr "Animacja wyłączona"
+
+msgid "Animation Enabled"
+msgstr "Animacja włączona"
+
+msgid "Effect"
+msgstr "Efekt"
+
+msgid "Cascade settings are available in the plugin settings."
+msgstr "Ustawienia kaskady są dostępne w ustawieniach wtyczki."
+
+msgid "Animate inner elements in a cascade."
+msgstr "Animuj elementy wewnętrzne kaskadowo."
+
+msgid "Global settings"
+msgstr "Ustawienia globalne"
+
+msgid "When off you can customize your animation."
+msgstr "Gdy wyłączone, możesz dostosować swoją animację."
+
+msgid "Replay the animation when the block re-enters the viewport."
+msgstr "Odtwarza animację gdy blok ponownie wchodzi w widok."
+
+msgid "Distance (px)"
+msgstr "Dystans (px)"
+
+msgid "Scale from"
+msgstr "Skala startowa"
+
+msgid "Subtle overshoot on finish. Looks nice once. Looks messy everywhere."
+msgstr "Delikatne wybicie na końcu. Wygląda świetnie raz. Wygląda chaotycznie wszędzie."
+
+msgid "Blur from (px)"
+msgstr "Rozmycie startowe (px)"
+
+msgid "Feather (px)"
+msgstr "Rozmycie krawędzi (px)"
+
+msgid "Inset (%)"
+msgstr "Wcięcie (%)"
+
+msgid "Opacity from"
+msgstr "Krycie startowe"
+
+msgid "Duration (ms)"
+msgstr "Czas trwania (ms)"
+
+msgid "Delay (ms)"
+msgstr "Opóźnienie (ms)"
+
+msgid "Root margin"
+msgstr "Margines rootowy"
+
+# === SECURITY / SYSTEM ===
+msgid "You do not have sufficient permissions to access this page."
+msgstr "Nie masz wystarczających uprawnień, aby uzyskać dostęp do tej strony."
+
+msgid "Insufficient Permissions"
+msgstr "Brak uprawnień"
+
+msgid "Security check failed. Please try again."
+msgstr "Weryfikacja bezpieczeństwa nie powiodła się. Spróbuj ponownie."
+
+msgid "Security Error"
+msgstr "Błąd bezpieczeństwa"
+
+msgid "Plugin template file is missing. Please reinstall the plugin."
+msgstr "Brakuje pliku szablonu wtyczki. Zainstaluj wtyczkę ponownie."
+
+msgid "Template Error"
+msgstr "Błąd szablonu"
+
+msgid "Critical plugin file missing: %s. Please reinstall the plugin."
+msgstr "Brakuje krytycznego pliku wtyczki: %s. Zainstaluj wtyczkę ponownie."

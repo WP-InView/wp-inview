@@ -36,8 +36,8 @@
 	: (is_array($zoomModeUI['options'] ?? null) ? (array) $zoomModeUI['options'] : []);
 	if (! $zoomChips) {
 	$zoomChips = [
-		['label' => 'Zoom in', 'value' => 'in'],
-		['label' => 'Zoom out', 'value' => 'out'],
+		['label' => __('Zoom in', 'wp-inview'),  'value' => 'in'],
+		['label' => __('Zoom out', 'wp-inview'), 'value' => 'out'],
 	];
 	}
 
@@ -46,11 +46,11 @@
 	: (is_array($rubberUI['options'] ?? null) ? (array) $rubberUI['options'] : []);
 	if (! $rubberChips) {
 	$rubberChips = [
-		['label' => 'Off', 'value' => 'off'],
-		['label' => 'Soft', 'value' => 'soft'],
-		['label' => 'Medium', 'value' => 'medium'],
-		['label' => 'Hard', 'value' => 'hard'],
-		['label' => 'Custom…', 'value' => 'custom'],
+		['label' => __('Off', 'wp-inview'),    'value' => 'off'],
+		['label' => __('Soft', 'wp-inview'),   'value' => 'soft'],
+		['label' => __('Medium', 'wp-inview'), 'value' => 'medium'],
+		['label' => __('Hard', 'wp-inview'),   'value' => 'hard'],
+		['label' => __('Custom…', 'wp-inview'), 'value' => 'custom'],
 	];
 	}
 

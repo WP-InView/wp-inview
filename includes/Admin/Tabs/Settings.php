@@ -1,13 +1,13 @@
 <?php
-	// includes/Admin/Tabs/Settings.php
+// includes/Admin/Tabs/Settings.php
 
-	declare (strict_types = 1);
+declare (strict_types = 1);
 
-	if (! defined('ABSPATH')) {
+if (! defined('ABSPATH')) {
 	exit;
-	}
+}
 
-	final class WP_InView_Admin_Tab_Settings {
+final class WP_InView_Admin_Tab_Settings {
 
 	private const TAB_KEY    = 'settings';
 	private const PAGE_SLUG  = 'wp-inview';
@@ -28,83 +28,78 @@
 		add_action('admin_post_' . self::ACTION_RESET, [self::class, 'handle_reset']);
 	}
 
+	private static function notice_missing_view(): void {
+		echo '<div class="notice notice-error"><p>';
+		echo esc_html('Settings tab view file is missing. Check plugin deployment.');
+		echo '</p></div>';
+	}
+
 	public static function render(): void {
-		$settings = get_option(self::OPTION_KEY, []);
-		$lang     = is_array($settings) ? ($settings['ui']['language'] ?? 'auto') : 'auto';
+		$raw  = get_option(self::OPTION_KEY, []);
+		$lang = is_array($raw) ? ($raw['ui']['language'] ?? 'auto') : 'auto';
 
-		?>
-<div class="sf-anim-admin__panel">
-  <h2><?php echo esc_html__('Settings', 'wp-inview'); ?></h2>
+		// Flagi z query string po redirect.
+		// phpcs:disable WordPress.Security.NonceVerification
+		$just_reset = isset($_GET['reset']) && $_GET['reset'] === '1';
+		$just_saved = isset($_GET['settings-updated']) && $_GET['settings-updated'] === 'true';
+		// phpcs:enable
 
-  <table class="form-table" role="presentation">
-    <tr>
-      <th scope="row"><?php echo esc_html__('UI language', 'wp-inview'); ?></th>
-      <td>
-        <select name="<?php echo esc_attr(self::OPTION_KEY . '[ui][language]'); ?>" disabled>
-          <option value="auto" <?php selected($lang, 'auto'); ?>>
-            <?php echo esc_html__('Auto (WordPress)', 'wp-inview'); ?>
-          </option>
-          <option value="en" <?php selected($lang, 'en'); ?>>English</option>
-          <option value="pl" <?php selected($lang, 'pl'); ?>>Polski</option>
-        </select>
+		$ctx = [
+			'lang'       => $lang,
+			'just_reset' => $just_reset,
+			'just_saved' => $just_saved,
 
-        <p class="description">
-          <?php echo esc_html__('Placeholder. Language switching will be added later.', 'wp-inview'); ?>
-        </p>
-      </td>
-    </tr>
+			'option_key' => self::OPTION_KEY,
+			'page_slug'  => self::PAGE_SLUG,
+			'tab_key'    => self::TAB_KEY,
 
-    <tr>
-      <th scope="row"><?php echo esc_html__('Reset settings', 'wp-inview'); ?></th>
-      <td>
-        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-          <?php wp_nonce_field(self::NONCE_ACTION_RESET); ?>
-          <input type="hidden" name="action" value="<?php echo esc_attr(self::ACTION_RESET); ?>">
+			'view_base'  => WP_InView_Helpers::path('includes/Admin/Views/tabs/settings/'),
+		];
 
-          <button type="submit" class="button button-secondary">
-            <?php echo esc_html__('Restore default settings', 'wp-inview'); ?>
-          </button>
+		$view_path = WP_InView_Helpers::path('includes/Admin/Views/tabs/settings/layout.php');
+		if (! file_exists($view_path)) {
+			if (class_exists('WP_InView_Debug')) {
+				WP_InView_Debug::error('Missing settings tab view file', ['path' => $view_path]);
+			}
+			self::notice_missing_view();
+			return;
+		}
 
-          <p class="description">
-            <?php echo esc_html__('Resets plugin settings to defaults. This cannot be undone.', 'wp-inview'); ?>
-          </p>
-        </form>
-      </td>
-    </tr>
-  </table>
-</div>
-<?php
+		require $view_path;
 	}
 
 	public static function handle_reset(): void {
 		if (! current_user_can('manage_options')) {
-			wp_die(esc_html__('Forbidden', 'wp-inview'));
+			wp_die(
+				esc_html__('You do not have permission to reset settings.', 'wp-inview'),
+				esc_html__('Forbidden', 'wp-inview'),
+				['response' => 403]
+			);
 		}
 
+		// Weryfikuje nonce wygenerowany przez wp_nonce_field('wp_inview_reset_settings', '_wpnonce')
+		// w #wp-inview-reset-form (layout.php).
 		check_admin_referer(self::NONCE_ACTION_RESET);
 
-		$defaults = self::defaults_payload();
+		// Pełny reset przez Schema::defaults() — single source of truth.
+		$defaults = method_exists('WP_InView_Schema', 'defaults')
+			? (array) WP_InView_Schema::defaults()
+			: ['ui' => ['language' => 'auto']];
+
 		update_option(self::OPTION_KEY, $defaults);
 
-		$url = add_query_arg(
+		if (method_exists('WP_InView_Settings', 'flush_cache')) {
+			WP_InView_Settings::flush_cache();
+		}
+
+		wp_safe_redirect(add_query_arg(
 			[
 				'page'  => self::PAGE_SLUG,
 				'tab'   => self::TAB_KEY,
 				'reset' => '1',
 			],
 			admin_url('options-general.php')
-		);
-
-		wp_safe_redirect($url);
+		));
 		exit;
-	}
-
-	private static function defaults_payload(): array {
-		// Docelowo podepniesz tu swoje realne Defaults lub Normalize.
-		return [
-			'ui' => [
-				'language' => 'auto',
-			],
-		];
 	}
 }

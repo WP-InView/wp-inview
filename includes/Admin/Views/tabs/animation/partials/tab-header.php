@@ -1,24 +1,27 @@
 <?php
-	// includes/Admin/Views/tabs/animation/partials/tab-header.php
+// includes/Admin/Views/tabs/animation/partials/tab-header.php
 
-	declare (strict_types = 1);
+declare (strict_types = 1);
 
-	if (! defined('ABSPATH')) {exit;}
+if (! defined('ABSPATH')) {exit;}
 
-	/** @var array<string,mixed> $ctx */
-	/** @var array<string,mixed> $ui_info — set by layout.php from $ctx */
-	/** @var array<string,mixed> $settings — set by layout.php from $ctx */
+/** @var array<string,mixed> $ctx */
+/** @var array<string,mixed> $ui_info — set by layout.php from $ctx */
+/** @var array<string,mixed> $settings — set by layout.php from $ctx */
 
-	$anim_settings = is_array($settings['animation']['settings'] ?? null)
+$anim_settings = is_array($settings['animation']['settings'] ?? null)
 	? $settings['animation']['settings']
 	: [];
-	$anim_enabled = array_key_exists('enabled', $anim_settings)
+$anim_enabled = array_key_exists('enabled', $anim_settings)
 	? (bool) $anim_settings['enabled']
 	: true;
 
-	$title = (string) ($ui_info['title'] ?? 'Animations');
-	$desc  = (string) ($ui_info['desc'] ?? '');
-	$help  = (string) ($ui_info['toggleSwitchHelp'] ?? '');
+$title       = (string) ($ui_info['title']            ?? __('Animations', 'wp-inview'));
+$desc        = (string) ($ui_info['desc']             ?? '');
+$help        = (string) ($ui_info['toggleSwitchHelp'] ?? '');
+$enable_lbl  = (string) ($ui_info['enableLabel']      ?? __('Enable animations', 'wp-inview'));
+$switch_on   = (string) ($ui_info['switchOn']         ?? __('On',  'wp-inview'));
+$switch_off  = (string) ($ui_info['switchOff']        ?? __('Off', 'wp-inview'));
 ?>
 
 <header data-wp-inview-tabhead="1">
@@ -28,7 +31,7 @@
     <div class="wp-inview-row">
       <div class="wp-inview-field bg--transparent">
         <div>
-          <div class="wp-inview-field__label"><?php echo esc_html__('Enable animations', 'wp-inview'); ?></div>
+          <div class="wp-inview-field__label"><?php echo esc_html($enable_lbl); ?></div>
           <div class="wp-inview-field__help"><?php echo esc_html($help); ?></div>
         </div>
         <div>
@@ -37,7 +40,7 @@
             <input type="checkbox" name="wp_inview_settings[animation][settings][enabled]" value="1"
               <?php checked($anim_enabled, true); ?> />
             <span class="wp-inview-switch__control" aria-hidden="true"></span>
-            <span class="wp-inview-switch__text"><?php echo esc_html($anim_enabled ? 'On' : 'Off'); ?></span>
+            <span class="wp-inview-switch__text"><?php echo esc_html($anim_enabled ? $switch_on : $switch_off); ?></span>
           </label>
         </div>
       </div>

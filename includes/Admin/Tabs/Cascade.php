@@ -58,7 +58,8 @@ final class WP_InView_Admin_Tab_Cascade {
 		$cas_ui    = self::arr($anim_ui['cascade'] ?? null);
 		$ui_fields = self::arr($cas_ui['fields'] ?? null);
 
-		// Values (keep sane fallbacks)
+		$ui_cascade_info = self::arr( $cas_ui['info'] ?? null );
+		$ui_cascade_copy = self::arr( $cas_ui['copy'] ?? null );
 		$selector = array_key_exists('selector', $cascade) ? (string) $cascade['selector'] : '> *';
 		$limit    = array_key_exists('limit', $cascade) ? (int) $cascade['limit'] : 12;
 		$mode     = array_key_exists('mode', $cascade) ? (string) $cascade['mode'] : 'useDelay';
@@ -76,10 +77,13 @@ final class WP_InView_Admin_Tab_Cascade {
 		$modes = $ui_mode['allowed'] ?? null;
 		$modes = (is_array($modes) && $modes) ? $modes : ['useDelay', 'fixed'];
 
-		$mode_labels = [
-			'useDelay' => 'Use block delay',
-			'fixed'    => 'Fixed step',
-		];
+		// Mode labels come from Schema — never hardcoded in controller
+		$mode_labels = is_array( $ui_mode['labels'] ?? null )
+			? array_map( 'strval', $ui_mode['labels'] )
+			: [
+				'useDelay' => __( 'Use block delay', 'wp-inview' ),
+				'fixed'    => __( 'Fixed step', 'wp-inview' ),
+			];
 
 		$reset_url = wp_nonce_url(
 			admin_url('admin-post.php?action=wp_inview_reset'),
@@ -99,6 +103,8 @@ final class WP_InView_Admin_Tab_Cascade {
 			'ui_limit'             => $ui_limit,
 			'ui_mode'              => $ui_mode,
 			'ui_step'              => $ui_step,
+			'ui_cascade_info'      => $ui_cascade_info,
+			'ui_cascade_copy'      => $ui_cascade_copy,
 			'selector_placeholder' => $selector_placeholder,
 			'modes'                => $modes,
 			'mode_labels'          => $mode_labels,

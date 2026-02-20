@@ -87,11 +87,11 @@ foreach ($keys as $preset_key_raw) {
 
 	$threshold = array_key_exists('threshold', $p)
 		? (float) $p['threshold']
-		: (float) ($defaults_preset['threshold'] ?? 0.15);
+		: (float) ($defaults_preset['threshold'] ?? 0.4);
 
 	$rootMargin = array_key_exists('rootMargin', $p)
 		? (string) $p['rootMargin']
-		: (string) ($defaults_preset['rootMargin'] ?? '0px 0px -6% 0px');
+		: (string) ($defaults_preset['rootMargin'] ?? '0px 0px -4% 0px');
 
 	// move
 	$direction = array_key_exists('direction', $p)

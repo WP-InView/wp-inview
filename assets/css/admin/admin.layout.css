@@ -1,0 +1,189 @@
+/* assets/css/admin/admin.layout.css */
+
+.wp-inview-admin__header {
+	position: relative;
+	display: flex;
+	padding-block: 2.5rem;
+	width: 100%;
+	gap: 14px;
+	justify-content: space-between;
+	align-items: flex-end;
+}
+.wp-inview-admin__header .wp-inview-admin__header__brand .wp-inview-admin__logo {
+	width: min(360px, 100%);
+	padding-inline: 2.5rem;
+}
+
+.wp-inview-admin__title {
+	font-size: 18px;
+	line-height: 1.2;
+	font-weight: 650;
+	margin: 0;
+	letter-spacing: 0.2px;
+}
+
+.wp-inview-admin__subtitle {
+	margin: 6px 0 0;
+	color: var(--wp-inview-muted);
+	font-size: 13px;
+}
+
+.wp-inview-admin__tabs {
+	display: flex;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	margin: 12px 0 18px;
+	flex-basis: 100%;
+}
+
+.wp-inview-admin__tab {
+	display: inline-flex;
+	align-items: center;
+	padding: 16px 24px;
+	font-size: 1rem;
+	/*border-radius: 999px;*/
+	text-decoration: none;
+	color: var(--wp-inview-link);
+	background: rgba(255, 255, 255, 0.06);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	transition:
+		background 0.15s ease,
+		border-color 0.15s ease,
+		transform 0.15s ease;
+}
+
+.wp-inview-admin__tab:hover {
+	background: rgba(255, 255, 255, 0.1);
+	border-color: rgba(255, 255, 255, 0.16);
+}
+
+.wp-inview-admin__tab.is-active {
+	pointer-events: none;
+	background: rgba(72, 187, 120, 0.15);
+	border-color: rgba(72, 187, 120, 0.45);
+	color: var(--wp-inview-muted);
+}
+
+.wp-inview-admin__content {
+	display: grid;
+	gap: 36px;
+}
+.wp-inview-card-wrap {
+	border-radius: var(--wp-inview-radius);
+	padding: 1.5rem 3.5rem;
+}
+
+.wp-inview-card {
+	background: rgba(255, 255, 255, 0.06);
+	box-shadow: 0 0px 8px rgba(0, 0, 0, 0.25);
+	padding: 2.5rem 3.5rem;
+}
+
+.wp-inview-card--close .wp-inview-card__content {
+	display: none;
+}
+
+.wp-inview-card__head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	padding-bottom: 2.5rem;
+}
+
+.wp-inview-card__title {
+	color: var(--wp-inview-text);
+	margin: 0;
+	font-size: 24px;
+	font-weight: 650;
+	letter-spacing: 0.2px;
+}
+
+.wp-inview-card__desc {
+	margin: 6px 0 0;
+	color: var(--wp-inview-muted);
+	font-size: 13px;
+}
+
+.wp-inview-row {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 10px;
+	margin-block: 8px;
+	scale: 1;
+	transition: 1s;
+}
+
+.wp-inview-field {
+	display: grid;
+	grid-template-columns: 240px 1fr;
+	gap: 16px;
+	align-items: center;
+	padding: 10px 12px;
+	border-radius: var(--wp-inview-radius-sm);
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wp-inview-field.bg--transparent {
+	background: transparent;
+	border-color: transparent;
+}
+
+@media (max-width: 900px) {
+	.wp-inview-field {
+		grid-template-columns: 1fr;
+		align-items: start;
+	}
+}
+
+.wp-inview-field__label {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--wp-inview-text);
+}
+
+.wp-inview-field__help {
+	margin: 6px 0 0;
+	font-size: 12px;
+	color: var(--wp-inview-muted);
+}
+.wp-inview-field__help--spaced {
+	margin-top: 8px;
+}
+
+.wp-inview-inline {
+	display: flex;
+	margin-block: 8px;
+	gap: 10px;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.wp-inview-hidden,
+.wp-inview-row.wp-inview-hidden {
+	display: none !important;
+}
+
+.wp-inview-suffix {
+	opacity: 0.8;
+	font-size: 12px;
+	line-height: 1;
+	padding: 0 2px;
+}
+
+.wp-inview-admin__footer {
+	position: sticky;
+	bottom: 0;
+	background: linear-gradient(180deg, #1b1c1ddd 0%, #242629dd 100%);
+	border-radius: var(--wp-inview-radius);
+	padding: 1.25rem 3.5rem;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.125);
+}
+.wp-inview-admin__footer:hover {
+	background: linear-gradient(180deg, #1b1c1dff 0%, #242629ff 100%);
+}
+.wp-inview-admin__footer p.submit {
+	margin: 0;
+	padding: 0;
+}

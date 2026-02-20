@@ -39,7 +39,7 @@
 	$thr_help  = (string) ($thr_ui['help'] ?? 'How much needs to be visible (0–1).');
 	$rm_label  = (string) ($rm_ui['label'] ?? 'Root margin');
 	$rm_help   = (string) ($rm_ui['help'] ?? 'Adjusts how early the animation can trigger.');
-	$rm_ex     = (string) ($rm_ui['example'] ?? '0px 0px -6% 0px');
+	$rm_ex     = (string) ($rm_ui['example'] ?? '0px 0px -4% 0px');
 
 	// ── Render helper ────────────────────────────────────────────────────────────
 $render_label_help = static function (string $label, string $help): void {?>

@@ -24,12 +24,22 @@
 	$color_ui     = $fields_ui['overlayColor'] ?? [];
 	$direction_ui = $fields_ui['direction'] ?? [];
 
+	// Copy strings from Schema
+	$pt_copy       = is_array($variant_ctx['pt_copy'] ?? null) ? $variant_ctx['pt_copy'] : [];
+	$lbl_custom    = (string) ($pt_copy['customLabel']      ?? __('Custom', 'wp-inview'));
+	$lbl_c_easing  = (string) ($pt_copy['customEasing']     ?? __('Custom easing', 'wp-inview'));
+	$lbl_c_e_help  = (string) ($pt_copy['customEasingHelp'] ?? __('CSS cubic-bezier, e.g. cubic-bezier(0.22, 1, 0.36, 1)', 'wp-inview'));
+	$lbl_c_color   = (string) ($pt_copy['customColor']      ?? __('Custom color', 'wp-inview'));
+	$lbl_c_opacity = (string) ($pt_copy['customOpacity']    ?? __('Custom opacity', 'wp-inview'));
+	$lbl_c_op_help = (string) ($pt_copy['customOpacityHelp'] ?? __('Value between 0 (transparent) and 1 (solid).', 'wp-inview'));
+
 	// Direction chips
-	$direction_chips = [
-	['label' => 'Left', 'value' => 'left'],
-	['label' => 'Right', 'value' => 'right'],
-	['label' => 'Top', 'value' => 'top'],
-	['label' => 'Bottom', 'value' => 'bottom'],
+	// Direction chips from Schema (fields_ui['direction']['chips'])
+	$direction_chips = is_array($direction_ui['chips'] ?? null) ? $direction_ui['chips'] : [
+		['label' => __('Left', 'wp-inview'),   'value' => 'left'],
+		['label' => __('Right', 'wp-inview'),  'value' => 'right'],
+		['label' => __('Top', 'wp-inview'),    'value' => 'top'],
+		['label' => __('Bottom', 'wp-inview'), 'value' => 'bottom'],
 	];
 
 	// Build easing chips (presets only — Custom… appended manually)
@@ -43,7 +53,7 @@
 	}
 	$easing_chips[] = ['label' => $row['label'], 'value' => $row['value']];
 	}
-	$easing_chips[] = ['label' => 'Custom…', 'value' => 'custom'];
+	$easing_chips[] = ['label' => $lbl_custom . '…', 'value' => 'custom'];
 
 	// Build color chips — skip 'custom', rendered manually with color picker
 	$color_chips = [];
@@ -70,7 +80,7 @@
       <?php echo esc_html($direction_ui['label'] ?? 'Enter from'); ?>
     </div>
     <p class="wp-inview-field__help">
-      The curtain slides in from this side.
+      <?php echo esc_html((string) ($pt_copy['curtainDirectionHelp'] ?? __('The curtain slides in from this side.', 'wp-inview'))); ?>
     </p>
   </div>
   <div data-wp-inview-chip-group="curtain-direction">
@@ -118,9 +128,9 @@
       <div class="wp-inview-row wp-inview-hidden" data-wp-inview-custom-wrap="1">
         <div class="wp-inview-field">
           <div>
-            <div class="wp-inview-field__label">Custom easing</div>
+            <div class="wp-inview-field__label"><?php echo esc_html($lbl_c_easing); ?></div>
             <p class="wp-inview-field__help">
-              CSS cubic-bezier, e.g. <code>cubic-bezier(0.22, 1, 0.36, 1)</code>
+              <?php echo esc_html($lbl_c_e_help); ?>
             </p>
           </div>
           <div>
@@ -140,7 +150,7 @@
         <?php echo esc_html($color_ui['label'] ?? 'Curtain color'); ?>
       </div>
       <p class="wp-inview-field__help">
-        Color of the curtain overlay.
+        <?php echo esc_html((string) ($pt_copy['curtainColorHelp'] ?? __('Color of the curtain overlay.', 'wp-inview'))); ?>
       </p>
     </div>
     <div data-wp-inview-chip-group="color-curtain">
@@ -152,7 +162,7 @@
         <div class="wp-inview-chip <?php echo $color_is_custom ? 'is-active' : ''; ?>" data-value="custom"
           data-wp-inview-color-chip="1">
           <span class="wp-inview-chip__dot" aria-hidden="true"></span>
-          <span class="wp-inview-chip__label">Custom</span>
+          <span class="wp-inview-chip__label"><?php echo esc_html($lbl_custom); ?></span>
           <span class="wp-inview-chip__color-swatch" style="background: <?php echo esc_attr($color_picker_value); ?>"
             aria-hidden="true"></span>
         </div>
@@ -165,7 +175,7 @@
       <div class="wp-inview-row wp-inview-hidden" data-wp-inview-custom-wrap="1">
         <div class="wp-inview-field">
           <div>
-            <div class="wp-inview-field__label">Custom color</div>
+            <div class="wp-inview-field__label"><?php echo esc_html($lbl_c_color); ?></div>
           </div>
           <div>
             <input type="color" data-wp-inview-custom-input="1" data-wp-inview-color-input="1"

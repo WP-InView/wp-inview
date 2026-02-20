@@ -73,21 +73,29 @@ final class WP_InView_Admin_PageController {
 	 * @return array<string,array{label:string,render:callable}>
 	 */
 	private static function get_tabs(): array {
+		$tab_labels = [];
+		try {
+			$ui         = WP_InView_Schema::ui_schema();
+			$tab_labels = is_array( $ui['tabs'] ?? null ) ? $ui['tabs'] : [];
+		} catch ( \Throwable $e ) {
+			// Fallback to English labels if Schema is unavailable
+		}
+
 		return [
 			'animation'  => [
-				'label'  => 'Animation',
+				'label'  => $tab_labels['animation']  ?? __( 'Animation', 'wp-inview' ),
 				'render' => [WP_InView_Admin_Tab_Animation::class, 'render'],
 			],
 			'cascade'    => [
-				'label'  => 'Cascade',
+				'label'  => $tab_labels['cascade']    ?? __( 'Cascade', 'wp-inview' ),
 				'render' => [WP_InView_Admin_Tab_Cascade::class, 'render'],
 			],
 			'transition' => [
-				'label'  => 'Page transition',
+				'label'  => $tab_labels['transition'] ?? __( 'Page transition', 'wp-inview' ),
 				'render' => [WP_InView_Admin_Tab_PageTransition::class, 'render'],
 			],
 			'settings'   => [
-				'label'  => 'Settings',
+				'label'  => $tab_labels['settings']   ?? __( 'Settings', 'wp-inview' ),
 				'render' => [WP_InView_Admin_Tab_Settings::class, 'render'],
 			],
 		];

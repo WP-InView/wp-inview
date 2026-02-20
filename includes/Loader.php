@@ -27,6 +27,7 @@ final class WP_InView_Loader {
 
 		require_once WP_INVIEW_DIR . 'includes/Admin/Tabs/Animation.php';
 		require_once WP_INVIEW_DIR . 'includes/Admin/Tabs/Cascade.php';
+		require_once WP_INVIEW_DIR . 'includes/Admin/Tabs/Settings.php';
 		require_once WP_INVIEW_DIR . 'includes/Admin/Tabs/PageTransition.php';
 	}
 

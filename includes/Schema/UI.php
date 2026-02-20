@@ -8,46 +8,55 @@ if (! defined('ABSPATH')) {
 }
 
 trait WP_InView_Schema_UI {
-	public static function ui_schema(): array {
-		if (is_array(self::$cache_ui)) {
-			return self::$cache_ui;
-		}
 
-		self::$cache_ui = [
+	/**
+	 * Returns the full UI schema.
+	 *
+	 * Static cache intentionally removed — all strings are wrapped in __()
+	 * which must be evaluated per-request after load_plugin_textdomain().
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function ui_schema(): array {
+
+		$schema = [
 			'animation'      => [
 				'info'     => [
-					'title'            => 'Animation dashboard',
-					'desc'             => 'Global settings and presets for in-view animations.',
-					'toggleSwitchHelp' => 'Page transitions are unaffected.',
-
+					'title'            => __('Animation dashboard', 'wp-inview'),
+					'desc'             => __('Global settings and presets for in-view animations.', 'wp-inview'),
+					'toggleSwitchHelp' => __('Page transitions are unaffected.', 'wp-inview'),
+					'enableLabel'      => __('Enable animations', 'wp-inview'),
+					'switchOn'         => __('On', 'wp-inview'),
+					'switchOff'        => __('Off', 'wp-inview'),
 				],
+
 				'fields'   => [
 					'once'          => [
-						'label' => 'Animate once',
-						'help'  => 'If enabled, the animation runs only the first time the element enters the viewport.',
+						'label' => __('Animate once', 'wp-inview'),
+						'help'  => __('If enabled, the animation runs only the first time the element enters the viewport.', 'wp-inview'),
 					],
 
 					'triggerPreset' => [
-						'label'   => 'Trigger',
-						'help'    => 'Pick a trigger profile. Custom lets you set threshold and root margin manually.',
+						'label'   => __('Trigger', 'wp-inview'),
+						'help'    => __('Pick a trigger profile. Custom lets you set threshold and root margin manually.', 'wp-inview'),
 						'allowed' => ['natural', 'early_bird', 'on_focus', 'just_in_time', 'late_entrance', 'custom'],
 					],
 
 					'direction'     => [
-						'label'   => 'Direction',
-						'help'    => 'Where the element comes from.',
+						'label'   => __('Direction', 'wp-inview'),
+						'help'    => __('Where the element comes from.', 'wp-inview'),
 						'allowed' => ['up', 'down', 'left', 'right'],
 						'chips'   => [
-							['label' => 'Up', 'value' => 'up'],
-							['label' => 'Down', 'value' => 'down'],
-							['label' => 'Left', 'value' => 'left'],
-							['label' => 'Right', 'value' => 'right'],
+							['label' => __('Up', 'wp-inview'), 'value' => 'up'],
+							['label' => __('Down', 'wp-inview'), 'value' => 'down'],
+							['label' => __('Left', 'wp-inview'), 'value' => 'left'],
+							['label' => __('Right', 'wp-inview'), 'value' => 'right'],
 						],
 					],
 
 					'distance'      => [
-						'label' => 'Distance',
-						'help'  => 'How far the element moves (px).',
+						'label' => __('Distance', 'wp-inview'),
+						'help'  => __('How far the element moves (px).', 'wp-inview'),
 						'min'   => 0,
 						'max'   => 200,
 						'step'  => 1,
@@ -55,26 +64,26 @@ trait WP_InView_Schema_UI {
 					],
 
 					'opacityFrom'   => [
-						'label'       => 'Opacity from',
-						'help'        => 'Pick a start transparency. Custom unlocks manual value.',
+						'label'       => __('Opacity from', 'wp-inview'),
+						'help'        => __('Pick a start transparency. Custom unlocks manual value.', 'wp-inview'),
 						'min'         => 0,
 						'max'         => 1,
 						'step'        => 0.05,
 						'chips'       => [
-							['label' => 'Invisible start', 'value' => '0'],
-							['label' => 'Soft fade', 'value' => '0.2'],
-							['label' => 'Half ghost', 'value' => '0.5'],
-							['label' => 'Almost there', 'value' => '0.8'],
-							['label' => 'Fully visible', 'value' => '1.0'],
-							['label' => 'Custom…', 'value' => 'custom'],
+							['label' => __('Invisible start', 'wp-inview'), 'value' => '0'],
+							['label' => __('Soft fade', 'wp-inview'), 'value' => '0.2'],
+							['label' => __('Half ghost', 'wp-inview'), 'value' => '0.5'],
+							['label' => __('Almost there', 'wp-inview'), 'value' => '0.8'],
+							['label' => __('Fully visible', 'wp-inview'), 'value' => '1.0'],
+							['label' => __('Custom…', 'wp-inview'), 'value' => 'custom'],
 						],
 						'placeholder' => '0.35',
 						'example'     => '0.35',
 					],
 
 					'duration'      => [
-						'label' => 'Duration',
-						'help'  => 'Animation time (ms).',
+						'label' => __('Duration', 'wp-inview'),
+						'help'  => __('Animation time (ms).', 'wp-inview'),
 						'min'   => 100,
 						'max'   => 6000,
 						'step'  => 50,
@@ -82,8 +91,8 @@ trait WP_InView_Schema_UI {
 					],
 
 					'delay'         => [
-						'label' => 'Delay',
-						'help'  => 'Wait before starting (ms).',
+						'label' => __('Delay', 'wp-inview'),
+						'help'  => __('Wait before starting (ms).', 'wp-inview'),
 						'min'   => 0,
 						'max'   => 5000,
 						'step'  => 50,
@@ -91,41 +100,43 @@ trait WP_InView_Schema_UI {
 					],
 
 					'easing'        => [
-						'label'       => 'Easing',
-						'help'        => 'Pick a feel. Custom unlocks the curve input.',
+						'label'       => __('Easing', 'wp-inview'),
+						'help'        => __('Pick a feel. Custom unlocks the curve input.', 'wp-inview'),
 						'placeholder' => 'cubic-bezier(0.22, 1, 0.36, 1)',
 						'maxLen'      => 120,
+						'customLabel' => __('Custom easing', 'wp-inview'),
+						'customHelp'  => __('CSS cubic-bezier value, e.g. cubic-bezier(0.22, 1, 0.36, 1).', 'wp-inview'),
 					],
 
 					'threshold'     => [
-						'label' => 'Trigger threshold',
-						'help'  => 'How much needs to be visible (0–1).',
+						'label' => __('Trigger threshold', 'wp-inview'),
+						'help'  => __('How much needs to be visible (0–1).', 'wp-inview'),
 						'min'   => 0,
 						'max'   => 1,
 						'step'  => 0.05,
 					],
 
 					'rootMargin'    => [
-						'label'       => 'Root margin',
-						'help'        => 'Adjusts how early the animation can trigger. Negative bottom starts earlier.',
-						'example'     => '0px 0px -6% 0px',
-						'placeholder' => '0px 0px -6% 0px',
+						'label'       => __('Root margin', 'wp-inview'),
+						'help'        => __('Adjusts how early the animation can trigger. Negative bottom starts earlier.', 'wp-inview'),
+						'example'     => '0px 0px -4% 0px',
+						'placeholder' => '0px 0px -4% 0px',
 						'maxLen'      => 80,
 					],
 
 					'zoomMode'      => [
-						'label'   => 'Zoom mode',
-						'help'    => 'In starts below 1, Out starts above 1. Always ends at 1.',
+						'label'   => __('Zoom mode', 'wp-inview'),
+						'help'    => __('In starts below 1, Out starts above 1. Always ends at 1.', 'wp-inview'),
 						'allowed' => ['in', 'out'],
 						'chips'   => [
-							['label' => 'Zoom in', 'value' => 'in'],
-							['label' => 'Zoom out', 'value' => 'out'],
+							['label' => __('Zoom in', 'wp-inview'), 'value' => 'in'],
+							['label' => __('Zoom out', 'wp-inview'), 'value' => 'out'],
 						],
 					],
 
 					'scaleFrom'     => [
-						'label' => 'Scale start',
-						'help'  => 'Shown as percent. Stored as scale. Example: 92% equals 0.92.',
+						'label' => __('Scale start', 'wp-inview'),
+						'help'  => __('Shown as percent. Stored as scale. Example: 92% equals 0.92.', 'wp-inview'),
 						'min'   => 0.05,
 						'max'   => 3.0,
 						'step'  => 0.01,
@@ -137,36 +148,36 @@ trait WP_InView_Schema_UI {
 					],
 
 					'rubberMode'    => [
-						'label'   => 'Rubber',
-						'help'    => 'Adds a small overshoot at the end. Custom unlocks amplitude.',
+						'label'   => __('Rubber', 'wp-inview'),
+						'help'    => __('Adds a small overshoot at the end. Custom unlocks amplitude.', 'wp-inview'),
 						'allowed' => ['off', 'soft', 'medium', 'hard', 'custom'],
 						'chips'   => [
-							['label' => 'Off', 'value' => 'off'],
-							['label' => 'Soft', 'value' => 'soft'],
-							['label' => 'Medium', 'value' => 'medium'],
-							['label' => 'Hard', 'value' => 'hard'],
-							['label' => 'Custom…', 'value' => 'custom'],
+							['label' => __('Off', 'wp-inview'), 'value' => 'off'],
+							['label' => __('Soft', 'wp-inview'), 'value' => 'soft'],
+							['label' => __('Medium', 'wp-inview'), 'value' => 'medium'],
+							['label' => __('Hard', 'wp-inview'), 'value' => 'hard'],
+							['label' => __('Custom…', 'wp-inview'), 'value' => 'custom'],
 						],
 					],
 
 					'rubberAmp'     => [
-						'label'       => 'Rubber amplitude',
-						'help'        => 'How strong the overshoot is. Example: 3.5% equals 0.035.',
+						'label'       => __('Rubber amplitude', 'wp-inview'),
+						'help'        => __('How strong the overshoot is. Example: 3.5% equals 0.035.', 'wp-inview'),
 						'min'         => 0,
 						'max'         => 0.1,
 						'step'        => 0.005,
 						'chips'       => [
-							['label' => 'Soft', 'value' => '0.02'],
-							['label' => 'Medium', 'value' => '0.035'],
-							['label' => 'Hard', 'value' => '0.055'],
+							['label' => __('Soft', 'wp-inview'), 'value' => '0.02'],
+							['label' => __('Medium', 'wp-inview'), 'value' => '0.035'],
+							['label' => __('Hard', 'wp-inview'), 'value' => '0.055'],
 						],
 						'example'     => '0.035',
 						'placeholder' => '0.035',
 					],
 
 					'blurFrom'      => [
-						'label' => 'Blur from',
-						'help'  => 'Start blur strength (px). Ends at 0.',
+						'label' => __('Blur from', 'wp-inview'),
+						'help'  => __('Start blur strength (px). Ends at 0.', 'wp-inview'),
 						'min'   => 0,
 						'max'   => 250,
 						'step'  => 1,
@@ -174,133 +185,162 @@ trait WP_InView_Schema_UI {
 					],
 
 					'maskVariant'   => [
-						'label'   => 'Mask variant',
-						'help'    => 'Wipe reveals content in one direction. Radial reveals from center.',
+						'label'   => __('Mask variant', 'wp-inview'),
+						'help'    => __('Wipe reveals content in one direction. Radial reveals from center.', 'wp-inview'),
 						'allowed' => ['wipe'],
+						'chips'   => [
+							['label' => __('Wipe', 'wp-inview'), 'value' => 'wipe'],
+						],
 						'maxLen'  => 32,
 					],
 
 					'maskDirection' => [
-						'label'   => 'Direction',
-						'help'    => 'Reveal direction.',
-						'allowed' => ["up", "down", "left", "right", "horizontal", "vertical"],
+						'label'   => __('Direction', 'wp-inview'),
+						'help'    => __('Reveal direction for wipe.', 'wp-inview'),
+						'allowed' => ['up', 'down', 'left', 'right', 'horizontal', 'vertical'],
+						'chips'   => [
+							['label' => __('Up', 'wp-inview'), 'value' => 'up'],
+							['label' => __('Down', 'wp-inview'), 'value' => 'down'],
+							['label' => __('Left', 'wp-inview'), 'value' => 'left'],
+							['label' => __('Right', 'wp-inview'), 'value' => 'right'],
+							['label' => __('Horizontal', 'wp-inview'), 'value' => 'horizontal'],
+							['label' => __('Vertical', 'wp-inview'), 'value' => 'vertical'],
+						],
 						'maxLen'  => 32,
 					],
 
 					'maskFeather'   => [
-						'label' => 'Feather',
-						'help'  => 'Softness of the mask edge in pixels.',
+						'label' => __('Feather', 'wp-inview'),
+						'help'  => __('Softness of the mask edge in pixels.', 'wp-inview'),
 						'min'   => 0,
 						'max'   => 250,
 						'step'  => 1,
 					],
 
 					'maskInset'     => [
-						'label' => 'Inset',
-						'help'  => 'How much is hidden at start, in percent.',
+						'label' => __('Inset', 'wp-inview'),
+						'help'  => __('How much is hidden at start, in percent.', 'wp-inview'),
 						'min'   => 5,
 						'max'   => 100,
 						'step'  => 1,
 					],
-
 				],
 
 				'copy'     => [
-					'scaleFromHint' => 'Shown as percent. Stored as scale. Example: 92% equals 0.92.',
-					'easingTip'     => 'Tip: if you don\'t know what to pick, choose Smooth.',
-					'rubberAmpHint' => 'Example: 3.5% equals 0.035.',
+					'scaleFromHint'  => __('Shown as percent. Stored as scale. Example: 92% equals 0.92.', 'wp-inview'),
+					'easingTip'      => __('Tip: if you don\'t know what to pick, choose Smooth.', 'wp-inview'),
+					'rubberAmpHint'  => __('Example: 3.5% equals 0.035.', 'wp-inview'),
+					'customEasing'   => __('Custom easing', 'wp-inview'),
+					'customColor'    => __('Custom color', 'wp-inview'),
+					'customOpacity'  => __('Custom opacity', 'wp-inview'),
+					'customLabel'    => __('Custom', 'wp-inview'),
+					'customEllipsis' => __('Custom…', 'wp-inview'),
+					'resetSettings'  => __('Reset settings to defaults', 'wp-inview'),
+					'switchOn'       => __('On', 'wp-inview'),
+					'switchOff'      => __('Off', 'wp-inview'),
 				],
 
 				'speeds'   => [
-					['key' => 'fast', 'label' => 'Fast', 'apply' => ['duration' => 450, 'delay' => 0]],
-					['key' => 'regular', 'label' => 'Regular', 'apply' => ['duration' => 650, 'delay' => 0]],
-					['key' => 'slow', 'label' => 'Slow', 'apply' => ['duration' => 900, 'delay' => 50]],
-					['key' => 'custom', 'label' => 'Custom', 'type' => 'custom'],
+					['key' => 'fast', 'label' => __('Fast', 'wp-inview'), 'apply' => ['duration' => 450, 'delay' => 0]],
+					['key' => 'regular', 'label' => __('Regular', 'wp-inview'), 'apply' => ['duration' => 650, 'delay' => 0]],
+					['key' => 'slow', 'label' => __('Slow', 'wp-inview'), 'apply' => ['duration' => 900, 'delay' => 50]],
+					['key' => 'custom', 'label' => __('Custom', 'wp-inview'), 'type' => 'custom'],
 				],
 
 				'easing'   => [
-					['key' => 'smooth', 'label' => 'Smooth', 'value' => 'cubic-bezier(0.12, 1, 0.42, 1)', 'type' => 'preset'],
-					['key' => 'standard', 'label' => 'Standard', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'preset'],
-					['key' => 'easeOut', 'label' => 'Ease out', 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'preset'],
-					['key' => 'easeIO', 'label' => 'Ease in-out', 'value' => 'cubic-bezier(0.45, 0, 0.55, 1)', 'type' => 'preset'],
-					['key' => 'linear', 'label' => 'Linear', 'value' => 'cubic-bezier(0, 0, 1, 1)', 'type' => 'preset'],
-					['key' => 'custom', 'label' => 'Custom…', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'custom'],
+					['key' => 'smooth', 'label' => __('Smooth', 'wp-inview'), 'value' => 'cubic-bezier(0.12, 1, 0.42, 1)', 'type' => 'preset'],
+					['key' => 'standard', 'label' => __('Standard', 'wp-inview'), 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'preset'],
+					['key' => 'easeOut', 'label' => __('Ease out', 'wp-inview'), 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'preset'],
+					['key' => 'easeIO', 'label' => __('Ease in-out', 'wp-inview'), 'value' => 'cubic-bezier(0.45, 0, 0.55, 1)', 'type' => 'preset'],
+					['key' => 'linear', 'label' => __('Linear', 'wp-inview'), 'value' => 'cubic-bezier(0, 0, 1, 1)', 'type' => 'preset'],
+					['key' => 'custom', 'label' => __('Custom…', 'wp-inview'), 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'custom'],
 				],
 
 				'triggers' => [
 					[
 						'key'        => 'natural',
-						'label'      => 'Natural',
-						'desc'       => 'Clear entry into viewport, best default.',
+						'label'      => __('Natural', 'wp-inview'),
+						'desc'       => __('Clear entry into viewport, best default.', 'wp-inview'),
 						'threshold'  => 0.15,
-						'rootMargin' => '0px 0px -6% 0px',
+						'rootMargin' => '0px 0px -1% 0px',
 						'type'       => 'preset',
 					],
 					[
 						'key'        => 'early_bird',
-						'label'      => 'Early bird',
-						'desc'       => 'Starts a bit earlier, feels snappier.',
+						'label'      => __('Early bird', 'wp-inview'),
+						'desc'       => __('Starts a bit earlier, feels snappier.', 'wp-inview'),
 						'threshold'  => 0,
 						'rootMargin' => '0px 0px -2% 0px',
 						'type'       => 'preset',
 					],
 					[
 						'key'        => 'on_focus',
-						'label'      => 'On focus',
-						'desc'       => 'Triggers when it is more in view.',
-						'threshold'  => 0.4,
+						'label'      => __('On focus', 'wp-inview'),
+						'desc'       => __('Triggers when it is more in view.', 'wp-inview'),
+						'threshold'  => 0.1,
 						'rootMargin' => '0px 0px -4% 0px',
 						'type'       => 'preset',
 					],
 					[
 						'key'        => 'just_in_time',
-						'label'      => 'Just in time',
-						'desc'       => 'Triggers exactly on entry, very predictable.',
+						'label'      => __('Just in time', 'wp-inview'),
+						'desc'       => __('Triggers exactly on entry, very predictable.', 'wp-inview'),
 						'threshold'  => 0,
 						'rootMargin' => '0px',
 						'type'       => 'preset',
 					],
 					[
 						'key'        => 'late_entrance',
-						'label'      => 'Late entrance',
-						'desc'       => 'Waits longer, more subtle.',
+						'label'      => __('Late entrance', 'wp-inview'),
+						'desc'       => __('Waits longer, more subtle.', 'wp-inview'),
 						'threshold'  => 0,
 						'rootMargin' => '0px 0px -8% 0px',
 						'type'       => 'preset',
 					],
 					[
 						'key'        => 'custom',
-						'label'      => 'Custom…',
-						'desc'       => 'Set values manually.',
+						'label'      => __('Custom…', 'wp-inview'),
+						'desc'       => __('Set values manually.', 'wp-inview'),
 						'threshold'  => 0.15,
-						'rootMargin' => '0px 0px -6% 0px',
+						'rootMargin' => '0px 0px -4% 0px',
 						'type'       => 'custom',
 					],
 				],
 
 				'cascade'  => [
+					'info'   => [
+						'title' => __('Cascade', 'wp-inview'),
+						'desc'  => __('Cascade staggers child animations. Enable Cascade per-block in the sidebar, global settings define which children are affected.', 'wp-inview'),
+					],
+					'copy'   => [
+						'resetSettings' => __('Reset settings to defaults', 'wp-inview'),
+					],
 					'fields' => [
 						'selector' => [
-							'label'   => 'Child selector',
-							'help'    => 'Selects which direct children are animated during cascade.',
+							'label'   => __('Child selector', 'wp-inview'),
+							'help'    => __('Choose which child elements should animate. * animates every child element. Example: li animates only list items.', 'wp-inview'),
 							'example' => '> *',
 							'maxLen'  => 120,
 						],
 						'limit'    => [
-							'label' => 'Limit',
-							'help'  => 'Maximum number of children to animate.',
+							'label' => __('Limit', 'wp-inview'),
+							'help'  => __('Maximum number of children to animate.', 'wp-inview'),
 							'min'   => 1,
 							'max'   => 200,
 							'step'  => 1,
 						],
 						'mode'     => [
-							'label'   => 'Step mode',
-							'help'    => 'Use the block delay as step, or set a fixed step value.',
+							'label'   => __('Step mode', 'wp-inview'),
+							'help'    => __('Use the block delay as step, or set a fixed step value.', 'wp-inview'),
 							'allowed' => ['useDelay', 'fixed'],
+							'labels'  => [
+								'useDelay' => __('Use block delay', 'wp-inview'),
+								'fixed'    => __('Fixed step', 'wp-inview'),
+							],
 						],
 						'step'     => [
-							'label' => 'Fixed step',
-							'help'  => 'Used only when Step mode is Fixed.',
+							'label' => __('Fixed step', 'wp-inview'),
+							'help'  => __('Used only when Step mode is Fixed.', 'wp-inview'),
 							'min'   => 0,
 							'max'   => 2000,
 							'step'  => 10,
@@ -310,118 +350,135 @@ trait WP_InView_Schema_UI {
 			],
 
 			'pageTransition' => [
-
 				'info'    => [
-					'title'            => 'Page Transition',
-					'desc'             => 'Your visitors will experience seamless navigation
-                                 similar to modern single-page applications.',
-					'enableLabel'      => 'Enable page transitions',
-					'toggleSwitchHelp' => 'Smooth animated transitions between pages.',
-					'activeLabel'      => 'Transition effect',
-					'activeLabelHelp'  => 'Choose the animation style for page transitions.',
+					'title'            => __('Page Transition', 'wp-inview'),
+					'desc'             => __('Your visitors will experience seamless navigation similar to modern single-page applications.', 'wp-inview'),
+					'enableLabel'      => __('Enable page transitions', 'wp-inview'),
+					'toggleSwitchHelp' => __('Smooth animated transitions between pages.', 'wp-inview'),
+					'activeLabel'      => __('Transition effect', 'wp-inview'),
+					'activeLabelHelp'  => __('Choose the animation style for page transitions.', 'wp-inview'),
+					'switchOn'         => __('On', 'wp-inview'),
+					'switchOff'        => __('Off', 'wp-inview'),
 				],
-				'fields'  => [
 
+				'copy'    => [
+					'variantSettingsSuffix' => __('Settings', 'wp-inview'),
+					'customEasing'          => __('Custom easing', 'wp-inview'),
+					'customEasingHelp'      => __('CSS cubic-bezier, e.g. cubic-bezier(0.22, 1, 0.36, 1)', 'wp-inview'),
+					'customColor'           => __('Custom color', 'wp-inview'),
+					'customOpacity'         => __('Custom opacity', 'wp-inview'),
+					'customOpacityHelp'     => __('Value between 0 (transparent) and 1 (solid).', 'wp-inview'),
+					'customLabel'           => __('Custom', 'wp-inview'),
+					'curtainDirectionHelp'  => __('The curtain slides in from this side.', 'wp-inview'),
+					'curtainColorHelp'      => __('Color of the curtain overlay.', 'wp-inview'),
+				],
+
+				'fields'  => [
 					'activeVariant'  => [
-						'label'   => 'Active transition',
-						'help'    => 'Choose which transition effect to use.',
+						'label'   => __('Active transition', 'wp-inview'),
+						'help'    => __('Choose which transition effect to use.', 'wp-inview'),
 						'allowed' => ['fade', 'blur', 'curtain'],
 						'chips'   => [
-							['label' => 'Fade', 'value' => 'fade'],
-							['label' => 'Blur', 'value' => 'blur'],
-							['label' => 'Curtain', 'value' => 'curtain'],
+							['label' => __('Fade', 'wp-inview'), 'value' => 'fade'],
+							['label' => __('Blur', 'wp-inview'), 'value' => 'blur'],
+							['label' => __('Curtain', 'wp-inview'), 'value' => 'curtain'],
 						],
 					],
+
 					'duration'       => [
-						'label' => 'Duration',
-						'help'  => 'Transition time in milliseconds.',
+						'label' => __('Duration', 'wp-inview'),
+						'help'  => __('Transition time in milliseconds.', 'wp-inview'),
 						'min'   => 100,
 						'max'   => 2000,
 						'step'  => 50,
 						'unit'  => 'ms',
 					],
+
 					'easing'         => [
-						'label'       => 'Easing',
-						'help'        => 'Choose the timing function or enter custom cubic-bezier.',
+						'label'       => __('Easing', 'wp-inview'),
+						'help'        => __('Choose the timing function or enter custom cubic-bezier.', 'wp-inview'),
 						'placeholder' => 'cubic-bezier(0.22, 1, 0.36, 1)',
 						'maxLen'      => 120,
 					],
+
 					'overlayColor'   => [
-						'label'       => 'Overlay color',
-						'help'        => 'Color of the transition overlay.',
+						'label'       => __('Overlay color', 'wp-inview'),
+						'help'        => __('Color of the transition overlay.', 'wp-inview'),
 						'placeholder' => '#ffffff',
 						'maxLen'      => 9,
 					],
+
 					'overlayOpacity' => [
-						'label' => 'Overlay opacity',
-						'help'  => 'Opacity of the overlay (0-1).',
+						'label' => __('Overlay opacity', 'wp-inview'),
+						'help'  => __('Opacity of the overlay (0–1).', 'wp-inview'),
 						'min'   => 0,
 						'max'   => 1,
 						'step'  => 0.05,
 					],
+
 					'blurAmount'     => [
-						'label' => 'Blur amount',
-						'help'  => 'Blur intensity in pixels (for blur variant).',
+						'label' => __('Blur amount', 'wp-inview'),
+						'help'  => __('Blur intensity in pixels (for blur variant).', 'wp-inview'),
 						'min'   => 0,
 						'max'   => 500,
 						'step'  => 1,
 						'unit'  => 'px',
 					],
+
 					'direction'      => [
-						'label'   => 'Curtain direction',
-						'help'    => 'Direction the curtain slides from.',
+						'label'   => __('Curtain direction', 'wp-inview'),
+						'help'    => __('Direction the curtain slides from.', 'wp-inview'),
 						'allowed' => ['left', 'right', 'top', 'bottom', 'center'],
 						'chips'   => [
-							['label' => 'Left', 'value' => 'left'],
-							['label' => 'Right', 'value' => 'right'],
-							['label' => 'Top', 'value' => 'top'],
-							['label' => 'Bottom', 'value' => 'bottom'],
-							['label' => 'Center', 'value' => 'center'],
+							['label' => __('Left', 'wp-inview'), 'value' => 'left'],
+							['label' => __('Right', 'wp-inview'), 'value' => 'right'],
+							['label' => __('Top', 'wp-inview'), 'value' => 'top'],
+							['label' => __('Bottom', 'wp-inview'), 'value' => 'bottom'],
+							['label' => __('Center', 'wp-inview'), 'value' => 'center'],
 						],
 					],
+
 					'splitMode'      => [
-						'label' => 'Split mode',
-						'help'  => 'Divide curtain into two panels from center.',
+						'label' => __('Split mode', 'wp-inview'),
+						'help'  => __('Divide curtain into two panels from center.', 'wp-inview'),
 					],
 				],
 
 				'easing'  => [
-					['key' => 'smooth', 'label' => 'Smooth', 'value' => 'cubic-bezier(0.12, 1, 0.42, 1)', 'type' => 'preset'],
-					['key' => 'standard', 'label' => 'Standard', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'preset'],
-					['key' => 'easeOut', 'label' => 'Ease out', 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'preset'],
-					['key' => 'easeIO', 'label' => 'Ease in-out', 'value' => 'cubic-bezier(0.45, 0, 0.55, 1)', 'type' => 'preset'],
-					['key' => 'linear', 'label' => 'Linear', 'value' => 'cubic-bezier(0, 0, 1, 1)', 'type' => 'preset'],
-					['key' => 'custom', 'label' => 'Custom…', 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'custom'],
+					['key' => 'smooth', 'label' => __('Smooth', 'wp-inview'), 'value' => 'cubic-bezier(0.12, 1, 0.42, 1)', 'type' => 'preset'],
+					['key' => 'standard', 'label' => __('Standard', 'wp-inview'), 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'preset'],
+					['key' => 'easeOut', 'label' => __('Ease out', 'wp-inview'), 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'preset'],
+					['key' => 'easeIO', 'label' => __('Ease in-out', 'wp-inview'), 'value' => 'cubic-bezier(0.45, 0, 0.55, 1)', 'type' => 'preset'],
+					['key' => 'linear', 'label' => __('Linear', 'wp-inview'), 'value' => 'cubic-bezier(0, 0, 1, 1)', 'type' => 'preset'],
+					['key' => 'custom', 'label' => __('Custom…', 'wp-inview'), 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'custom'],
 				],
 
 				'colors'  => [
-					['label' => 'White', 'value' => '#ffffff'],
-					['label' => 'Black', 'value' => '#000000'],
-					['label' => 'Custom…', 'value' => 'custom'],
+					['label' => __('White', 'wp-inview'), 'value' => '#ffffff'],
+					['label' => __('Black', 'wp-inview'), 'value' => '#000000'],
+					['label' => __('Custom…', 'wp-inview'), 'value' => 'custom'],
 				],
 
 				'opacity' => [
-					['label' => 'Transparent', 'value' => '0'],
-					['label' => 'Light', 'value' => '0.5'],
-					['label' => 'Medium', 'value' => '0.8'],
-					['label' => 'Solid', 'value' => '1'],
-					['label' => 'Custom…', 'value' => 'custom'],
+					['label' => __('Transparent', 'wp-inview'), 'value' => '0'],
+					['label' => __('Light', 'wp-inview'), 'value' => '0.5'],
+					['label' => __('Medium', 'wp-inview'), 'value' => '0.8'],
+					['label' => __('Solid', 'wp-inview'), 'value' => '1'],
+					['label' => __('Custom…', 'wp-inview'), 'value' => 'custom'],
 				],
+			],
+
+			'tabs'           => [
+				'animation'  => __('Animation', 'wp-inview'),
+				'cascade'    => __('Cascade', 'wp-inview'),
+				'transition' => __('Page transition', 'wp-inview'),
+				'settings'   => __('Settings', 'wp-inview'),
 			],
 		];
 
-		self::inject_trigger_preset_chips();
-
-		return self::$cache_ui;
-	}
-
-	private static function inject_trigger_preset_chips(): void {
-		$triggers = self::$cache_ui['animation']['triggers'] ?? [];
-		if (! is_array($triggers)) {
-			return;
-		}
-
-		$chips = [];
+		// Inject triggerPreset chips dynamically from triggers list
+		$triggers = $schema['animation']['triggers'] ?? [];
+		$chips    = [];
 		foreach ($triggers as $row) {
 			if (! is_array($row)) {
 				continue;
@@ -433,9 +490,10 @@ trait WP_InView_Schema_UI {
 			}
 			$chips[] = ['label' => $label, 'value' => $key];
 		}
-
 		if ($chips) {
-			self::$cache_ui['animation']['fields']['triggerPreset']['chips'] = $chips;
+			$schema['animation']['fields']['triggerPreset']['chips'] = $chips;
 		}
+
+		return $schema;
 	}
 }

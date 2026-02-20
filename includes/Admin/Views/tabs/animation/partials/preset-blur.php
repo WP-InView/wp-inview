@@ -16,7 +16,10 @@
 <div class="wp-inview-row">
   <div class="wp-inview-field">
     <div>
-      <?php WP_InView_Admin_ViewHelpers::label_help('Blur from', 'Start blur strength (px). Ends at 0.'); ?>
+      <?php WP_InView_Admin_ViewHelpers::label_help(
+        (string) ($ui_blurFrom['label'] ?? __('Blur from', 'wp-inview')),
+        (string) ($ui_blurFrom['help']  ?? __('Start blur strength (px). Ends at 0.', 'wp-inview'))
+      ); ?>
     </div>
     <div>
       <input type="number"

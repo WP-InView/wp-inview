@@ -8,25 +8,26 @@ if (! defined('ABSPATH')) {
 }
 
 trait WP_InView_Schema_Normalize {
+
 	/**
 	 * If triggerPreset points to a preset trigger (not custom), override threshold/rootMargin.
 	 *
 	 * @return array{0: float|null, 1: string|null}
 	 */
-
 	private static function sanitize_cascade_selector(string $s, string $fallback): string {
 		$s = trim($s);
 		if ($s === '') {
 			return $fallback;
 		}
 
-		$ok = preg_match('/^[a-zA-Z0-9\s,>+~.#:*\[\]\(\)^$|=\'"_\-]+$/', $s) === 1;
+		$ok = preg_match('/^[a-zA-Z0-9\s,>+~.#:*\[\]\(\)\^$|=\'"_\-]+$/', $s) === 1;
 		if (! $ok) {
 			return $fallback;
 		}
 
 		return $s;
 	}
+
 	private static function resolve_trigger_override(array $src): array {
 		$trigger = isset($src['triggerPreset']) ? trim((string) $src['triggerPreset']) : '';
 		if ($trigger === '' || $trigger === 'custom') {
@@ -127,7 +128,7 @@ trait WP_InView_Schema_Normalize {
 
 					case 'rootMargin':
 						// Validate rootMargin format: CSS margin syntax
-						if ($s !== '' && ! preg_match('/^-?\d+(\.\d+)?(px|%)?(\s+-?\d+(\.\d+)?(px|%)?){0,3}$/', $s)) {
+						if ($s !== '' && ! preg_match('/^-?\d+(\.\d+)?(px|%)(\s+-?\d+(\.\d+)?(px|%)?){0,3}$/', $s)) {
 							WP_InView_Debug::warn('Invalid rootMargin value rejected', [
 								'field' => $fieldKey,
 								'value' => $s,
@@ -293,13 +294,13 @@ trait WP_InView_Schema_Normalize {
 
 		$defaults = self::defaults();
 
-// Base output = defaults (single source of truth)
+		// Base output = defaults (single source of truth)
 		$out = is_array($defaults) ? $defaults : [];
 
-// Force current schema version
+		// Force current schema version
 		$out['schemaVersion'] = (int) self::SCHEMA_VERSION;
 
-// Hard safety in case defaults were modified/partial
+		// Hard safety in case defaults were modified/partial
 		if (! isset($out['animation']) || ! is_array($out['animation'])) {
 			$out['animation'] = [
 				'settings' => [],
@@ -320,9 +321,25 @@ trait WP_InView_Schema_Normalize {
 			$out['pageTransition'] = [];
 		}
 
-// --------------------------
-// Animation Settings (global)
-// --------------------------
+		// --------------------------
+		// UI (admin-only settings)
+		// --------------------------
+		// Klucz 'ui' jest zapisywany wewnątrz głównej opcji wp_inview_settings,
+		// ale nie trafia na frontend ani do edytora blokowego.
+		// Select języka w Settings::render() korzysta z głównego formularza
+		// options.php, więc jego wartość dociera tu przez sanitize_callback().
+		$uiSrc = $src['ui'] ?? [];
+		$uiSrc = is_array($uiSrc) ? $uiSrc : [];
+
+		$allowedLangs = ['auto', 'en', 'pl'];
+		$langDefault  = (string) ($defaults['ui']['language'] ?? 'auto');
+		$langRaw      = isset($uiSrc['language']) ? trim((string) $uiSrc['language']) : $langDefault;
+
+		$out['ui']['language'] = in_array($langRaw, $allowedLangs, true) ? $langRaw : $langDefault;
+
+		// --------------------------
+		// Animation Settings (global)
+		// --------------------------
 		$animSrc = $src['animation'] ?? [];
 		$animSrc = is_array($animSrc) ? $animSrc : [];
 
@@ -332,7 +349,7 @@ trait WP_InView_Schema_Normalize {
 		$animDefaults       = is_array($defaults['animation']['settings'] ?? null) ? $defaults['animation']['settings'] : [];
 		$animEnabledDefault = (bool) ($animDefaults['enabled'] ?? true);
 
-// Checkbox pattern: '1' or '0'. If missing, keep default.
+		// Checkbox pattern: '1' or '0'. If missing, keep default.
 		$animEnabledRaw = $animSettingsSrc['enabled'] ?? null;
 
 		if ($animEnabledRaw === null) {
@@ -341,7 +358,6 @@ trait WP_InView_Schema_Normalize {
 			$animEnabled = ((string) $animEnabledRaw === '1');
 		}
 
-// Set only the key, do not overwrite whole settings array (future-proof)
 		$out['animation']['settings']['enabled'] = $animEnabled;
 
 		// -------------------------
@@ -464,8 +480,9 @@ trait WP_InView_Schema_Normalize {
 			'variants'      => $outVariants,
 		];
 
-		// REMOVE DATA ON UNINSTALL ///
-		//--------------------------
+		// --------------------------
+		// General
+		// --------------------------
 		$generalSrc = $src['general'] ?? [];
 		$generalSrc = is_array($generalSrc) ? $generalSrc : [];
 

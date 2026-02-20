@@ -15,8 +15,34 @@
 
 ?>
 <div class="wrap">
+  <?php
+  	/**
+  	 * Reset form MUSI być poza głównym <form action="options.php">.
+  	 * HTML nie pozwala na zagnieżdżanie formularzy — przeglądarka ignoruje
+  	 * wewnętrzny <form> i każdy submit trafia do zewnętrznego (options.php).
+  	 * Renderujemy go tutaj, przed głównym form, i kontrolujemy przez JS.
+  	 */
+  ?>
+  <form id="wp-inview-reset-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"
+    style="display:none" aria-hidden="true">
+    <?php wp_nonce_field('wp_inview_reset_settings', '_wpnonce'); ?>
+    <input type="hidden" name="action" value="wp_inview_reset_settings">
+  </form>
+
   <form method="post" action="options.php" data-wp-inview-form="1">
     <?php settings_fields('wp_inview'); ?>
+
+    <?php
+    	/**
+    	 * Ukryte pole z aktywnym tabem.
+    	 * WordPress options.php po zapisaniu przekierowuje na wartość
+    	 * $_POST['_wp_http_referer'] — ale sanityzuje go i obcina query string.
+    	 * Zamiast polegać na refererze, przechwytujemy redirect filtrem
+    	 * wp_redirect w Admin.php i doklejamy tab do URL.
+    	 * To pole pozwala filtrowi wiedzieć na który tab wrócić.
+    	 */
+    ?>
+    <input type="hidden" name="_wp_inview_current_tab" value="<?php echo esc_attr($current_tab); ?>">
 
     <div class="wp-inview-admin" data-wp-inview-admin="1">
       <div class="wp-inview-admin__header">
@@ -68,9 +94,8 @@
         	}
         ?>
       </div>
-
       <div class="wp-inview-admin__footer">
-        <button type="submit" class="button button-primary wp-inview-admin__btn--save">
+        <button type="submit" class="wp-inview-btn wp-inview-btn--save">
           <?php echo esc_html__('Save changes', 'wp-inview'); ?>
         </button>
       </div>

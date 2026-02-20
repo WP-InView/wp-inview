@@ -1,0 +1,555 @@
+# Copyright (C) 2025 WP InView
+# This file is distributed under the same license as the WP InView plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: WP InView 0.6.0\n"
+"Report-Msgid-Bugs-To: https://example.com/support\n"
+"POT-Creation-Date: 2026-02-20T00:00:00+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+"X-Generator: WP InView manual\n"
+"X-Domain: wp-inview\n"
+
+# === TABS ===
+msgid "Animation"
+msgstr ""
+
+msgid "Cascade"
+msgstr ""
+
+msgid "Page transition"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+# === GENERAL UI ===
+msgid "On"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Custom"
+msgstr ""
+
+msgid "Custom…"
+msgstr ""
+
+msgid "Reset settings to defaults"
+msgstr ""
+
+msgid "Enable animations"
+msgstr ""
+
+msgid "Enable page transitions"
+msgstr ""
+
+# === ANIMATION INFO ===
+msgid "Animation dashboard"
+msgstr ""
+
+msgid "Global settings and presets for in-view animations."
+msgstr ""
+
+msgid "Page transitions are unaffected."
+msgstr ""
+
+# === CASCADE INFO ===
+msgid "Cascade staggers child animations. Enable Cascade per-block in the sidebar, global settings define which children are affected."
+msgstr ""
+
+# === ANIMATION FIELDS ===
+msgid "Animate once"
+msgstr ""
+
+msgid "If enabled, the animation runs only the first time the element enters the viewport."
+msgstr ""
+
+msgid "Trigger"
+msgstr ""
+
+msgid "Pick a trigger profile. Custom lets you set threshold and root margin manually."
+msgstr ""
+
+msgid "Direction"
+msgstr ""
+
+msgid "Where the element comes from."
+msgstr ""
+
+msgid "Up"
+msgstr ""
+
+msgid "Down"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Right"
+msgstr ""
+
+msgid "Distance"
+msgstr ""
+
+msgid "How far the element moves (px)."
+msgstr ""
+
+msgid "Opacity from"
+msgstr ""
+
+msgid "Pick a start transparency. Custom unlocks manual value."
+msgstr ""
+
+msgid "Invisible start"
+msgstr ""
+
+msgid "Soft fade"
+msgstr ""
+
+msgid "Half ghost"
+msgstr ""
+
+msgid "Almost there"
+msgstr ""
+
+msgid "Fully visible"
+msgstr ""
+
+msgid "Duration"
+msgstr ""
+
+msgid "Animation time (ms)."
+msgstr ""
+
+msgid "Delay"
+msgstr ""
+
+msgid "Wait before starting (ms)."
+msgstr ""
+
+msgid "Easing"
+msgstr ""
+
+msgid "Pick a feel. Custom unlocks the curve input."
+msgstr ""
+
+msgid "Custom easing"
+msgstr ""
+
+msgid "CSS cubic-bezier value, e.g. cubic-bezier(0.22, 1, 0.36, 1)."
+msgstr ""
+
+msgid "CSS cubic-bezier, e.g. cubic-bezier(0.22, 1, 0.36, 1)"
+msgstr ""
+
+msgid "Only if you know what you're doing. If not, pick a preset and save your future self."
+msgstr ""
+
+msgid "Trigger threshold"
+msgstr ""
+
+msgid "How much needs to be visible (0–1)."
+msgstr ""
+
+msgid "Root margin"
+msgstr ""
+
+msgid "Adjusts how early the animation can trigger. Negative bottom starts earlier."
+msgstr ""
+
+# === ZOOM ===
+msgid "Zoom mode"
+msgstr ""
+
+msgid "In starts below 1, Out starts above 1. Always ends at 1."
+msgstr ""
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
+
+msgid "Scale start"
+msgstr ""
+
+msgid "Shown as percent. Stored as scale. Example: 92% equals 0.92."
+msgstr ""
+
+msgid "Rubber"
+msgstr ""
+
+msgid "Adds a small overshoot at the end. Custom unlocks amplitude."
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Soft"
+msgstr ""
+
+msgid "Medium"
+msgstr ""
+
+msgid "Hard"
+msgstr ""
+
+msgid "Rubber amplitude"
+msgstr ""
+
+msgid "How strong the overshoot is. Example: 3.5% equals 0.035."
+msgstr ""
+
+# === BLUR ===
+msgid "Blur from"
+msgstr ""
+
+msgid "Start blur strength (px). Ends at 0."
+msgstr ""
+
+# === MASK ===
+msgid "Mask variant"
+msgstr ""
+
+msgid "Wipe reveals content in one direction. Radial reveals from center."
+msgstr ""
+
+msgid "Wipe"
+msgstr ""
+
+msgid "Reveal direction for wipe."
+msgstr ""
+
+msgid "Horizontal"
+msgstr ""
+
+msgid "Vertical"
+msgstr ""
+
+msgid "Feather"
+msgstr ""
+
+msgid "Softness of the mask edge in pixels."
+msgstr ""
+
+msgid "Inset"
+msgstr ""
+
+msgid "How much is hidden at start, in percent."
+msgstr ""
+
+# === EASING PRESETS ===
+msgid "Smooth"
+msgstr ""
+
+msgid "Standard"
+msgstr ""
+
+msgid "Ease out"
+msgstr ""
+
+msgid "Ease in-out"
+msgstr ""
+
+msgid "Linear"
+msgstr ""
+
+# === TRIGGER PRESETS ===
+msgid "Natural"
+msgstr ""
+
+msgid "Clear entry into viewport, best default."
+msgstr ""
+
+msgid "Early bird"
+msgstr ""
+
+msgid "Starts a bit earlier, feels snappier."
+msgstr ""
+
+msgid "On focus"
+msgstr ""
+
+msgid "Triggers when it is more in view."
+msgstr ""
+
+msgid "Just in time"
+msgstr ""
+
+msgid "Triggers exactly on entry, very predictable."
+msgstr ""
+
+msgid "Late entrance"
+msgstr ""
+
+msgid "Waits longer, more subtle."
+msgstr ""
+
+msgid "Set values manually."
+msgstr ""
+
+# === SPEEDS ===
+msgid "Fast"
+msgstr ""
+
+msgid "Regular"
+msgstr ""
+
+msgid "Slow"
+msgstr ""
+
+# === CASCADE FIELDS ===
+msgid "Child selector"
+msgstr ""
+
+msgid "Choose which child elements should animate. * animates every child element. Example: li animates only list items."
+msgstr ""
+
+msgid "Limit"
+msgstr ""
+
+msgid "Maximum number of children to animate."
+msgstr ""
+
+msgid "Step mode"
+msgstr ""
+
+msgid "Use the block delay as step, or set a fixed step value."
+msgstr ""
+
+msgid "Use block delay"
+msgstr ""
+
+msgid "Fixed step"
+msgstr ""
+
+msgid "Used only when Step mode is Fixed."
+msgstr ""
+
+# === PAGE TRANSITION INFO ===
+msgid "Page Transition"
+msgstr ""
+
+msgid "Your visitors will experience seamless navigation similar to modern single-page applications."
+msgstr ""
+
+msgid "Smooth animated transitions between pages."
+msgstr ""
+
+msgid "Transition effect"
+msgstr ""
+
+msgid "Choose the animation style for page transitions."
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+# === PAGE TRANSITION FIELDS ===
+msgid "Active transition"
+msgstr ""
+
+msgid "Choose which transition effect to use."
+msgstr ""
+
+msgid "Fade"
+msgstr ""
+
+msgid "Blur"
+msgstr ""
+
+msgid "Curtain"
+msgstr ""
+
+msgid "Transition time in milliseconds."
+msgstr ""
+
+msgid "Choose the timing function or enter custom cubic-bezier."
+msgstr ""
+
+msgid "Overlay color"
+msgstr ""
+
+msgid "Color of the transition overlay."
+msgstr ""
+
+msgid "Overlay opacity"
+msgstr ""
+
+msgid "Opacity of the overlay (0–1)."
+msgstr ""
+
+msgid "Blur amount"
+msgstr ""
+
+msgid "Blur intensity in pixels (for blur variant)."
+msgstr ""
+
+msgid "Curtain direction"
+msgstr ""
+
+msgid "Direction the curtain slides from."
+msgstr ""
+
+msgid "Top"
+msgstr ""
+
+msgid "Bottom"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Split mode"
+msgstr ""
+
+msgid "Divide curtain into two panels from center."
+msgstr ""
+
+# === PAGE TRANSITION COPY ===
+msgid "Custom color"
+msgstr ""
+
+msgid "Custom opacity"
+msgstr ""
+
+msgid "Value between 0 (transparent) and 1 (solid)."
+msgstr ""
+
+msgid "The curtain slides in from this side."
+msgstr ""
+
+msgid "Color of the curtain overlay."
+msgstr ""
+
+# === PAGE TRANSITION COLORS/OPACITY ===
+msgid "White"
+msgstr ""
+
+msgid "Black"
+msgstr ""
+
+msgid "Transparent"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Solid"
+msgstr ""
+
+# === PRESET REGISTRY ===
+msgid "Move"
+msgstr ""
+
+msgid "Move + fade-in (directional translate)."
+msgstr ""
+
+msgid "Fade-in only (no translate)."
+msgstr ""
+
+msgid "Zoom"
+msgstr ""
+
+msgid "Zoom + fade-in with optional rubber finish."
+msgstr ""
+
+msgid "Blur + fade-in (backdrop-filter blur)."
+msgstr ""
+
+msgid "Mask reveal"
+msgstr ""
+
+msgid "Reveals content using a CSS mask. Looks modern and clean."
+msgstr ""
+
+msgid "Smooth fade through custom color."
+msgstr ""
+
+msgid "Fades through overlay color while blurring the page content."
+msgstr ""
+
+msgid "Overlay slides in from chosen direction, then exits the opposite way."
+msgstr ""
+
+# === GUTENBERG PANEL ===
+msgid "Animation Disabled"
+msgstr ""
+
+msgid "Animation Enabled"
+msgstr ""
+
+msgid "Effect"
+msgstr ""
+
+msgid "Cascade settings are available in the plugin settings."
+msgstr ""
+
+msgid "Animate inner elements in a cascade."
+msgstr ""
+
+msgid "Global settings"
+msgstr ""
+
+msgid "When off you can customize your animation."
+msgstr ""
+
+msgid "Replay the animation when the block re-enters the viewport."
+msgstr ""
+
+msgid "Distance (px)"
+msgstr ""
+
+msgid "Scale from"
+msgstr ""
+
+msgid "Subtle overshoot on finish. Looks nice once. Looks messy everywhere."
+msgstr ""
+
+msgid "Blur from (px)"
+msgstr ""
+
+msgid "Feather (px)"
+msgstr ""
+
+msgid "Inset (%)"
+msgstr ""
+
+msgid "Opacity from"
+msgstr ""
+
+msgid "Duration (ms)"
+msgstr ""
+
+msgid "Delay (ms)"
+msgstr ""
+
+# === SECURITY / SYSTEM ===
+msgid "You do not have sufficient permissions to access this page."
+msgstr ""
+
+msgid "Insufficient Permissions"
+msgstr ""
+
+msgid "Security check failed. Please try again."
+msgstr ""
+
+msgid "Security Error"
+msgstr ""
+
+msgid "Plugin template file is missing. Please reinstall the plugin."
+msgstr ""
+
+msgid "Template Error"
+msgstr ""
+
+msgid "Critical plugin file missing: %s. Please reinstall the plugin."
+msgstr ""

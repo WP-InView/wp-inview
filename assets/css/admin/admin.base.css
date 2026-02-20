@@ -1,0 +1,48 @@
+/* assets/css/admin/admin.base.css */
+
+.wp-inview-admin {
+	--wp-inview-bg: #0b0f17;
+	--wp-inview-panel: rgba(255, 255, 255, 0.06);
+	--wp-inview-panel-2: rgba(255, 255, 255, 0.08);
+	--wp-inview-border: rgba(255, 255, 255, 0.1);
+	--wp-inview-text: rgba(255, 255, 255, 0.92);
+	--wp-inview-muted: rgba(255, 255, 255, 0.62);
+	--wp-inview-link: rgba(255, 255, 255, 0.92);
+	--wp-inview-radius: 14px;
+	--wp-inview-radius-sm: 10px;
+
+	position: relative;
+	color: var(--wp-inview-text);
+	background: linear-gradient(180deg, #1b1c1d 0%, #242629 100%);
+	border-radius: var(--wp-inview-radius);
+	margin-top: 18px;
+	border: 1px solid var(--wp-inview-border);
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+.wp-inview-admin__main-title {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+.wp-inview-admin a:active,
+.wp-inview-admin a:hover {
+	color: inherit;
+}
+
+.wp-inview-admin * {
+	box-sizing: border-box;
+}
+
+.wp-inview-admin .notice,
+.wp-inview-admin .notice-success,
+.wp-inview-admin .settings-error,
+.wp-inview-admin .is-dismissible {
+	width: 100%;
+	padding: 8px 10px;
+	border-radius: 10px;
+	border-width: 1px;
+	background: rgba(255, 255, 255, 0.06);
+	color: var(--wp-inview-text);
+	background-color: transparent;
+}

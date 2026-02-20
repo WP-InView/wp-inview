@@ -1,6 +1,5 @@
 <?php
 // includes/Schema/Defaults.php
-// COPY TO: includes/Schema/Defaults.php
 
 declare (strict_types = 1);
 
@@ -17,9 +16,14 @@ trait WP_InView_Schema_Defaults {
 
 		$out = [
 			'schemaVersion'  => (int) self::SCHEMA_VERSION,
+			'ui'             => [
+				'language' => 'auto', // 'auto' | 'en' | 'pl'
+			],
+
 			'general'        => [
 				'removeDataOnUninstall' => false,
 			],
+
 			'animation'      => [
 				'settings' => [
 					'enabled' => true,
@@ -40,6 +44,8 @@ trait WP_InView_Schema_Defaults {
 			],
 		];
 
+		// Inicjalizuj domyślne wartości dla każdego presetu animacji
+		// na podstawie pól zdefiniowanych w presets_registry().
 		foreach (self::presets_registry() as $presetKey => $presetDef) {
 			$fields                                  = is_array($presetDef['fields'] ?? null) ? $presetDef['fields'] : [];
 			$out['animation']['presets'][$presetKey] = [];
@@ -49,12 +55,13 @@ trait WP_InView_Schema_Defaults {
 			}
 		}
 
-		// Initialize pageTransition variants
+		// Inicjalizuj domyślne wartości dla każdego wariantu page transition
+		// na podstawie pól zdefiniowanych w page_transition_registry().
 		foreach (self::page_transition_registry() as $variantKey => $variantDef) {
 			$fields = is_array($variantDef['fields'] ?? null) ? $variantDef['fields'] : [];
 
 			$out['pageTransition']['variants'][$variantKey] = [
-				// v1: only fade is enabled by default, others are placeholders
+				// v1: tylko 'fade' jest domyślnie włączony, reszta to placeholdery.
 				'enabled' => ($variantKey === 'fade'),
 			];
 
@@ -67,6 +74,15 @@ trait WP_InView_Schema_Defaults {
 		return self::$cache_defaults;
 	}
 
+	/**
+	 * Zwraca skompresowany pakiet { defaults, ui } używany przez admin JS
+	 * (window.WP_INVIEW_GLOBALS) oraz edytor blokowy.
+	 *
+	 * Uwaga: NIE cachować statycznie — stringi w ui_schema() są opakowane
+	 * w __() i muszą być ewaluowane po load_plugin_textdomain().
+	 *
+	 * @return array<string, mixed>
+	 */
 	public static function package(): array {
 		if (is_array(self::$cache_package)) {
 			return self::$cache_package;

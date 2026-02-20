@@ -1,6 +1,5 @@
 <?php
 // includes/Schema/Registry.php
-// COPY TO: includes/Schema/Registry.php
 
 declare (strict_types = 1);
 
@@ -17,8 +16,8 @@ trait WP_InView_Schema_Registry {
 
 		self::$cache_registry = [
 			'move' => [
-				'label'       => 'Move',
-				'description' => 'Move + fade-in (directional translate).',
+				'label'       => __('Move', 'wp-inview'),
+				'description' => __('Move + fade-in (directional translate).', 'wp-inview'),
 				'order'       => 10,
 				'fields'      => [
 					'once'          => ['type' => 'bool', 'default' => true, 'group' => 'base'],
@@ -30,12 +29,13 @@ trait WP_InView_Schema_Registry {
 					'delay'         => ['type' => 'int', 'default' => 0, 'group' => 'timing'],
 					'easing'        => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'group' => 'timing'],
 					'threshold'     => ['type' => 'float', 'default' => 0.15, 'group' => 'trigger'],
-					'rootMargin'    => ['type' => 'string', 'default' => '0px 0px -6% 0px', 'group' => 'trigger'],
+					'rootMargin'    => ['type' => 'string', 'default' => '0px 0px -4% 0px', 'group' => 'trigger'],
 				],
 			],
+
 			'fade' => [
-				'label'       => 'Fade',
-				'description' => 'Fade-in only (no translate).',
+				'label'       => __('Fade', 'wp-inview'),
+				'description' => __('Fade-in only (no translate).', 'wp-inview'),
 				'order'       => 20,
 				'fields'      => [
 					'once'          => ['type' => 'bool', 'default' => true, 'group' => 'base'],
@@ -45,12 +45,13 @@ trait WP_InView_Schema_Registry {
 					'delay'         => ['type' => 'int', 'default' => 0, 'group' => 'timing'],
 					'easing'        => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'group' => 'timing'],
 					'threshold'     => ['type' => 'float', 'default' => 0.15, 'group' => 'trigger'],
-					'rootMargin'    => ['type' => 'string', 'default' => '0px 0px -6% 0px', 'group' => 'trigger'],
+					'rootMargin'    => ['type' => 'string', 'default' => '0px 0px -4% 0px', 'group' => 'trigger'],
 				],
 			],
+
 			'zoom' => [
-				'label'       => 'Zoom',
-				'description' => 'Zoom + fade-in with optional rubber finish.',
+				'label'       => __('Zoom', 'wp-inview'),
+				'description' => __('Zoom + fade-in with optional rubber finish.', 'wp-inview'),
 				'order'       => 30,
 				'fields'      => [
 					'once'          => ['type' => 'bool', 'default' => true, 'group' => 'base'],
@@ -65,13 +66,14 @@ trait WP_InView_Schema_Registry {
 					'delay'         => ['type' => 'int', 'default' => 0, 'group' => 'timing'],
 					'easing'        => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'group' => 'timing'],
 					'threshold'     => ['type' => 'float', 'default' => 0.15, 'group' => 'trigger'],
-					'rootMargin'    => ['type' => 'string', 'default' => '0px 0px -6% 0px', 'group' => 'trigger'],
+					'rootMargin'    => ['type' => 'string', 'default' => '0px 0px -4% 0px', 'group' => 'trigger'],
 				],
 			],
+
 			'blur' => [
-				'label'       => 'Blur',
-				'description' => 'Blur description goes here.',
-				'order'       => 20,
+				'label'       => __('Blur', 'wp-inview'),
+				'description' => __('Blur + fade-in (backdrop-filter blur).', 'wp-inview'),
+				'order'       => 40,
 				'fields'      => [
 					'once'          => ['type' => 'bool', 'default' => true, 'group' => 'base'],
 					'blurFrom'      => ['type' => 'float', 'default' => 10],
@@ -81,12 +83,14 @@ trait WP_InView_Schema_Registry {
 					'delay'         => ['type' => 'int', 'default' => 0, 'group' => 'timing'],
 					'easing'        => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'group' => 'timing'],
 					'threshold'     => ['type' => 'float', 'default' => 0.15, 'group' => 'trigger'],
-					'rootMargin'    => ['type' => 'string', 'default' => '0px 0px -6% 0px', 'group' => 'trigger'],
+					'rootMargin'    => ['type' => 'string', 'default' => '0px 0px -4% 0px', 'group' => 'trigger'],
 				],
 			],
+
 			'mask' => [
-				'label'       => 'Mask reveal',
-				'description' => 'Reveals content using a CSS mask. Looks modern and clean.',
+				'label'       => __('Mask reveal', 'wp-inview'),
+				'description' => __('Reveals content using a CSS mask. Looks modern and clean.', 'wp-inview'),
+				'order'       => 50,
 				'fields'      => [
 					'once'          => ['type' => 'bool', 'default' => true],
 					'opacityFrom'   => ['type' => 'float', 'default' => 0],
@@ -95,7 +99,7 @@ trait WP_InView_Schema_Registry {
 					'easing'        => ['type' => 'string', 'default' => 'cubic-bezier(0.22, 1, 0.36, 1)'],
 					'triggerPreset' => ['type' => 'string', 'default' => 'natural'],
 					'threshold'     => ['type' => 'float', 'default' => 0.15],
-					'rootMargin'    => ['type' => 'string', 'default' => '0px 0px -6% 0px'],
+					'rootMargin'    => ['type' => 'string', 'default' => '0px 0px -4% 0px'],
 					'maskVariant'   => ['type' => 'string', 'default' => 'wipe'],
 					'maskDirection' => ['type' => 'string', 'default' => 'up'],
 					'maskFeather'   => ['type' => 'int', 'default' => 24],
@@ -107,17 +111,16 @@ trait WP_InView_Schema_Registry {
 		return self::$cache_registry;
 	}
 
-/**
- * Registry for Page Transition variants
- * v1: Only FADE is available. Blur and Curtain are placeholders for future releases.
- *
- * @return array<string,array<string,mixed>>
- */
+	/**
+	 * Registry for Page Transition variants.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
 	public static function page_transition_registry(): array {
 		return [
 			'fade'    => [
-				'label'       => 'Fade',
-				'description' => 'Smooth fade through custom color to white',
+				'label'       => __('Fade', 'wp-inview'),
+				'description' => __('Smooth fade through custom color.', 'wp-inview'),
 				'available'   => true,
 				'version'     => '1.0',
 				'order'       => 10,
@@ -130,8 +133,8 @@ trait WP_InView_Schema_Registry {
 			],
 
 			'blur'    => [
-				'label'       => 'Blur',
-				'description' => 'Fades through overlay color while blurring the page content.',
+				'label'       => __('Blur', 'wp-inview'),
+				'description' => __('Fades through overlay color while blurring the page content.', 'wp-inview'),
 				'available'   => true,
 				'version'     => '1.2',
 				'order'       => 20,
@@ -145,8 +148,8 @@ trait WP_InView_Schema_Registry {
 			],
 
 			'curtain' => [
-				'label'       => 'Curtain',
-				'description' => 'Overlay slides in from chosen direction, then exits the opposite way.',
+				'label'       => __('Curtain', 'wp-inview'),
+				'description' => __('Overlay slides in from chosen direction, then exits the opposite way.', 'wp-inview'),
 				'available'   => true,
 				'version'     => '1.1',
 				'order'       => 30,

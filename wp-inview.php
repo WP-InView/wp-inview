@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP InView
  * Description: Lightweight animation plugin that adds modern scroll and page transition effects to WordPress blocks. Configure animations directly from the block sidebar, with precise control over triggers, timing, easing and global presets.
- * Version: 0.6.0
+ * Version: 0.7.0
  * Author: Dev Factory
  * Text Domain: wp-inview
  * Requires at least: 6.0

@@ -3,7 +3,7 @@
 # This file is distributed under the same license as the WP InView plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP InView 0.6.0\n"
+"Project-Id-Version: WP InView 0.7.0\n"
 "Report-Msgid-Bugs-To: https://example.com/support\n"
 "POT-Creation-Date: 2026-02-20T00:00:00+00:00\n"
 "PO-Revision-Date: 2026-02-20T00:00:00+00:00\n"
@@ -557,3 +557,43 @@ msgstr "Błąd szablonu"
 
 msgid "Critical plugin file missing: %s. Please reinstall the plugin."
 msgstr "Brakuje krytycznego pliku wtyczki: %s. Zainstaluj wtyczkę ponownie."
+
+# === SETTINGS TAB (i18n feature) ===
+msgid "UI language"
+msgstr "Język interfejsu"
+
+msgid "Auto (WordPress)"
+msgstr "Automatycznie (WordPress)"
+
+msgid "Override the plugin UI language. \"Auto\" follows your WordPress language setting."
+msgstr "Nadpisz język interfejsu wtyczki. \"Automatycznie\" używa ustawień językowych WordPress."
+
+msgid "Reset settings"
+msgstr "Przywróć ustawienia"
+
+msgid "Restore default settings"
+msgstr "Przywróć ustawienia domyślne"
+
+msgid "Resets all plugin settings to defaults. This cannot be undone."
+msgstr "Resetuje wszystkie ustawienia wtyczki do wartości domyślnych. Tej operacji nie można cofnąć."
+
+msgid "Settings have been restored to defaults."
+msgstr "Ustawienia zostały przywrócone do wartości domyślnych."
+
+msgid "Are you sure you want to restore default settings? This cannot be undone."
+msgstr "Czy na pewno chcesz przywrócić domyślne ustawienia? Tej operacji nie można cofnąć."
+
+msgid "Save changes"
+msgstr "Zapisz zmiany"
+
+msgid "Tab render failed."
+msgstr "Nie udało się wyrenderować zakładki."
+
+msgid "Tab renderer not available."
+msgstr "Renderer zakładki niedostępny."
+
+msgid "You do not have permission to reset settings."
+msgstr "Nie masz uprawnień do resetowania ustawień."
+
+msgid "Forbidden"
+msgstr "Zabronione"

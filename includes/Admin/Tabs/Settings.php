@@ -77,8 +77,6 @@ final class WP_InView_Admin_Tab_Settings {
 			);
 		}
 
-		// Weryfikuje nonce wygenerowany przez wp_nonce_field('wp_inview_reset_settings', '_wpnonce')
-		// w #wp-inview-reset-form (layout.php).
 		check_admin_referer(self::NONCE_ACTION_RESET);
 
 		// Pełny reset przez Schema::defaults() — single source of truth.
@@ -91,7 +89,9 @@ final class WP_InView_Admin_Tab_Settings {
 		if (method_exists('WP_InView_Settings', 'flush_cache')) {
 			WP_InView_Settings::flush_cache();
 		}
-
+		if (method_exists('WP_InView_Schema', 'flush_cache')) {
+			WP_InView_Schema::flush_cache();
+		}
 		wp_safe_redirect(add_query_arg(
 			[
 				'page'  => self::PAGE_SLUG,

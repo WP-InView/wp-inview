@@ -24,8 +24,6 @@ delete_option('wp_inview_settings');
 delete_option('_wp_inview_debug_last_posted');
 delete_option('_wp_inview_debug_last_sanitized');
 
-// Transients
+// Transients (Settings cache + Rate limit)
 delete_transient('wp_inview_last_reset');
-
-// Jeśli kiedykolwiek użyjesz site transients, dodaj też
-// delete_site_transient('wp_inview_last_reset');
+delete_transient('wp_inview_settings_cache_v1');

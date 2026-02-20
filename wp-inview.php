@@ -103,6 +103,10 @@ foreach ($core_files as $file) {
 		$missing_files[] = $file;
 	}
 }
+function wp_inview_should_log(): bool {
+	return (defined('WP_DEBUG') && WP_DEBUG)
+		|| (defined('WP_INVIEW_DEBUG') && WP_INVIEW_DEBUG);
+}
 
 if (! empty($missing_files)) {
 	add_action('admin_notices', function () use ($missing_files) {
@@ -114,7 +118,9 @@ if (! empty($missing_files)) {
 		echo '</small></p></div>';
 	});
 
-	error_log('[WP InView] CRITICAL: Missing core files: ' . implode(', ', $missing_files));
+	if (wp_inview_should_log()) {
+		error_log('[WP InView] CRITICAL: Missing core files: ' . implode(', ', $missing_files));
+	}
 	add_action('admin_init', 'wp_inview_deactivate_self');
 	return;
 }
@@ -127,7 +133,9 @@ try {
 	WP_InView_Loader::load();
 	WP_InView_Plugin::init();
 } catch (\Throwable $e) {
-	error_log('[WP InView] Plugin initialization failed: ' . $e->getMessage());
+	if (wp_inview_should_log()) {
+		error_log('[WP InView] Plugin initialization failed: ' . $e->getMessage());
+	}
 
 	add_action('admin_notices', function () use ($e) {
 		echo '<div class="notice notice-error"><p>';

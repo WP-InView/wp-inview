@@ -1,5 +1,5 @@
 <?php
-//includes/Admin/Views/tabs/animation/Animation.php
+// includes/Admin/Tabs/Animation.php
 
 declare (strict_types = 1);
 
@@ -12,16 +12,7 @@ final class WP_InView_Admin_Tab_Animation {
 	/**
 	 * @return array<string,mixed>
 	 */
-	private static function get_ui_num(array $ui_fields, string $key): array {
-		$field = $ui_fields[$key] ?? [];
-		return is_array($field) ? $field : [];
-	}
-
-	/**
-	 * @return array<string,mixed>
-	 */
 	private static function safe_settings(): array {
-
 		try {
 			$s = WP_InView_Settings::get();
 			return is_array($s) ? $s : [];
@@ -31,7 +22,6 @@ final class WP_InView_Admin_Tab_Animation {
 					'message' => $e->getMessage(),
 				]);
 			}
-
 			return [];
 		}
 	}
@@ -59,11 +49,6 @@ final class WP_InView_Admin_Tab_Animation {
 		echo '</p></div>';
 	}
 
-	//private static function text_attrs(array $field): string {
-	//	$maxLen = isset($field['maxLen']) ? (int) $field['maxLen'] : 0;
-	//	return $maxLen > 0 ? ' maxlength="' . esc_attr((string) $maxLen) . '"' : '';
-	//}
-
 	public static function render(): void {
 
 		$settings = self::safe_settings();
@@ -77,63 +62,29 @@ final class WP_InView_Admin_Tab_Animation {
 
 		$ui = self::safe_schema_ui();
 
-		$anim_ui     = is_array($ui['animation'] ?? null) ? $ui['animation'] : [];
-		$anim_fields = is_array($anim_ui['fields'] ?? null) ? $anim_ui['fields'] : [];
-
-		$easing_rows  = is_array($anim_ui['easing'] ?? null) ? $anim_ui['easing'] : [];
-		$trigger_rows = is_array($anim_ui['triggers'] ?? null) ? $anim_ui['triggers'] : [];
-
-		$opacity_chips = $anim_fields['opacityFrom']['chips'] ?? [];
-		$opacity_chips = is_array($opacity_chips) ? $opacity_chips : [];
-
-		$ui_duration    = self::get_ui_num($anim_fields, 'duration');
-		$ui_delay       = self::get_ui_num($anim_fields, 'delay');
-		$ui_distance    = self::get_ui_num($anim_fields, 'distance');
-		$ui_scaleFrom   = self::get_ui_num($anim_fields, 'scaleFrom');
-		$ui_rubberMode  = is_array($anim_fields['rubberMode'] ?? null) ? $anim_fields['rubberMode'] : [];
-		$ui_rubberAmp   = self::get_ui_num($anim_fields, 'rubberAmp');
-		$ui_opacityFrom = self::get_ui_num($anim_fields, 'opacityFrom');
-		$ui_threshold   = self::get_ui_num($anim_fields, 'threshold');
-		$ui_rootMargin  = is_array($anim_fields['rootMargin'] ?? null) ? $anim_fields['rootMargin'] : [];
-
-		$ui_blurFrom = $anim_fields['blurFrom'] ?? [];
-		$ui_blurFrom = is_array($ui_blurFrom) ? $ui_blurFrom : [];
-
-		//$ui_maskFeather   = self::get_ui_num($anim_fields, 'ui_maskFeather');
-		//$ui_maskInset     = self::get_ui_num($anim_fields, 'ui_maskFeather');
-		//$ui_maskVariant;  = self::get_ui_num($anim_fields, 'ui_maskFeather');
-		//$ui_maskDirection = self::get_ui_num($anim_fields, 'ui_maskFeather');
+		$anim_ui       = is_array($ui['animation'] ?? null) ? $ui['animation'] : [];
+		$anim_fields   = is_array($anim_ui['fields'] ?? null) ? $anim_ui['fields'] : [];
+		$easing_rows   = is_array($anim_ui['easing'] ?? null) ? $anim_ui['easing'] : [];
+		$trigger_rows  = is_array($anim_ui['triggers'] ?? null) ? $anim_ui['triggers'] : [];
+		$opacity_chips = is_array($anim_fields['opacityFrom']['chips'] ?? null)
+			? $anim_fields['opacityFrom']['chips']
+			: [];
 
 		$ctx = [
-			'settings'       => $settings,
-			'keys'           => $keys,
-			'presets'        => $presets,
-			'ui'             => $ui,
-			'view_base'      => WP_InView_Helpers::path('includes/Admin/Views/tabs/animation/'),
-
-			'ui_duration'    => $ui_duration,
-			'ui_delay'       => $ui_delay,
-			'ui_distance'    => $ui_distance,
-			'ui_scaleFrom'   => $ui_scaleFrom,
-			'ui_rubberMode'  => $ui_rubberMode,
-			'ui_rubberAmp'   => $ui_rubberAmp,
-			'ui_opacityFrom' => $ui_opacityFrom,
-			'ui_threshold'   => $ui_threshold,
-			'ui_rootMargin'  => $ui_rootMargin,
-			'ui_blurFrom'    => $ui_blurFrom,
-			'easing_rows'    => $easing_rows,
-			'trigger_rows'   => $trigger_rows,
-			'opacity_chips'  => $opacity_chips,
-			//'ui_maskFeather'   => $ui_maskFeather,
-			//'ui_maskInset'     => $ui_maskInset,
-			//'ui_maskVariant'   => $ui_maskVariant,
-			//'ui_maskDirection' => $ui_maskDirection,
+			'settings'      => $settings,
+			'keys'          => $keys,
+			'presets'       => $presets,
+			'ui'            => $ui,
+			'view_base'     => WP_InView_Helpers::path('includes/Admin/Views/tabs/animation/'),
+			'easing_rows'   => $easing_rows,
+			'trigger_rows'  => $trigger_rows,
+			'opacity_chips' => $opacity_chips,
 		];
 
 		$view_path = WP_InView_Helpers::path('includes/Admin/Views/tabs/animation/layout.php');
 		if (! file_exists($view_path)) {
 			if (class_exists('WP_InView_Debug')) {
-				WP_InView_Debug::error('Missing animationtabviewfile', ['path' => $view_path]);
+				WP_InView_Debug::error('Missing animation tab view file', ['path' => $view_path]);
 			}
 			self::notice_missing_view();
 			return;

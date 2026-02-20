@@ -6,7 +6,7 @@ import { prepareElement } from "./core/states.js";
 import { initObservers } from "./core/observer.js";
 import { prepareCascade } from "./core/cascade.js";
 import { registerPresets } from "./presets/index.js";
-import { initPageTransitions } from "./page-transition.js"; // <<< ADDED THIS LINE
+import { initPageTransitions } from "./page-transition/index.js";
 
 (function boot() {
 	if (isBlockedContext()) return;

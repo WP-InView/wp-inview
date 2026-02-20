@@ -11,6 +11,13 @@ final class WP_InView_ViewHelpers {
 
 	private const CLASS_MARKER = 'wp-inview';
 
+	/**
+	 * Single source of truth for mask directions across globals and block overrides.
+	 *
+	 * @var array<int,string>
+	 */
+	private const MASK_DIRECTIONS = ['up', 'down', 'left', 'right', 'horizontal', 'vertical'];
+
 	public static function register(): void {
 		// Very late, so other render_block filters don't overwrite our injected attrs.
 		add_filter('render_block', [self::class, 'inject_animation'], 9999, 2);
@@ -55,10 +62,12 @@ final class WP_InView_ViewHelpers {
 			$data['data-wp-inview-cascade'] = '1';
 		}
 
-		// UI schema is the single source for ranges/allowed.
+		// UI schema is the single source for ranges/allowed/maxLen.
 		$ui        = WP_InView_Schema::ui_schema();
 		$anim_ui   = is_array($ui['animation'] ?? null) ? $ui['animation'] : [];
 		$fields_ui = is_array($anim_ui['fields'] ?? null) ? $anim_ui['fields'] : [];
+
+		$easing_maxlen = self::ui_maxlen($fields_ui, 'easing', 120);
 
 		/**
 		 * Apply parameters either from:
@@ -69,23 +78,20 @@ final class WP_InView_ViewHelpers {
 			$global_common = self::get_global_common();
 			$global_preset = self::get_global_preset($preset);
 
-			// Common fields (applied to all presets if present in global common).
+			// Common fields.
 			self::apply_float($data, $global_common, $fields_ui, 'opacityFrom', 'data-wp-inview-opacity-from', 0.0);
 			self::apply_int($data, $global_common, $fields_ui, 'duration', 'data-wp-inview-duration', 650);
 			self::apply_int($data, $global_common, $fields_ui, 'delay', 'data-wp-inview-delay', 0);
 			self::apply_float($data, $global_common, $fields_ui, 'threshold', 'data-wp-inview-threshold', 0.15);
 
 			if (array_key_exists('easing', $global_common)) {
-
-				$easing = self::sanitize_string($global_common['easing'], 120);
+				$easing = self::sanitize_easing($global_common['easing'], $easing_maxlen);
 				if ($easing !== '') {
-					// sanitize_string already includes esc_attr, no double escaping
 					$data['data-wp-inview-easing'] = $easing;
 				}
 			}
 
 			if (array_key_exists('rootMargin', $global_common)) {
-
 				$rm = self::sanitize_rootmargin($global_common['rootMargin']);
 				if ($rm !== '') {
 					$data['data-wp-inview-rootmargin'] = $rm;
@@ -113,7 +119,6 @@ final class WP_InView_ViewHelpers {
 				}
 				$data['data-wp-inview-zoom-mode'] = $mode;
 
-				// Clamp scaleFrom per mode if UI defines modes ranges.
 				if (array_key_exists('scaleFrom', $global_preset)) {
 					$range                             = self::ui_scale_range($fields_ui, $mode);
 					$val                               = self::clamp_float($global_preset['scaleFrom'], $range['min'], $range['max'], ($mode === 'in') ? 0.9 : 1.15);
@@ -126,7 +131,6 @@ final class WP_InView_ViewHelpers {
 			}
 
 			if ($preset === 'blur') {
-				// Blur (px). Clamp by UI schema.
 				self::apply_int($data, $global_preset, $fields_ui, 'blurFrom', 'data-wp-inview-blur-from', 25);
 			}
 
@@ -140,13 +144,8 @@ final class WP_InView_ViewHelpers {
 				}
 
 				if (array_key_exists('maskDirection', $global_preset)) {
-					$allowed = self::ui_allowed(
-						$fields_ui,
-						'maskDirection',
-						['up', 'down', 'left', 'right', 'horizontal', 'vertical']
-					);
-
-					$v = self::sanitize_key((string) $global_preset['maskDirection']);
+					$allowed = self::ui_allowed($fields_ui, 'maskDirection', self::MASK_DIRECTIONS);
+					$v       = self::sanitize_key((string) $global_preset['maskDirection']);
 					if (in_array($v, $allowed, true)) {
 						$data['data-wp-inview-mask-direction'] = $v;
 					}
@@ -155,25 +154,24 @@ final class WP_InView_ViewHelpers {
 				self::apply_int($data, $global_preset, $fields_ui, 'maskFeather', 'data-wp-inview-mask-feather', 24);
 				self::apply_int($data, $global_preset, $fields_ui, 'maskInset', 'data-wp-inview-mask-inset', 20);
 			}
-
 		} else {
-			// Block-level overrides, as before.
+			// Block-level overrides.
 
-			// Common fields (applied to all presets if present in cfg).
 			self::apply_float($data, $cfg, $fields_ui, 'opacityFrom', 'data-wp-inview-opacity-from', 0.0);
 			self::apply_int($data, $cfg, $fields_ui, 'duration', 'data-wp-inview-duration', 650);
 			self::apply_int($data, $cfg, $fields_ui, 'delay', 'data-wp-inview-delay', 0);
 			self::apply_float($data, $cfg, $fields_ui, 'threshold', 'data-wp-inview-threshold', 0.15);
 
 			if (array_key_exists('easing', $cfg)) {
-				$easing = self::sanitize_string($cfg['easing'], (int) ($fields_ui['easing']['maxLen'] ?? 120));
+				$easing = self::sanitize_easing($cfg['easing'], $easing_maxlen);
 				if ($easing !== '') {
 					$data['data-wp-inview-easing'] = $easing;
 				}
 			}
 
 			if (array_key_exists('rootMargin', $cfg)) {
-				$rm = self::sanitize_string($cfg['rootMargin'], (int) ($fields_ui['rootMargin']['maxLen'] ?? 80));
+				// Unified validation across branches.
+				$rm = self::sanitize_rootmargin($cfg['rootMargin']);
 				if ($rm !== '') {
 					$data['data-wp-inview-rootmargin'] = $rm;
 				}
@@ -181,7 +179,6 @@ final class WP_InView_ViewHelpers {
 
 			// Preset-specific fields.
 			if ($preset === 'move') {
-				// Direction from UI allowed.
 				if (array_key_exists('direction', $cfg)) {
 					$dir     = self::sanitize_key((string) $cfg['direction']);
 					$allowed = self::ui_allowed($fields_ui, 'direction', ['up', 'down', 'left', 'right']);
@@ -201,7 +198,6 @@ final class WP_InView_ViewHelpers {
 				}
 				$data['data-wp-inview-zoom-mode'] = $mode;
 
-				// Clamp scaleFrom per mode if UI defines modes ranges.
 				if (array_key_exists('scaleFrom', $cfg)) {
 					$range                             = self::ui_scale_range($fields_ui, $mode);
 					$val                               = self::clamp_float($cfg['scaleFrom'], $range['min'], $range['max'], ($mode === 'in') ? 0.9 : 1.15);
@@ -214,9 +210,9 @@ final class WP_InView_ViewHelpers {
 			}
 
 			if ($preset === 'blur') {
-				// Blur (px). Clamp by UI schema.
 				self::apply_int($data, $cfg, $fields_ui, 'blurFrom', 'data-wp-inview-blur-from', 25);
 			}
+
 			if ($preset === 'mask') {
 				if (array_key_exists('maskVariant', $cfg)) {
 					$allowed = self::ui_allowed($fields_ui, 'maskVariant', ['wipe']);
@@ -227,7 +223,7 @@ final class WP_InView_ViewHelpers {
 				}
 
 				if (array_key_exists('maskDirection', $cfg)) {
-					$allowed = self::ui_allowed($fields_ui, 'maskDirection', ['up', 'down', 'left', 'right']);
+					$allowed = self::ui_allowed($fields_ui, 'maskDirection', self::MASK_DIRECTIONS);
 					$v       = self::sanitize_key((string) $cfg['maskDirection']);
 					if (in_array($v, $allowed, true)) {
 						$data['data-wp-inview-mask-direction'] = $v;
@@ -256,6 +252,7 @@ final class WP_InView_ViewHelpers {
 
 			$existing = (string) $p->get_attribute('class');
 			$classes  = preg_split('/\s+/', trim($existing)) ?: [];
+
 			if (! in_array(self::CLASS_MARKER, $classes, true)) {
 				$classes[] = self::CLASS_MARKER;
 			}
@@ -269,26 +266,20 @@ final class WP_InView_ViewHelpers {
 				$classes[] = $presetClass;
 			}
 
-// Bardzo ważne: NIE dodawaj tu wp-inview--inview
-// Jeśli gdzieś “zostało” w HTML, usuń:
+			// Important: never add wp-inview--inview here. If it exists in HTML, remove it.
 			$classes = array_values(array_diff($classes, ['wp-inview--inview']));
 
 			if ($preset === 'blur' && ! in_array('wp-inview--preset-blur', $classes, true)) {
 				$classes[] = 'wp-inview--preset-blur';
 			}
 
-			//USE IF MASK MAKES ISSUES IN VIEWPORT ====
-
-			//if ($preset === 'mask' && ! in_array('wp-inview--preset-mask', $classes, true)) {
-			//	$classes[] = 'wp-inview--preset-mask';
-			//}
-
 			$p->set_attribute('class', trim(implode(' ', array_filter($classes))));
 
 			foreach ($data as $k => $v) {
 				$p->set_attribute($k, $v);
 			}
-// For blur: set CSS var inline so above-the-fold elements start blurred.
+
+			// For blur: set CSS var inline so above-the-fold elements start blurred.
 			if ($preset === 'blur' && isset($data['data-wp-inview-blur-from'])) {
 				$blur  = (int) $data['data-wp-inview-blur-from'];
 				$style = (string) $p->get_attribute('style');
@@ -302,6 +293,7 @@ final class WP_InView_ViewHelpers {
 				$p->set_attribute('style', trim($style));
 			}
 
+			// Ensure mask attrs are not leaked into other presets.
 			if ($preset !== 'mask') {
 				$p->remove_attribute('data-wp-inview-mask-variant');
 				$p->remove_attribute('data-wp-inview-mask-direction');
@@ -383,6 +375,22 @@ final class WP_InView_ViewHelpers {
 	}
 
 	/**
+	 * @param array<string,mixed> $fields_ui
+	 */
+	private static function ui_maxlen(array $fields_ui, string $key, int $fallback): int {
+		$f = $fields_ui[$key] ?? null;
+		if (! is_array($f)) {
+			return $fallback;
+		}
+		$ml = $f['maxLen'] ?? null;
+		if (! is_numeric($ml)) {
+			return $fallback;
+		}
+		$n = (int) $ml;
+		return ($n > 0) ? $n : $fallback;
+	}
+
+	/**
 	 * scaleFrom ranges can depend on zoomMode.
 	 *
 	 * @param array<string,mixed> $fields_ui
@@ -420,90 +428,72 @@ final class WP_InView_ViewHelpers {
 		return is_string($s) ? $s : '';
 	}
 
-/**
- * Sanitize string value with strict security rules.
- *
- * SECURITY: This is used for HTML attributes, so we apply multiple layers:
- * 1. Type checking
- * 2. Length limiting
- * 3. HTML tag removal
- * 4. Attribute escaping
- *
- * @param mixed $val Input value
- * @param int $maxlen Maximum allowed length
- * @return string Sanitized and escaped string
- */
-	private static function sanitize_string($val, int $maxlen = 200): string {
-		// Step 1: Ensure it's a string
+	/**
+	 * Field-aware easing sanitizer (no magic-number coupling).
+	 *
+	 * @param mixed $val
+	 */
+	private static function sanitize_easing($val, int $maxlen = 120): string {
 		if (! is_string($val) && ! is_numeric($val)) {
 			return '';
 		}
 
-		$str = (string) $val;
+		$str = trim(wp_strip_all_tags((string) $val));
 
-		// Step 2: Remove any HTML/XML tags
-		$str = wp_strip_all_tags($str);
-
-		// Step 3: Trim whitespace
-		$str = trim($str);
-
-		// Step 4: Limit length
-		if (mb_strlen($str) > $maxlen) {
+		if ($maxlen > 0 && mb_strlen($str) > $maxlen) {
 			$str = mb_substr($str, 0, $maxlen);
 		}
 
-		// Step 5: Remove any control characters
 		$str = preg_replace('/[\x00-\x1F\x7F]/u', '', $str);
-
-		                       // Step 6: For easing strings, validate against allowed characters
-		                       // Easing can be: letters, numbers, dash, dot, parentheses, comma
-		                       // Example: "cubic-bezier(0.4, 0, 0.2, 1)"
-		if ($maxlen === 120) { // This is easing field
-			if (! preg_match('/^[a-zA-Z0-9\-\.\(\),\s]+$/', $str)) {
-				WP_InView_Debug::warn('Invalid characters in easing string', [
-					'input' => $str,
-				]);
-				return ''; // Reject invalid easing
-			}
+		if (! is_string($str) || $str === '') {
+			return '';
 		}
 
-		// Step 7: Final escape for HTML attributes
+		// Easing may be keywords or function-like values. Keep it strict but practical.
+		if (! preg_match('/^[a-zA-Z0-9\-\.\(\),\s]+$/', $str)) {
+			WP_InView_Debug::warn('Invalid characters in easing string', ['input' => $str]);
+			return '';
+		}
+
 		return esc_attr($str);
 	}
-/**
- * Sanitize rootMargin value with strict format validation.
- *
- * SECURITY: rootMargin must match CSS margin format exactly.
- * Format: "10px" or "10px 20px" or "10px 20px 30px 40px" or "10%"
- *
- * @param mixed $val Input value
- * @return string Sanitized rootMargin or empty string if invalid
- */
+
+	/**
+	 * Sanitize rootMargin with strict format validation.
+	 *
+	 * Accepts 1-4 values, each: number with optional decimals and optional unit (px|%).
+	 * Examples:
+	 *  "0px"
+	 *  "0px 0px -10% 0px"
+	 *  "-16%"
+	 *
+	 * @param mixed $val
+	 */
 	private static function sanitize_rootmargin($val): string {
 		if (! is_string($val) && ! is_numeric($val)) {
 			return '';
 		}
 
-		$str = trim((string) $val);
+		$str = trim(wp_strip_all_tags((string) $val));
 
-		// Remove all HTML tags
-		$str = wp_strip_all_tags($str);
-
-		// Validate format: only numbers, px, %, spaces, and minus sign
-		if (! preg_match('/^-?\d+(\.\d+)?(px|%)?(\s+-?\d+(\.\d+)?(px|%)?){0,3}$/', $str)) {
-			WP_InView_Debug::warn('Invalid rootMargin format', [
-				'input' => $str,
-			]);
-			return '0px'; // Safe default
-		}
-
-		// Limit length
+		// Limit length early
 		if (mb_strlen($str) > 80) {
 			$str = mb_substr($str, 0, 80);
 		}
 
+		$str = preg_replace('/[\x00-\x1F\x7F]/u', '', $str);
+		if (! is_string($str) || $str === '') {
+			return '';
+		}
+
+		if (! preg_match('/^-?\d+(\.\d+)?(px|%)?(\s+-?\d+(\.\d+)?(px|%)?){0,3}$/', $str)) {
+			WP_InView_Debug::warn('Invalid rootMargin format', ['input' => $str]);
+			return '0px';
+		}
+
 		return esc_attr($str);
 	}
+
 	private static function sanitize_bool($v, bool $fallback): bool {
 		if (is_bool($v)) {
 			return $v;

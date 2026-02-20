@@ -12,6 +12,15 @@
 	$ui            = $ctx['ui'] ?? [];
 	$fields_ui     = $ui['fields'] ?? [];
 
+	$info = is_array($ui['info'] ?? null) ? $ui['info'] : [];
+
+	$title            = (string) ($info['title'] ?? 'PT');
+	$desc             = (string) ($info['desc'] ?? '');
+	$toggleSwitchHelp = (string) ($info['toggleSwitchHelp'] ?? '');
+	$enableLabel      = (string) ($info['enableLabel'] ?? '');
+	$activeLabel      = (string) ($info['activeLabel'] ?? '');
+	$activeLabelHelp  = (string) ($info['activeLabelHelp'] ?? '');
+
 	$available_variants   = [];
 	$coming_soon_variants = [];
 	foreach ($registry as $key => $def) {
@@ -29,22 +38,23 @@
 		'value' => $key,
 	];
 	}
+
 ?>
 
 <!-- Global Settings -->
 <div class="wp-inview-card-wrap">
-  <h2 class="wp-inview-card__title">Page Transition</h2>
+
+  <h2 class="wp-inview-card__title"><?php echo esc_html($title); ?> </h2>
   <p class="wp-inview-card__desc">
-    Smooth animated transitions between pages. Your visitors will experience seamless navigation
-    similar to modern single-page applications.
+    <?php echo esc_html__($desc); ?>
   </p>
 
   <!-- Enable Toggle -->
   <div class="wp-inview-row">
     <div class="wp-inview-field bg--transparent">
       <div>
-        <div class="wp-inview-field__label">Enable page transitions</div>
-        <p class="wp-inview-field__help">Turn on smooth transitions across your entire site.</p>
+        <div class="wp-inview-field__label"><?php echo esc_html($enableLabel); ?></div>
+        <div class="wp-inview-field__help"><?php echo esc_html($toggleSwitchHelp); ?></div>
       </div>
       <div>
         <label class="wp-inview-switch">
@@ -63,8 +73,8 @@
     <?php if (count($variant_chips) > 1): ?>
     <div class="wp-inview-field bg--transparent">
       <div>
-        <div class="wp-inview-field__label">Transition effect</div>
-        <p class="wp-inview-field__help">Choose the animation style for page transitions.</p>
+        <div class="wp-inview-field__label"><?php echo esc_html($activeLabel); ?></div>
+        <p class="wp-inview-field__help"><?php echo esc_html($activeLabelHelp); ?></p>
       </div>
       <div data-wp-inview-chip-group="variant" data-wp-inview-variant-switcher="1">
         <?php WP_InView_Admin_ViewHelpers::chips_list($variant_chips, 'data-value', $activeVariant); ?>
@@ -113,10 +123,6 @@
   	if (file_exists($partial_path)) {
   		require $partial_path;
   	}
-
-  	//else {
-  	//	require WP_InView_Helpers::path('includes/Admin/Views/tabs/page-transition/partials/variant-common.php');
-  	//}
   ?>
 </div>
 <?php endforeach; ?>

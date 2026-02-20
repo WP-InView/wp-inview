@@ -1,0 +1,173 @@
+.wp-inview-preview {
+	margin-top: 12px;
+	padding: 12px;
+	border: 1px solid #dcdcde;
+	border-radius: 10px;
+	background: #fff;
+}
+
+.wp-inview-preview__row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.wp-inview-preview__item {
+	--wp-inview-duration: 650ms;
+	--wp-inview-delay: 0ms;
+	--wp-inview-easing: cubic-bezier(0.22, 1, 0.36, 1);
+	--wp-inview-opacity-from: 0;
+	--wp-inview-x: 0px;
+	--wp-inview-y: 0px;
+	--wp-inview-scale-from: 0.95;
+	--wp-inview-blur-from: 10px;
+	--wp-inview-mask-feather: 24px;
+	--wp-inview-mask-inset: 20px;
+
+	flex: 1;
+	height: 60px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	border-radius: 10px;
+	background: #f6f7f7;
+	border: 1px dashed #c3c4c7;
+
+	position: relative;
+	overflow: hidden;
+
+	opacity: 1;
+	transform: none;
+	filter: none;
+}
+
+.wp-inview-preview__label {
+	font-size: 12px;
+	color: #50575e;
+	user-select: none;
+}
+
+.wp-inview--preview-in {
+	animation: wp-inview-admin-preview-in var(--wp-inview-duration) var(--wp-inview-easing) both;
+	animation-delay: var(--wp-inview-delay);
+}
+
+@keyframes wp-inview-admin-preview-in {
+	from {
+		opacity: var(--wp-inview-opacity-from);
+		transform: translate3d(var(--wp-inview-x), var(--wp-inview-y), 0) scale(var(--wp-inview-scale-from));
+		filter: blur(var(--wp-inview-blur-from));
+	}
+	to {
+		opacity: 1;
+		transform: translate3d(0px, 0px, 0) scale(1);
+		filter: blur(0px);
+	}
+}
+
+/* Rubber option for zoom preview */
+.wp-inview-preview__item[data-wp-inview-preview-rubber="1"].wp-inview--preview-in {
+	animation: wp-inview-admin-preview-rubber var(--wp-inview-duration) var(--wp-inview-easing) both;
+	animation-delay: var(--wp-inview-delay);
+}
+
+@keyframes wp-inview-admin-preview-rubber {
+	0% {
+		opacity: var(--wp-inview-opacity-from);
+		transform: scale(var(--wp-inview-scale-from));
+	}
+	70% {
+		opacity: 1;
+		transform: scale(1.03);
+	}
+	100% {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+/* Mask preview using clip-path, independent from frontend runtime */
+.wp-inview-preview__item[data-wp-inview-preview-preset="mask"] {
+	filter: none;
+}
+
+.wp-inview-preview__item[data-wp-inview-preview-preset="mask"]::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0));
+	pointer-events: none;
+
+	clip-path: inset(var(--wp-inview-mask-inset) var(--wp-inview-mask-inset) var(--wp-inview-mask-inset) var(--wp-inview-mask-inset) round 10px);
+	opacity: 0;
+	transform: none;
+}
+
+/* When animating in, reveal */
+.wp-inview-preview__item[data-wp-inview-preview-preset="mask"].wp-inview--preview-in::before {
+	animation: wp-inview-admin-mask-reveal var(--wp-inview-duration) var(--wp-inview-easing) both;
+	animation-delay: var(--wp-inview-delay);
+}
+
+@keyframes wp-inview-admin-mask-reveal {
+	from {
+		opacity: 1;
+		clip-path: inset(100% 0 0 0);
+	}
+	to {
+		opacity: 1;
+		clip-path: inset(0 0 0 0);
+	}
+}
+
+/* Direction mapping for mask via attributes */
+.wp-inview-preview__item[data-wp-inview-mask-direction="down"].wp-inview--preview-in::before {
+	animation-name: wp-inview-admin-mask-reveal-down;
+}
+@keyframes wp-inview-admin-mask-reveal-down {
+	from {
+		opacity: 1;
+		clip-path: inset(0 0 100% 0);
+	}
+	to {
+		opacity: 1;
+		clip-path: inset(0 0 0 0);
+	}
+}
+
+.wp-inview-preview__item[data-wp-inview-mask-direction="left"].wp-inview--preview-in::before {
+	animation-name: wp-inview-admin-mask-reveal-left;
+}
+@keyframes wp-inview-admin-mask-reveal-left {
+	from {
+		opacity: 1;
+		clip-path: inset(0 0 0 100%);
+	}
+	to {
+		opacity: 1;
+		clip-path: inset(0 0 0 0);
+	}
+}
+
+.wp-inview-preview__item[data-wp-inview-mask-direction="right"].wp-inview--preview-in::before {
+	animation-name: wp-inview-admin-mask-reveal-right;
+}
+@keyframes wp-inview-admin-mask-reveal-right {
+	from {
+		opacity: 1;
+		clip-path: inset(0 100% 0 0);
+	}
+	to {
+		opacity: 1;
+		clip-path: inset(0 0 0 0);
+	}
+}
+
+/* horizontal and vertical as aliases */
+.wp-inview-preview__item[data-wp-inview-mask-direction="horizontal"].wp-inview--preview-in::before {
+	animation-name: wp-inview-admin-mask-reveal-left;
+}
+.wp-inview-preview__item[data-wp-inview-mask-direction="vertical"].wp-inview--preview-in::before {
+	animation-name: wp-inview-admin-mask-reveal-down;
+}

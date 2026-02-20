@@ -22,7 +22,6 @@ final class WP_InView_Admin_Tab_Animation {
 	 */
 	private static function safe_settings(): array {
 
-		error_log('[WP InView] SETTINGS RAW ' . wp_json_encode(WP_InView_Settings::get()));
 		try {
 			$s = WP_InView_Settings::get();
 			return is_array($s) ? $s : [];
@@ -59,39 +58,14 @@ final class WP_InView_Admin_Tab_Animation {
 		echo esc_html('Animation tab view file is missing. Check plugin deployment.');
 		echo '</p></div>';
 	}
-	private static function num_attrs(array $field, bool $extended = false): string {
-		$min  = isset($field['min']) ? (float) $field['min'] : null;
-		$max  = null;
-		$step = isset($field['step']) ? (float) $field['step'] : null;
 
-		if ($extended && isset($field['extendedMax'])) {
-			$max = (float) $field['extendedMax'];
-		} elseif (isset($field['max'])) {
-			$max = (float) $field['max'];
-		}
-
-		$out = '';
-		if ($min !== null) {
-			$out .= ' min="' . esc_attr((string) $min) . '"';
-		}
-		if ($max !== null) {
-			$out .= ' max="' . esc_attr((string) $max) . '"';
-		}
-		if ($step !== null) {
-			$out .= ' step="' . esc_attr((string) $step) . '"';
-		}
-
-		return $out;
-	}
-
-	private static function text_attrs(array $field): string {
-		$maxLen = isset($field['maxLen']) ? (int) $field['maxLen'] : 0;
-		return $maxLen > 0 ? ' maxlength="' . esc_attr((string) $maxLen) . '"' : '';
-	}
+	//private static function text_attrs(array $field): string {
+	//	$maxLen = isset($field['maxLen']) ? (int) $field['maxLen'] : 0;
+	//	return $maxLen > 0 ? ' maxlength="' . esc_attr((string) $maxLen) . '"' : '';
+	//}
 
 	public static function render(): void {
 
-		error_log('[WP InView] Animation TAB LOADED from: ' . __FILE__);
 		$settings = self::safe_settings();
 
 		$animation = isset($settings['animation']) && is_array($settings['animation']) ? $settings['animation'] : [];

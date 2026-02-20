@@ -5,12 +5,54 @@
  * Version: 0.2.1
  * Author: Social Factory
  * Text Domain: wp-inview
+ * Requires at least: 6.0
+ * Requires PHP: 7.4
  */
-
-declare (strict_types = 1);
 
 if (! defined('ABSPATH')) {
 	exit;
+}
+
+define('WP_INVIEW_MIN_PHP', '7.4');
+define('WP_INVIEW_MIN_WP', '6.0');
+
+/**
+ * Admin notice helper.
+ */
+function wp_inview_admin_notice_error(string $message): void {
+	add_action('admin_notices', function () use ($message) {
+		echo '<div class="notice notice-error"><p>' . esc_html($message) . '</p></div>';
+	});
+}
+
+/**
+ * Deactivate self (only in admin).
+ */
+function wp_inview_deactivate_self(): void {
+	if (is_admin() && function_exists('deactivate_plugins')) {
+		deactivate_plugins(plugin_basename(__FILE__));
+	}
+}
+
+/**
+ * 1) PHP version check BEFORE loading any strict_types files.
+ */
+if (version_compare(PHP_VERSION, WP_INVIEW_MIN_PHP, '<')) {
+	wp_inview_admin_notice_error(sprintf('WP InView requires PHP %s or higher.', WP_INVIEW_MIN_PHP));
+	add_action('admin_init', 'wp_inview_deactivate_self');
+	return;
+}
+
+/**
+ * 2) WP version check.
+ */
+global $wp_version;
+$cur_wp = is_string($wp_version ?? null) ? $wp_version : (string) get_bloginfo('version');
+
+if (version_compare($cur_wp, WP_INVIEW_MIN_WP, '<')) {
+	wp_inview_admin_notice_error(sprintf('WP InView requires WordPress %s or higher.', WP_INVIEW_MIN_WP));
+	add_action('admin_init', 'wp_inview_deactivate_self');
+	return;
 }
 
 /**
@@ -48,9 +90,7 @@ if (! defined('WP_INVIEW_PATH')) {
 if (! defined('WP_INVIEW_BASE_URL')) {
 	define('WP_INVIEW_BASE_URL', WP_INVIEW_URL);
 }
-// ============================================
-// CRITICAL FIX #5: Verify core files exist
-// ============================================
+
 $core_files = [
 	'includes/Plugin.php',
 	'includes/Loader.php',
@@ -65,7 +105,6 @@ foreach ($core_files as $file) {
 }
 
 if (! empty($missing_files)) {
-	// Critical files missing - show error and don't load
 	add_action('admin_notices', function () use ($missing_files) {
 		echo '<div class="notice notice-error"><p>';
 		echo '<strong>WP InView Critical Error:</strong> ';
@@ -75,26 +114,21 @@ if (! empty($missing_files)) {
 		echo '</small></p></div>';
 	});
 
-	// Log to error log
 	error_log('[WP InView] CRITICAL: Missing core files: ' . implode(', ', $missing_files));
-
-	// Stop plugin loading
+	add_action('admin_init', 'wp_inview_deactivate_self');
 	return;
 }
 
-// Files exist, safe to require
+// Now safe to require strict_types code
 require_once WP_INVIEW_DIR . 'includes/Plugin.php';
 require_once WP_INVIEW_DIR . 'includes/Loader.php';
 
-// Additional safety: wrap in try-catch
 try {
 	WP_InView_Loader::load();
 	WP_InView_Plugin::init();
 } catch (\Throwable $e) {
-	// Log the error
 	error_log('[WP InView] Plugin initialization failed: ' . $e->getMessage());
 
-	// Show admin notice
 	add_action('admin_notices', function () use ($e) {
 		echo '<div class="notice notice-error"><p>';
 		echo '<strong>WP InView Error:</strong> ';
@@ -102,4 +136,6 @@ try {
 		echo esc_html($e->getMessage());
 		echo '</p></div>';
 	});
+
+	add_action('admin_init', 'wp_inview_deactivate_self');
 }

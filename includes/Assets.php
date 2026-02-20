@@ -37,68 +37,76 @@ final class WP_InView_Assets {
 	 * Early bootstrap to prevent intro flicker.
 	 * Locks body visibility when sessionStorage contains intro payload.
 	 * Does NOT create the overlay — that is done by runtime JS after body exists.
-	 */
+	 */private static function read_inline_asset(string $path, string $type): string {
+		if (! file_exists($path)) {
+			WP_InView_Debug::warn("Missing inline {$type}", ['path' => $path]);
+			return '';
+		}
+
+		$contents = file_get_contents($path);
+		if (! is_string($contents) || $contents === '') {
+			WP_InView_Debug::warn("Empty inline {$type}", ['path' => $path]);
+			return '';
+		}
+
+		// Minimal sanity checks
+		if ($type === 'css') {
+			// Prevent accidental </style>
+			if (stripos($contents, '</style') !== false) {
+				WP_InView_Debug::warn('Inline CSS contains </style>', ['path' => $path]);
+				return '';
+			}
+			return $contents;
+		}
+
+		if ($type === 'js') {
+			// Prevent accidental </script>
+			if (stripos($contents, '</script') !== false) {
+				WP_InView_Debug::warn('Inline JS contains </script>', ['path' => $path]);
+				return '';
+			}
+			// Optional: strip BOM
+			$contents = preg_replace('/^\xEF\xBB\xBF/', '', $contents);
+			return $contents;
+		}
+
+		return '';
+	}
 	public static function output_page_transition_bootstrap(): void {
 		static $printed = false;
-		if ($printed) {
-			return;
-		}
+		if ($printed) {return;}
 		$printed = true;
 
-		// Respect plugin settings. If disabled, do nothing.
-		$settings = [];
-		if (class_exists('WP_InView_Settings') && method_exists('WP_InView_Settings', 'get')) {
-			$settings = (array) WP_InView_Settings::get();
-		}
+		$settings = class_exists('WP_InView_Settings') && method_exists('WP_InView_Settings', 'get')
+			? (array) WP_InView_Settings::get()
+			: [];
 
 		$page_transition = isset($settings['pageTransition']) && is_array($settings['pageTransition']) ? $settings['pageTransition'] : [];
 		$enabled         = (bool) ($page_transition['enabled'] ?? false);
+		if (! $enabled) {return;}
 
-		if (! $enabled) {
-			return;
+		$css = self::read_inline_asset(WP_INVIEW_DIR . 'assets/css/bootstrap/__page-transition-bootstrap.css', 'css');
+		if ($css !== '') {
+			echo '<style id="wp-inview-pt-pre">' . $css . '</style>' . "\n";
 		}
 
-		$key = esc_js(self::PAGE_TRANSITION_STORAGE_KEY);
+		// 2) Config inline (tiny, no long strings)
+		$config = [
+			'storageKey' => self::PAGE_TRANSITION_STORAGE_KEY,
+			'className'  => 'wp-inview-pt-pre',
+			'cssVarBg'   => '--wp-inview-pt-pre-bg',
+			'fallbackMs' => 4000,
+			'defaultBg'  => '#ffffff',
+		];
 
-		// Pre-paint lock CSS (only active when html has .wp-inview-pt-pre)
-		echo '<style id="wp-inview-pt-pre">
-html.wp-inview-pt-pre{background:var(--wp-inview-pt-pre-bg,#ffffff)!important;}
-html.wp-inview-pt-pre body{visibility:hidden!important;opacity:0!important;}
-html.wp-inview-pt-pre body *{animation:none!important;transition:none!important;}
-</style>' . "\n";
+		echo '<script>window.WP_INVIEW_PT_BOOTSTRAP_CONFIG=' . wp_json_encode($config) . ';</script>' . "\n";
 
-		// Bootstrap JS: if intro payload exists, lock body before first paint.
-		// Overlay is created by runtime JS once body exists.
-		$js = "(function(){try{
-  window.__WP_INVIEW_PT_BOOTSTRAP = { ran:true, hadRaw:false, hadState:false, locked:false };
-
-  var k='{$key}';
-
-  var raw=sessionStorage.getItem(k);
-  window.__WP_INVIEW_PT_BOOTSTRAP.hadRaw = !!raw;
-  if(!raw){return;}
-
-  var st; try{st=JSON.parse(raw);}catch(e){return;}
-  window.__WP_INVIEW_PT_BOOTSTRAP.hadState = !!st;
-  if(!st){return;}
-
-  // Lock body before first paint — runtime JS will unlock after overlay is ready.
-  var color=String(st.overlayColor||'#ffffff');
-  document.documentElement.classList.add('wp-inview-pt-pre');
-  document.documentElement.style.setProperty('--wp-inview-pt-pre-bg', color);
-  window.__WP_INVIEW_PT_BOOTSTRAP.locked = true;
-
-  // Safety: if runtime JS fails to load, unlock after 4s to prevent permanent white screen.
-  setTimeout(function(){
-    document.documentElement.classList.remove('wp-inview-pt-pre');
-  }, 4000);
-}catch(e){
-  try{console.error('[WP InView PT bootstrap]', e);}catch(_){}
-}})();";
-
-		echo '<script>' . $js . '</script>' . "\n";
+		// 3) JS from file
+		$js = self::read_inline_asset(WP_INVIEW_DIR . 'assets/js/bootstrap/__page-transition-bootstrap.js', 'js');
+		if ($js !== '') {
+			echo '<script>' . $js . '</script>' . "\n";
+		}
 	}
-
 	public static function enqueue_editor(): void {
 		$asset_file = WP_INVIEW_DIR . 'build/index.asset.php';
 
@@ -203,9 +211,6 @@ html.wp-inview-pt-pre body *{animation:none!important;transition:none!important;
 	}
 
 	/**
-	 * Single globals payload for editor and frontend.
-	 * CACHE DISABLED - always compute fresh to ensure Admin → Gutenberg → Frontend sync.
-	 *
 	 * @return array<string,mixed>
 	 */
 	private static function get_globals(): array {

@@ -1,0 +1,11 @@
+html.wp-inview-pt-pre {
+	background: var(--wp-inview-pt-pre-bg, #ffffff) !important;
+}
+html.wp-inview-pt-pre body {
+	visibility: hidden !important;
+	opacity: 0 !important;
+}
+html.wp-inview-pt-pre body * {
+	animation: none !important;
+	transition: none !important;
+}

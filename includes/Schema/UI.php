@@ -8,7 +8,6 @@ if (! defined('ABSPATH')) {
 }
 
 trait WP_InView_Schema_UI {
-
 	public static function ui_schema(): array {
 		if (is_array(self::$cache_ui)) {
 			return self::$cache_ui;
@@ -17,7 +16,9 @@ trait WP_InView_Schema_UI {
 		self::$cache_ui = [
 			'animation'      => [
 				'info'     => [
-					'title' => "Animation dashboard",
+					'title'            => 'Animation dashboard',
+					'desc'             => 'Global settings and presets for in-view animations.',
+					'toggleSwitchHelp' => 'Page transitions are unaffected.',
 
 				],
 				'fields'   => [
@@ -26,12 +27,10 @@ trait WP_InView_Schema_UI {
 						'help'  => 'If enabled, the animation runs only the first time the element enters the viewport.',
 					],
 
-					// UI helper field. Normalize may override threshold/rootMargin based on this value.
 					'triggerPreset' => [
 						'label'   => 'Trigger',
 						'help'    => 'Pick a trigger profile. Custom lets you set threshold and root margin manually.',
 						'allowed' => ['natural', 'early_bird', 'on_focus', 'just_in_time', 'late_entrance', 'custom'],
-						// chips are injected below from animation.triggers to keep a single source of truth
 					],
 
 					'direction'     => [
@@ -311,11 +310,18 @@ trait WP_InView_Schema_UI {
 			],
 
 			'pageTransition' => [
+
+				'info'    => [
+					'title'            => 'Page Transition',
+					'desc'             => 'Your visitors will experience seamless navigation
+                                 similar to modern single-page applications.',
+					'enableLabel'      => 'Enable page transitions',
+					'toggleSwitchHelp' => 'Smooth animated transitions between pages.',
+					'activeLabel'      => 'Transition effect',
+					'activeLabelHelp'  => 'Choose the animation style for page transitions.',
+				],
 				'fields'  => [
-					'enabled'        => [
-						'label' => 'Enable page transitions',
-						'help'  => 'Enable smooth page transitions across your site.',
-					],
+
 					'activeVariant'  => [
 						'label'   => 'Active transition',
 						'help'    => 'Choose which transition effect to use.',

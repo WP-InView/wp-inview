@@ -1,3 +1,4 @@
+//assets/js/admin/index.js
 (function () {
 	const Admin = window.WPInViewAdmin;
 	if (!Admin) return;

@@ -15,9 +15,7 @@ $__wp_inview_schema_files = [
 	__DIR__ . '/Schema/Normalize.php',
 ];
 
-// ============================================
-// CRITICAL FIX #5: Prevent Fatal Errors
-// ============================================
+// Prevent Fatal Errors
 foreach ($__wp_inview_schema_files as $__file) {
 	// Check if file exists BEFORE requiring
 	if (! file_exists($__file)) {
@@ -30,7 +28,6 @@ foreach ($__wp_inview_schema_files as $__file) {
 			]);
 		}
 
-		// Show user-friendly error instead of fatal PHP error
 		if (is_admin()) {
 			// In admin, show notice
 			add_action('admin_notices', function () use ($__file) {
@@ -43,28 +40,19 @@ foreach ($__wp_inview_schema_files as $__file) {
 				);
 				echo '</p></div>';
 			});
-
-			// Don't load the rest of the plugin
 			return;
 		} else {
-			// On frontend, fail silently but log
 			error_log('[WP InView] CRITICAL: Missing schema file: ' . $__file);
-
-			// Don't break the frontend, just don't load animations
 			return;
 		}
 	}
 
-	// File exists and is readable, safe to require
 	require_once $__file;
 }
 unset($__wp_inview_schema_files, $__file);
 
-/**
- * IMPORTANT
- * This file must be loaded before any Settings/Admin code.
- * Loader should guarantee this order.
- */
+/* This file must be loaded before any Settings/Admin code. */
+
 final class WP_InView_Schema {
 
 	public const SCHEMA_VERSION = 1;

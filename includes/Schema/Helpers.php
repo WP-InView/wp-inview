@@ -49,8 +49,9 @@ trait WP_InView_Schema_Helpers {
 
 	private static function sanitize_enum_value(array $allowed, string $val, string $default): string {
 		if (! $allowed) {
-			return $val;
+			return $default;
 		}
+
 		return in_array($val, $allowed, true) ? $val : $default;
 	}
 

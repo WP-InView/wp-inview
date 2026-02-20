@@ -13,6 +13,20 @@ trait WP_InView_Schema_Normalize {
 	 *
 	 * @return array{0: float|null, 1: string|null}
 	 */
+
+	private static function sanitize_cascade_selector(string $s, string $fallback): string {
+		$s = trim($s);
+		if ($s === '') {
+			return $fallback;
+		}
+
+		$ok = preg_match('/^[a-zA-Z0-9\s,>+~.#:*\[\]\(\)^$|=\'"_\-]+$/', $s) === 1;
+		if (! $ok) {
+			return $fallback;
+		}
+
+		return $s;
+	}
 	private static function resolve_trigger_override(array $src): array {
 		$trigger = isset($src['triggerPreset']) ? trim((string) $src['triggerPreset']) : '';
 		if ($trigger === '' || $trigger === 'custom') {
@@ -168,15 +182,7 @@ trait WP_InView_Schema_Normalize {
 						break;
 
 					case 'cascadeSelector':
-						// Validate CSS selector (basic check)
-						if ($s !== '') {
-							// Remove potentially dangerous characters
-							$s = preg_replace('/[<>{}]/', '', $s);
-							// Limit length
-							if (mb_strlen($s) > 200) {
-								$s = mb_substr($s, 0, 200);
-							}
-						}
+						$s = self::sanitize_cascade_selector($s, $defaultStr !== '' ? $defaultStr : '> *');
 						break;
 					}
 
@@ -255,7 +261,7 @@ trait WP_InView_Schema_Normalize {
 
 					case 'overlayColor':
 						// Allow hex colors and CSS variables
-						if ($s !== '' && ! preg_match('/^(#[0-9a-fA-F]{3,8}|var\(--[a-zA-Z0-9\-,\s#\.]+\))$/', $s)) {
+						if ($s !== '' && ! preg_match('/^(#[0-9a-fA-F]{6}|var\(--[a-zA-Z0-9-]+\))$/', $s)) {
 							$s = $defaultStr;
 						}
 						break;
@@ -406,7 +412,7 @@ trait WP_InView_Schema_Normalize {
 
 		$selectorMaxLen = isset($cascadeUi['selector']['maxLen']) ? (int) $cascadeUi['selector']['maxLen'] : 120;
 		$selector       = self::sanitize_text_maxlen($selectorRaw, $selectorMaxLen);
-		$selector       = trim($selector);
+		$selector       = self::sanitize_cascade_selector($selector, $selectorDefault !== '' ? $selectorDefault : '> *');
 
 		if ($selector === '') {
 			$selector = $selectorDefault !== '' ? $selectorDefault : '> *';
@@ -457,6 +463,17 @@ trait WP_InView_Schema_Normalize {
 			'activeVariant' => $activeVariant,
 			'variants'      => $outVariants,
 		];
+
+		// REMOVE DATA ON UNINSTALL ///
+		//--------------------------
+		$generalSrc = $src['general'] ?? [];
+		$generalSrc = is_array($generalSrc) ? $generalSrc : [];
+
+		$remove = isset($generalSrc['removeDataOnUninstall'])
+			? ((string) $generalSrc['removeDataOnUninstall'] === '1')
+			: (bool) ($defaults['general']['removeDataOnUninstall'] ?? false);
+
+		$out['general']['removeDataOnUninstall'] = $remove;
 
 		return $out;
 	}

@@ -13,9 +13,9 @@
 	$ui   = WP_InView_Schema::ui_schema();
 	$info = is_array($ui['animation']['info'] ?? null) ? $ui['animation']['info'] : [];
 
-	$title = (string) ($info['title'] ?? 'Animations');
-	$desc  = (string) ($info['tabDesc'] ?? 'Global settings and presets for in-view animations.');
-	$help  = (string) ($info['masterToggleHelp'] ?? 'Disables all in-view animations site-wide. Page transitions are unaffected.');
+	$title = (string) ($info['title']);
+	$desc  = (string) ($info['desc']);
+	$help  = (string) ($info['toggleSwitchHelp']);
 ?>
 
 <header data-wp-inview-tabhead="1">
@@ -34,6 +34,7 @@
             <input type="checkbox" name="wp_inview_settings[animation][settings][enabled]" value="1"
               <?php checked($anim_enabled, true); ?> />
             <span class="wp-inview-switch__control" aria-hidden="true"></span>
+            <span class="wp-inview-switch__text"><?php echo esc_html($$anim_enabled ? 'On' : 'Off'); ?></span>
           </label>
         </div>
       </div>

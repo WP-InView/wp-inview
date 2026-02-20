@@ -201,8 +201,8 @@
           <?php $render_label_help($op_label, $op_help); ?>
         </div>
         <div>
-          <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($op_ui); ?> data-wp-inview-custom-input="1"
-            value="<?php echo esc_attr($opacity_val); ?>" />
+          <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($op_ui); ?>
+            data-wp-inview-custom-input="1" value="<?php echo esc_attr($opacity_val); ?>" />
         </div>
       </div>
     </div>
@@ -253,8 +253,8 @@
           <?php $render_label_help($ea_label, $ea_help); ?>
         </div>
         <div>
-          <input type="text" <?php echo self::text_attrs($ea_ui); ?> data-wp-inview-custom-input="1"
-            value="<?php echo esc_attr($easing_val); ?>"
+          <input type="text" <?php echo WP_InView_Admin_ViewHelpers::text_attrs($ea_ui); ?>
+            data-wp-inview-custom-input="1" value="<?php echo esc_attr($easing_val); ?>"
             placeholder="<?php echo esc_attr((string) ($ea_ui['placeholder'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)')); ?>" />
         </div>
       </div>
@@ -287,7 +287,8 @@
           <p class="wp-inview-field__help"><?php echo esc_html($thr_help); ?></p>
         </div>
         <div>
-          <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($thr_ui); ?> data-wp-inview-trigger-threshold="1"
+          <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($thr_ui); ?>
+            data-wp-inview-trigger-threshold="1"
             name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][threshold]"); ?>"
             value="<?php echo esc_attr(isset($threshold) ? (string) $threshold : '0.15'); ?>" />
         </div>
@@ -302,7 +303,8 @@
           </p>
         </div>
         <div>
-          <input type="text" <?php echo self::text_attrs($rm_ui); ?> data-wp-inview-trigger-rootMargin="1"
+          <input type="text" <?php echo WP_InView_Admin_ViewHelpers::text_attrs($rm_ui); ?>
+            data-wp-inview-trigger-rootMargin="1"
             name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][rootMargin]"); ?>"
             value="<?php echo esc_attr(isset($rootMargin) ? (string) $rootMargin : $rm_ex); ?>"
             placeholder="<?php echo esc_attr($rm_ex); ?>" />
@@ -310,4 +312,14 @@
       </div>
     </div>
   </div>
+  <!-- --------TO DO LATER--------------- -->
+  <!--<div class="wp-inview-preview" data-wp-inview-preview="1">
+    <div class="wp-inview-preview__row">
+      <div class="wp-inview-preview__item wp-inview--preview-in">
+        <span class="wp-inview-preview__label">Preview</span>
+      </div>
+
+      <a href="#" class="button button-secondary wp-inview-preview__replay" data-wp-inview-preview-replay="1">Replay</a>
+    </div>
+  </div>-->
 </div>

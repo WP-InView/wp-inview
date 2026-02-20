@@ -1,4 +1,5 @@
 (function (w) {
+	alert("działa");
 	const Core = w.WPInViewAdminCore;
 	if (!Core) return;
 

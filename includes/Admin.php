@@ -10,11 +10,12 @@ if (! defined('ABSPATH')) {
 final class WP_InView_Admin {
 
 	private const MENU_SLUG = 'wp-inview';
-/**
- * Get current admin tab.
- *
- * @return string Current tab key or 'animation' as default
- */
+
+	/**
+	 * Get current admin tab.
+	 *
+	 * @return string Current tab key or 'animation' as default
+	 */
 	private static function get_current_tab(): string {
 		if (! isset($_GET['tab'])) {
 			return 'animation';
@@ -26,6 +27,7 @@ final class WP_InView_Admin {
 
 		return in_array($tab, $valid_tabs, true) ? $tab : 'animation';
 	}
+
 	public static function register(): void {
 		add_action('admin_menu', [self::class, 'register_page']);
 		add_action('admin_enqueue_scripts', [self::class, 'enqueue_assets']);
@@ -84,6 +86,7 @@ final class WP_InView_Admin {
 				'duration' => ['file' => 'duration.js', 'deps' => ['wp-inview-admin-core']],
 				'switches' => ['file' => 'switches.js', 'deps' => ['wp-inview-admin-core']],
 				'utils'    => ['file' => 'utils.js', 'deps' => ['wp-inview-admin-core']],
+				'preview'  => ['file' => 'preview.js', 'deps' => ['wp-inview-admin-core']],
 			],
 			'cascade'    => [
 				'dirty'    => ['file' => 'dirty.js', 'deps' => ['wp-inview-admin-core']],
@@ -105,8 +108,7 @@ final class WP_InView_Admin {
 		foreach ($modules as $handle => $m) {
 			$path = $base_dir . $m['file'];
 
-			$admin_css_path = WP_INVIEW_DIR . 'assets/css/admin/admin.css';
-			WP_InView_Debug::verify_file($path, 'admin path ');
+			WP_InView_Debug::verify_file($path, 'admin script');
 
 			wp_enqueue_script(
 				'wp-inview-admin-' . $handle,
@@ -134,27 +136,27 @@ final class WP_InView_Admin {
 			true
 		);
 
-		// Admin globals (cache the JSON)
-		static $globals_json = null;
+		/**
+		 * Admin globals:
+		 * - do NOT cache JSON here (Settings cache can be disabled in dev)
+		 * - globals should represent schema (defaults + ui), not live saved settings
+		 */
+		$pkg = null;
 
-		if ($globals_json === null) {
-			$pkg = null;
-
-			if (method_exists('WP_InView_Schema', 'package')) {
-				$pkg = WP_InView_Schema::package();
-			} else {
-				WP_InView_Debug::warn('Schema::package not available, falling back to defaults+ui');
-			}
-
-			if (! is_array($pkg)) {
-				$pkg = [
-					'defaults' => method_exists('WP_InView_Schema', 'defaults') ? WP_InView_Schema::defaults() : [],
-					'ui'       => method_exists('WP_InView_Schema', 'ui_schema') ? WP_InView_Schema::ui_schema() : [],
-				];
-			}
-
-			$globals_json = wp_json_encode($pkg);
+		if (method_exists('WP_InView_Schema', 'package')) {
+			$pkg = WP_InView_Schema::package();
+		} else {
+			WP_InView_Debug::warn('Schema::package not available, falling back to defaults+ui');
 		}
+
+		if (! is_array($pkg)) {
+			$pkg = [
+				'defaults' => method_exists('WP_InView_Schema', 'defaults') ? WP_InView_Schema::defaults() : [],
+				'ui'       => method_exists('WP_InView_Schema', 'ui_schema') ? WP_InView_Schema::ui_schema() : [],
+			];
+		}
+
+		$globals_json = wp_json_encode($pkg);
 
 		wp_add_inline_script(
 			'wp-inview-admin-index',
@@ -172,7 +174,6 @@ final class WP_InView_Admin {
 	}
 
 	public static function handle_reset(): void {
-
 		// Step 1: Check capability
 		if (! current_user_can('manage_options')) {
 			wp_die(

@@ -17,7 +17,9 @@ trait WP_InView_Schema_Defaults {
 
 		$out = [
 			'schemaVersion'  => (int) self::SCHEMA_VERSION,
-
+			'general'        => [
+				'removeDataOnUninstall' => false,
+			],
 			'animation'      => [
 				'settings' => [
 					'enabled' => true,

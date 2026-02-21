@@ -350,6 +350,12 @@ trait WP_InView_Schema_Normalize {
 
 		$out['ui']['language'] = in_array($langRaw, $allowedLangs, true) ? $langRaw : $langDefault;
 
+		$allowedModes = ['popup', 'sidebar'];
+		$modeDefault  = (string) ($defaults['ui']['editorPanelMode'] ?? 'popup');
+		$modeRaw      = isset($uiSrc['editorPanelMode']) ? trim((string) $uiSrc['editorPanelMode']) : $modeDefault;
+
+		$out['ui']['editorPanelMode'] = in_array($modeRaw, $allowedModes, true) ? $modeRaw : $modeDefault;
+
 		// --------------------------
 		// Animation Settings (global)
 		// --------------------------

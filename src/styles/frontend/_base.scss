@@ -1,3 +1,8 @@
+// ── Base animation styles ─────────────────────────────────────────────────────
+// Applied to every animated block on the FRONTEND.
+// Editor-specific styles (toolbar, float panel, canvas badge) live in
+// src/editor/styles/_editor-base.scss and are loaded via editor.css only.
+
 .wp-inview {
 	opacity: var(--wp-inview-opacity-from, 0);
 	transform: translate3d(var(--wp-inview-x, 0px), var(--wp-inview-y, 0px), 0) scale(var(--wp-inview-scale-from, 1));

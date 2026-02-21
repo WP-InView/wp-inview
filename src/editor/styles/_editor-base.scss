@@ -1,6 +1,648 @@
-// Editor-only styles for WP InView
+// ─────────────────────────────────────────────────────────────────────────────
+// WP InView — Editor styles
+// ─────────────────────────────────────────────────────────────────────────────
 
-// Subtle dashed outline on animated blocks in the editor canvas
+// ── Tokens ────────────────────────────────────────────────────────────────────
+
+:root {
+	--iv-bg: rgba(255, 255, 255, 0.8);
+	--iv-bg-header: rgba(248, 249, 251, 0.93);
+	--iv-border: rgba(0, 0, 0, 0.08);
+	--iv-border-mid: rgba(0, 0, 0, 0.13);
+	--iv-border-strong: rgba(0, 0, 0, 0.22);
+	--iv-text: #1a1a1a;
+	--iv-text-label: #3a3a3a;
+	--iv-muted: #888;
+
+	--iv-green: rgb(72, 187, 120);
+	--iv-green-dim: rgba(72, 187, 120, 0.22);
+	--iv-green-border: rgba(72, 187, 120, 0.5);
+
+	--iv-accent: #3858e9;
+	--iv-accent-ring: rgba(56, 88, 233, 0.15);
+	--iv-accent-dim: rgba(56, 88, 233, 0.1);
+
+	--iv-ctrl-border: rgba(0, 0, 0, 0.14);
+	--iv-radius: 13px;
+	--iv-radius-sm: 9px;
+	--iv-radius-xs: 6px;
+	--iv-blur: 24px;
+	--iv-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+	--iv-shadow: 0 1px 2px rgba(0, 0, 0, 0.07), 0 4px 16px rgba(0, 0, 0, 0.09), 0 14px 44px rgba(0, 0, 0, 0.08);
+	--iv-shadow-hover: 0 2px 5px rgba(0, 0, 0, 0.09), 0 8px 28px rgba(0, 0, 0, 0.12), 0 22px 60px rgba(0, 0, 0, 0.1);
+}
+
+// ── Canvas ────────────────────────────────────────────────────────────────────
 .wp-block[data-wp-inview-preview="true"] {
-	outline: 1px dashed rgba(0, 0, 0, 0.1);
+	outline: 1.5px dashed rgba(56, 88, 233, 0.28);
+	outline-offset: 2px;
+}
+.block-editor-block-list__block {
+	position: relative;
+}
+
+.wp-inview-toolbar-btn {
+	svg {
+		display: block;
+		width: 20px;
+		height: 20px;
+	}
+	&.is-on.components-button {
+		color: var(--iv-accent);
+	}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FLOAT SHELL
+// ─────────────────────────────────────────────────────────────────────────────
+
+.wp-inview-float {
+	position: fixed;
+	z-index: 999900;
+	min-width: 260px;
+	min-height: 200px;
+	display: flex;
+	flex-direction: column;
+	font-family: var(--iv-font);
+	padding-bottom: 24px; // space for resize handle
+	background: var(--iv-bg);
+	backdrop-filter: blur(var(--iv-blur)) saturate(190%);
+	-webkit-backdrop-filter: blur(var(--iv-blur)) saturate(190%);
+
+	border: 1px solid var(--iv-border);
+	border-top-color: rgba(255, 255, 255, 0.96);
+	border-left-color: rgba(255, 255, 255, 0.82);
+	border-radius: var(--iv-radius);
+	box-shadow: var(--iv-shadow);
+	transition: box-shadow 0.2s;
+	user-select: none;
+	&:hover {
+		box-shadow: var(--iv-shadow-hover);
+	}
+
+	// Handle
+	&__handle {
+		position: relative;
+		z-index: 1;
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 10px 10px 10px 12px;
+		cursor: grab;
+		background: var(--iv-bg-header);
+		border-bottom: 1px solid var(--iv-border);
+		border-radius: var(--iv-radius) var(--iv-radius) 0 0;
+		transition: background 0.14s;
+		&:hover {
+			background: rgba(255, 255, 255, 0.82);
+		}
+		&:active {
+			cursor: grabbing;
+		}
+	}
+
+	&__grip {
+		display: flex;
+		align-items: center;
+		flex-shrink: 0;
+		color: rgba(0, 0, 0, 0.2);
+		transition: color 0.14s;
+		.wp-inview-float__handle:hover & {
+			color: rgba(0, 0, 0, 0.4);
+		}
+		svg {
+			display: block;
+		}
+	}
+
+	&__title {
+		flex: 1;
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--iv-muted);
+		line-height: 1;
+	}
+
+	&__badge {
+		flex-shrink: 0;
+		font-size: 10px;
+		font-weight: 600;
+		line-height: 1;
+		padding: 3px 9px;
+		border-radius: 999px;
+		letter-spacing: 0.04em;
+		color: var(--iv-green);
+		background: var(--iv-green-dim);
+		border: 1px solid var(--iv-green-border);
+	}
+
+	&__close {
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 26px;
+		height: 26px;
+		padding: 0;
+		border: 1px solid transparent;
+		background: transparent;
+		border-radius: var(--iv-radius-xs);
+		color: var(--iv-muted);
+		cursor: pointer;
+		transition:
+			background 0.13s,
+			border-color 0.13s,
+			color 0.13s;
+		&:hover {
+			background: rgba(0, 0, 0, 0.07);
+			border-color: var(--iv-border-mid);
+			color: var(--iv-text);
+		}
+		svg {
+			display: block;
+		}
+	}
+
+	&__body {
+		position: relative;
+		z-index: 1;
+		flex: 1 1 0;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+	}
+
+	// Resize handles
+	&__resize {
+		position: absolute;
+		z-index: 10;
+		&--e {
+			top: var(--iv-radius);
+			right: -4px;
+			width: 8px;
+			height: calc(100% - 26px);
+			cursor: ew-resize;
+		}
+		&--w {
+			top: var(--iv-radius);
+			left: -4px;
+			width: 8px;
+			height: calc(100% - 26px);
+			cursor: ew-resize;
+		}
+		&--s {
+			bottom: -4px;
+			left: var(--iv-radius);
+			height: 8px;
+			width: calc(100% - 26px);
+			cursor: ns-resize;
+		}
+		&--se {
+			bottom: -4px;
+			right: -4px;
+			width: 18px;
+			height: 18px;
+			cursor: se-resize;
+		}
+		&--sw {
+			bottom: -4px;
+			left: -4px;
+			width: 18px;
+			height: 18px;
+			cursor: sw-resize;
+		}
+
+		&--se::after,
+		&--sw::after {
+			content: "";
+			position: absolute;
+			bottom: 6px;
+			width: 6px;
+			height: 6px;
+			border-right: 2px solid rgba(0, 0, 0, 0.15);
+			border-bottom: 2px solid rgba(0, 0, 0, 0.15);
+			border-radius: 1px;
+		}
+		&--se::after {
+			right: 6px;
+		}
+		&--sw::after {
+			left: 6px;
+			border-right: none;
+			border-left: 2px solid rgba(0, 0, 0, 0.15);
+		}
+	}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HEADER TOGGLE — mini enable switch in float handle
+// ─────────────────────────────────────────────────────────────────────────────
+
+.iv-header-toggle {
+	position: relative;
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	width: 36px;
+	height: 20px;
+	padding: 0;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.13);
+	border: 1px solid rgba(0, 0, 0, 0.15);
+	cursor: pointer;
+	transition:
+		background 0.16s,
+		border-color 0.16s;
+
+	&:focus-visible {
+		outline: 2px solid var(--iv-accent);
+		outline-offset: 2px;
+	}
+
+	&__thumb {
+		position: absolute;
+		left: 2px;
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		background: #fff;
+		box-shadow:
+			0 1px 3px rgba(0, 0, 0, 0.28),
+			0 0 0 1px rgba(0, 0, 0, 0.06);
+		transition: left 0.16s ease;
+	}
+
+	&--on {
+		background: var(--iv-green-dim);
+		border-color: var(--iv-green-border);
+		.iv-header-toggle__thumb {
+			left: calc(100% - 18px);
+		}
+	}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DISABLED BODY
+// ─────────────────────────────────────────────────────────────────────────────
+
+.iv-disabled-body {
+	flex: 1 1 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	width: 100%;
+	padding: 24px;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	transition: background 0.15s;
+
+	&:hover {
+		background: rgba(72, 187, 120, 0.05);
+	}
+
+	&__icon {
+		font-size: 22px;
+		color: rgba(0, 0, 0, 0.18);
+		line-height: 1;
+		transition:
+			color 0.15s,
+			transform 0.2s;
+	}
+	&:hover &__icon {
+		color: var(--iv-green);
+		transform: scale(1.15) rotate(15deg);
+	}
+
+	&__label {
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--iv-muted);
+		text-align: center;
+		line-height: 1.4;
+		transition: color 0.15s;
+	}
+	&:hover &__label {
+		color: var(--iv-green);
+	}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PANEL layout
+// ─────────────────────────────────────────────────────────────────────────────
+
+.wp-inview-panel {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+
+	.wp-inview-float & &__header {
+		display: none;
+	}
+
+	&__header {
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 10px 16px;
+		border-bottom: 1px solid var(--iv-border);
+		background: var(--iv-bg-header);
+	}
+
+	&__title {
+		font-size: 10px;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+		color: var(--iv-muted);
+	}
+
+	&__body {
+		flex: 1 1 0;
+		overflow-y: auto;
+		overflow-x: hidden;
+		padding: 4px 0 20px;
+		scrollbar-width: thin;
+		scrollbar-color: rgba(0, 0, 0, 0.12) transparent;
+		&::-webkit-scrollbar {
+			width: 4px;
+		}
+		&::-webkit-scrollbar-track {
+			background: transparent;
+		}
+		&::-webkit-scrollbar-thumb {
+			background: rgba(0, 0, 0, 0.12);
+			border-radius: 4px;
+		}
+
+		// WP Divider inside our panel
+		.components-divider {
+			margin: 4px 0 !important;
+			border-color: var(--iv-border) !important;
+			opacity: 1 !important;
+		}
+	}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// IV-TOGGLE — custom full-row clickable toggle
+// ─────────────────────────────────────────────────────────────────────────────
+
+.iv-toggle {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 10px 16px;
+	cursor: pointer;
+	width: 100%;
+	box-sizing: border-box;
+
+	// Track + thumb wrapper
+	&__track {
+		position: relative;
+		flex-shrink: 0;
+		display: inline-block;
+		width: 46px;
+		height: 26px;
+		border-radius: 999px;
+		background: rgba(0, 0, 0, 0.13);
+		border: 1px solid rgba(0, 0, 0, 0.16);
+		transition:
+			background 0.16s,
+			border-color 0.16s;
+		margin-top: 1px; // optical align with text
+
+		// ON state
+		&--on {
+			background: var(--iv-green-dim);
+			border-color: var(--iv-green-border);
+
+			.iv-toggle__thumb {
+				left: 23px;
+			}
+		}
+	}
+
+	// Hidden real checkbox (WP needs it for onChange)
+	&__input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		opacity: 0;
+		margin: 0;
+		cursor: pointer;
+		z-index: 1;
+	}
+
+	// Thumb
+	&__thumb {
+		position: absolute;
+		top: 50%;
+		left: 3px;
+		width: 20px;
+		height: 20px;
+		border-radius: 50%;
+		transform: translateY(-50%);
+		background: #fff;
+		box-shadow:
+			0 1px 4px rgba(0, 0, 0, 0.25),
+			0 0 0 1px rgba(0, 0, 0, 0.06);
+		transition: left 0.16s ease;
+		pointer-events: none;
+	}
+
+	// Text column
+	&__text {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	&__label {
+		font-size: 16px;
+		font-weight: 500;
+		color: var(--iv-text);
+		line-height: 1.3;
+	}
+
+	&__help {
+		font-size: 12px;
+		color: var(--iv-muted);
+		line-height: 1.4;
+	}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// IV-FIELD — label + content wrapper
+// ─────────────────────────────────────────────────────────────────────────────
+
+.iv-field {
+	padding: 9px 16px;
+	box-sizing: border-box;
+
+	&__label {
+		display: block;
+		margin-bottom: 7px;
+		font-size: 11px;
+		font-weight: 600;
+		color: var(--iv-text-label);
+		letter-spacing: 0.01em;
+	}
+
+	&__help {
+		margin-top: 5px;
+		font-size: 11px;
+		color: var(--iv-muted);
+		line-height: 1.4;
+	}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// IV-CHIPS
+// ─────────────────────────────────────────────────────────────────────────────
+
+.iv-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.iv-chip {
+	display: inline-flex;
+	align-items: center;
+	height: 30px;
+	padding: 0 13px;
+	border-radius: 999px;
+	border: 1px solid var(--iv-border-mid);
+	background: rgba(255, 255, 255, 0.7);
+	color: var(--iv-text);
+	font-size: 12px;
+	font-weight: 500;
+	font-family: var(--iv-font);
+	cursor: pointer;
+	user-select: none;
+	transition:
+		background 0.14s,
+		border-color 0.14s,
+		color 0.14s,
+		box-shadow 0.14s;
+	white-space: nowrap;
+
+	&:hover {
+		background: rgba(255, 255, 255, 0.9);
+		border-color: var(--iv-border-strong);
+	}
+
+	&--active {
+		background: var(--iv-accent-dim);
+		border-color: rgba(56, 88, 233, 0.4);
+		color: var(--iv-accent);
+		font-weight: 600;
+		box-shadow: inset 0 0 0 1px rgba(56, 88, 233, 0.15);
+		pointer-events: none;
+	}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// IV-NUM — number input
+// ─────────────────────────────────────────────────────────────────────────────
+
+.iv-num {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+
+	&__input {
+		width: 80px;
+		height: 36px;
+		padding: 0 10px;
+		border: 1px solid var(--iv-ctrl-border);
+		border-radius: var(--iv-radius-xs);
+		background: transparent;
+		color: var(--iv-text);
+		font-size: 13px;
+		font-weight: 500;
+		font-family: var(--iv-font);
+		text-align: left;
+		outline: none;
+		-moz-appearance: textfield;
+
+		&::-webkit-inner-spin-button,
+		&::-webkit-outer-spin-button {
+			-webkit-appearance: none;
+		}
+
+		&:hover {
+			border-color: var(--iv-border-strong);
+		}
+		&:focus {
+			border-color: var(--iv-accent);
+			box-shadow: 0 0 0 2px var(--iv-accent-ring);
+		}
+	}
+
+	&__unit {
+		font-size: 11px;
+		font-weight: 500;
+		color: var(--iv-muted);
+		white-space: nowrap;
+	}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// IV-TXT — text input
+// ─────────────────────────────────────────────────────────────────────────────
+
+.iv-txt {
+	display: block;
+	width: 100%;
+	height: 36px;
+	padding: 0 10px;
+	border: 1px solid var(--iv-ctrl-border);
+	border-radius: var(--iv-radius-xs);
+	background: transparent;
+	color: var(--iv-text);
+	font-size: 13px;
+	font-family: var(--iv-font);
+	outline: none;
+	box-sizing: border-box;
+
+	&:hover {
+		border-color: var(--iv-border-strong);
+	}
+	&:focus {
+		border-color: var(--iv-accent);
+		box-shadow: 0 0 0 2px var(--iv-accent-ring);
+	}
+
+	&::placeholder {
+		color: var(--iv-muted);
+	}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SIDEBAR — zero overrides (native WP look)
+// ─────────────────────────────────────────────────────────────────────────────
+
+.wp-inview-sidebar {
+	.wp-inview-panel {
+		height: auto;
+		&__header {
+			display: none !important;
+		}
+		&__body {
+			display: block;
+			overflow: visible;
+			padding: 0;
+		}
+	}
 }

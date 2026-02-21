@@ -316,6 +316,8 @@ final class WP_InView_Assets {
 			$settings = (array) WP_InView_Settings::get();
 		}
 
+		$raw = get_option('wp_inview_settings', []);
+
 		$animation       = isset($settings['animation']) && is_array($settings['animation']) ? $settings['animation'] : [];
 		$page_transition = isset($settings['pageTransition']) && is_array($settings['pageTransition']) ? $settings['pageTransition'] : [];
 
@@ -329,7 +331,13 @@ final class WP_InView_Assets {
 			'pluginVersion'  => defined('WP_INVIEW_VERSION') ? (string) WP_INVIEW_VERSION : '',
 			'animation'      => $animation,
 			'pageTransition' => $page_transition,
-			'ui'             => (array) WP_InView_Schema::ui_schema(),
+			'ui'             => array_merge(
+				(array) WP_InView_Schema::ui_schema(),
+				[
+					'language'        => is_array($raw) ? (string) ($raw['ui']['language'] ?? 'auto') : 'auto',
+					'editorPanelMode' => is_array($raw) ? (string) ($raw['ui']['editorPanelMode'] ?? 'popup') : 'popup',
+				]
+			),
 			'defaults'       => (array) WP_InView_Schema::defaults(),
 		];
 	}

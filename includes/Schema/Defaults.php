@@ -17,7 +17,8 @@ trait WP_InView_Schema_Defaults {
 		$out = [
 			'schemaVersion'  => (int) self::SCHEMA_VERSION,
 			'ui'             => [
-				'language' => 'auto', // 'auto' | 'en' | 'pl'
+				'language'        => 'auto',    // 'auto' | 'en' | 'pl'
+				'editorPanelMode' => 'sidebar', // 'popup' | 'sidebar'
 			],
 
 			'general'        => [

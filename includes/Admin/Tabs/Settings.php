@@ -35,8 +35,9 @@ final class WP_InView_Admin_Tab_Settings {
 	}
 
 	public static function render(): void {
-		$raw  = get_option(self::OPTION_KEY, []);
-		$lang = is_array($raw) ? ($raw['ui']['language'] ?? 'auto') : 'auto';
+		$raw        = get_option(self::OPTION_KEY, []);
+		$lang       = is_array($raw) ? ($raw['ui']['language'] ?? 'auto') : 'auto';
+		$panel_mode = is_array($raw) ? ($raw['ui']['editorPanelMode'] ?? 'popup') : 'popup';
 
 		// Flagi z query string po redirect.
 		// phpcs:disable WordPress.Security.NonceVerification
@@ -46,6 +47,7 @@ final class WP_InView_Admin_Tab_Settings {
 
 		$ctx = [
 			'lang'       => $lang,
+			'panel_mode' => $panel_mode,
 			'just_reset' => $just_reset,
 			'just_saved' => $just_saved,
 

@@ -7,6 +7,7 @@
 
 	/** @var array<string,mixed> $ctx */
 	$lang       = (string) ($ctx['lang'] ?? 'auto');
+	$panel_mode = (string) ($ctx['panel_mode'] ?? 'popup');
 	$just_reset = ! empty($ctx['just_reset']);
 	$option_key = (string) ($ctx['option_key'] ?? 'wp_inview_settings');
 ?>
@@ -46,6 +47,29 @@
 
           <option value="pl" <?php selected($lang, 'pl'); ?>>
             Polski
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- EDITOR PANEL MODE -->
+    <div class="wp-inview-field">
+      <div>
+        <div class="wp-inview-field__label">
+          <?php echo esc_html__('Block editor panel', 'wp-inview'); ?>
+        </div>
+        <p class="wp-inview-field__help">
+          <?php echo esc_html__('Choose how animation controls appear in the block editor. "Floating popup" opens a draggable window from the toolbar. "Sidebar" embeds controls in the block Inspector panel.', 'wp-inview'); ?>
+        </p>
+      </div>
+      <div class="wp-inview-inline">
+        <select id="wp_inview_ui_panel_mode" class="wp-inview-admin__select"
+          name="<?php echo esc_attr($option_key . '[ui][editorPanelMode]'); ?>">
+          <option value="popup" <?php selected($panel_mode, 'popup'); ?>>
+            <?php echo esc_html__('Floating popup (toolbar button)', 'wp-inview'); ?>
+          </option>
+          <option value="sidebar" <?php selected($panel_mode, 'sidebar'); ?>>
+            <?php echo esc_html__('Sidebar (Inspector panel)', 'wp-inview'); ?>
           </option>
         </select>
       </div>

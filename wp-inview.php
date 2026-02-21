@@ -91,7 +91,7 @@ if (version_compare($cur_wp, WP_INVIEW_MIN_WP, '<')) {
  * Keep aliases for backward-compatibility with current codebase.
  */
 if (! defined('WP_INVIEW_VERSION')) {
-	define('WP_INVIEW_VERSION', '0.6.0');
+	define('WP_INVIEW_VERSION', '0.7.0');
 }
 
 if (! defined('WP_INVIEW_FILE')) {

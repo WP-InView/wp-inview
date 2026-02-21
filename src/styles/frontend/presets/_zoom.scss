@@ -8,12 +8,12 @@
 
 .wp-inview--preset-zoom.wp-inview--zoom-in {
 	/* A small, safe default overshoot */
-	--wp-inview-zoom-overshoot: 1.03;
+	--wp-inview-zoom-overshoot: 1.02;
 }
 
 .wp-inview--preset-zoom.wp-inview--zoom-out {
 	/* A small, safe undershoot */
-	--wp-inview-zoom-overshoot: 0.97;
+	--wp-inview-zoom-overshoot: 0.98;
 }
 
 @keyframes wp-inview-zoom-rubber {

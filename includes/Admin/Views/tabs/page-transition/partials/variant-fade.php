@@ -14,10 +14,11 @@
 	$opacity_rows = $variant_ctx['opacity_rows'] ?? [];
 
 	// Current values
-	$duration       = $v['duration'] ?? 450;
-	$easing         = $v['easing'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)';
-	$overlayColor   = $v['overlayColor'] ?? '#ffffff';
-	$overlayOpacity = $v['overlayOpacity'] ?? 1.0;
+	$variant_defaults = is_array($variant_ctx['variant_defaults'] ?? null) ? $variant_ctx['variant_defaults'] : [];
+	$duration         = $v['duration'] ?? $variant_defaults['duration'] ?? 450;
+	$easing           = $v['easing'] ?? $variant_defaults['easing'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)';
+	$overlayColor     = $v['overlayColor'] ?? $variant_defaults['overlayColor'] ?? '#ffffff';
+	$overlayOpacity   = $v['overlayOpacity'] ?? $variant_defaults['overlayOpacity'] ?? 1.0;
 
 	// UI definitions
 	$duration_ui = $fields_ui['duration'] ?? [];
@@ -27,11 +28,11 @@
 
 	// Copy strings from Schema
 	$pt_copy       = is_array($variant_ctx['pt_copy'] ?? null) ? $variant_ctx['pt_copy'] : [];
-	$lbl_custom    = (string) ($pt_copy['customLabel']      ?? __('Custom', 'wp-inview'));
-	$lbl_c_easing  = (string) ($pt_copy['customEasing']     ?? __('Custom easing', 'wp-inview'));
+	$lbl_custom    = (string) ($pt_copy['customLabel'] ?? __('Custom', 'wp-inview'));
+	$lbl_c_easing  = (string) ($pt_copy['customEasing'] ?? __('Custom easing', 'wp-inview'));
 	$lbl_c_e_help  = (string) ($pt_copy['customEasingHelp'] ?? __('CSS cubic-bezier, e.g. cubic-bezier(0.22, 1, 0.36, 1)', 'wp-inview'));
-	$lbl_c_color   = (string) ($pt_copy['customColor']      ?? __('Custom color', 'wp-inview'));
-	$lbl_c_opacity = (string) ($pt_copy['customOpacity']    ?? __('Custom opacity', 'wp-inview'));
+	$lbl_c_color   = (string) ($pt_copy['customColor'] ?? __('Custom color', 'wp-inview'));
+	$lbl_c_opacity = (string) ($pt_copy['customOpacity'] ?? __('Custom opacity', 'wp-inview'));
 	$lbl_c_op_help = (string) ($pt_copy['customOpacityHelp'] ?? __('Value between 0 (transparent) and 1 (solid).', 'wp-inview'));
 
 	// Build easing chips (presets only — Custom… appended manually)

@@ -1,12 +1,13 @@
 // src/editor/features/animation/panel/AnimationPanel.jsx
 
+import { useId } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
-import { ToggleControl, TextControl, __experimentalDivider as Divider } from "@wordpress/components";
+import { __experimentalDivider as Divider } from "@wordpress/components";
 import useAnimationPanelState from "./utils/useAnimationPanelState";
 import { seedPresetMissingFromGlobals } from "../domain/presetValue";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Chip — single selectable pill (light theme, adapts to popup)
+// Chip — single selectable pill
 // ─────────────────────────────────────────────────────────────────────────────
 
 function Chip({ label, active, onClick }) {
@@ -18,7 +19,7 @@ function Chip({ label, active, onClick }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ChipGroup — label + row of chips, optional custom slot
+// ChipGroup — label + row of chips
 // ─────────────────────────────────────────────────────────────────────────────
 
 function ChipGroup({ label, options, value, onChange, help }) {
@@ -36,7 +37,7 @@ function ChipGroup({ label, options, value, onChange, help }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// NumInput — plain number input (replaces RangeControl)
+// NumInput — plain number input with optional unit suffix
 // ─────────────────────────────────────────────────────────────────────────────
 
 function NumInput({ label, value, onChange, min, max, step = 1, unit, help }) {
@@ -56,7 +57,8 @@ function NumInput({ label, value, onChange, min, max, step = 1, unit, help }) {
 						if (raw === "" || raw === "-") return;
 						const n = parseFloat(raw);
 						if (!Number.isFinite(n)) return;
-						const clamped = min != null && max != null ? Math.min(max, Math.max(min, n)) : n;
+						// Clamp only when both bounds are defined (not null/undefined)
+						const clamped = min != null && max != null ? Math.min(max, Math.max(min, n)) : min != null ? Math.max(min, n) : max != null ? Math.min(max, n) : n;
 						onChange(clamped);
 					}}
 				/>
@@ -82,11 +84,15 @@ function TxtInput({ label, value, onChange, placeholder, help }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// IvToggle — full-row clickable toggle (fixes WP's label-only hit area)
+// IvToggle — full-row clickable toggle
+//
+// Uses useId() for a stable, unique id — Math.random() was used previously,
+// which breaks React's reconciliation and produces a new htmlFor on every
+// render, making the label/input association unreliable (a11y issue).
 // ─────────────────────────────────────────────────────────────────────────────
 
 function IvToggle({ label, checked, onChange, help }) {
-	const id = "iv-toggle-" + Math.random().toString(36).slice(2, 8);
+	const id = useId();
 	return (
 		<label className="iv-toggle" htmlFor={id}>
 			<span className={"iv-toggle__track" + (checked ? " iv-toggle__track--on" : "")}>
@@ -102,7 +108,8 @@ function IvToggle({ label, checked, onChange, help }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Static option lists
+// Static option lists — defined at module level to avoid re-creating on render.
+// All strings wrapped in __() for i18n.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const PRESET_OPTIONS = [
@@ -189,13 +196,11 @@ export default function AnimationPanel({ value, onChange, hideEnableToggle = fal
 		setTriggerMode,
 	} = useAnimationPanelState(value);
 
-	// Easing options for chips
-	const easingPresets = easingList ? easingList.filter((x) => x?.type === "preset").map((x) => ({ label: x.label, value: x.key })) : [];
-	const easingChipOptions = [...easingPresets, { label: __("Custom…", "wp-inview"), value: "custom" }];
+	// Easing chip options — built from schema, custom appended
+	const easingChipOptions = [...(easingList ?? []).filter((x) => x?.type === "preset").map((x) => ({ label: x.label, value: x.key })), { label: __("Custom…", "wp-inview"), value: "custom" }];
 
-	// Trigger options for chips
-	const triggerPresets = triggerList ? triggerList.filter((x) => x?.type === "preset").map((x) => ({ label: x.label, value: x.key })) : [];
-	const triggerChipOptions = [...triggerPresets, { label: __("Custom…", "wp-inview"), value: "custom" }];
+	// Trigger chip options — built from schema
+	const triggerChipOptions = [...(triggerList ?? []).filter((x) => x?.type === "preset").map((x) => ({ label: x.label, value: x.key })), { label: __("Custom…", "wp-inview"), value: "custom" }];
 
 	return (
 		<div className="wp-inview-panel">
@@ -204,7 +209,7 @@ export default function AnimationPanel({ value, onChange, hideEnableToggle = fal
 			</div>
 
 			<div className="wp-inview-panel__body">
-				{/* Enable / disable — sidebar mode only */}
+				{/* Enable / disable — hidden in popup mode (toggle lives in float header) */}
 				{!hideEnableToggle && <IvToggle label={enabled ? __("Animation Enabled", "wp-inview") : __("Animation Disabled", "wp-inview")} checked={enabled} onChange={(next) => onChange({ enabled: !!next })} />}
 
 				{!!enabled && (
@@ -234,7 +239,7 @@ export default function AnimationPanel({ value, onChange, hideEnableToggle = fal
 
 						<Divider />
 
-						{/* ── Global settings ── */}
+						{/* ── Global settings toggle ── */}
 						<IvToggle
 							label={__("Global settings", "wp-inview")}
 							checked={useGlobal}
@@ -248,7 +253,7 @@ export default function AnimationPanel({ value, onChange, hideEnableToggle = fal
 							help={__("When off you can customize your animation.", "wp-inview")}
 						/>
 
-						{/* ── Per-block overrides ── */}
+						{/* ── Per-block overrides (custom mode) ── */}
 						{isCustom && (
 							<>
 								<Divider />
@@ -273,16 +278,18 @@ export default function AnimationPanel({ value, onChange, hideEnableToggle = fal
 											onChange={(next) => {
 												const min = next === "out" ? 1.01 : 0.05;
 												const max = next === "out" ? 3.0 : 0.99;
-												const current = Number.isFinite(scaleFromValue) ? scaleFromValue : next === "out" ? 1.15 : 0.85;
+												// Default scale per direction; fall back to schema default
+												const defScale = next === "out" ? Number(defaults.scaleFrom ?? 1.15) : Number(defaults.scaleFrom ?? 0.85);
+												const current = Number.isFinite(scaleFromValue) ? scaleFromValue : defScale;
 												onChange({ zoomMode: next, scaleFrom: Math.min(max, Math.max(min, current)) });
 											}}
 										/>
-										<NumInput label={__("Scale from", "wp-inview")} value={Number.isFinite(scaleFromValue) ? scaleFromValue : zoomModeValue === "out" ? 1.15 : 0.85} onChange={(next) => onChange({ scaleFrom: next })} min={zoomScaleMin} max={zoomScaleMax} step={zoomScaleStep} />
+										<NumInput label={__("Scale from", "wp-inview")} value={Number.isFinite(scaleFromValue) ? scaleFromValue : Number(defaults.scaleFrom ?? 0.95)} onChange={(next) => onChange({ scaleFrom: next })} min={zoomScaleMin} max={zoomScaleMax} step={zoomScaleStep} />
 										<ChipGroup label={__("Rubber", "wp-inview")} options={RUBBER_OPTIONS} value={rubberModeValue} onChange={(next) => onChange({ rubberMode: next, rubber: next !== "off" })} help={__("Adds a small overshoot at the end.", "wp-inview")} />
 										{rubberModeValue === "custom" && (
 											<NumInput
 												label={__("Rubber amplitude", "wp-inview")}
-												value={Number.isFinite(rubberAmpValue) ? rubberAmpValue : 0.035}
+												value={Number.isFinite(rubberAmpValue) ? rubberAmpValue : Number(defaults.rubberAmp ?? 0.035)}
 												onChange={(next) => onChange({ rubberAmp: next })}
 												min={Number(rubberAmpMeta?.min ?? 0)}
 												max={Number(rubberAmpMeta?.max ?? 0.1)}
@@ -294,7 +301,7 @@ export default function AnimationPanel({ value, onChange, hideEnableToggle = fal
 								)}
 
 								{/* ── Blur ── */}
-								{isBlur && <NumInput label={__("Blur from", "wp-inview")} value={Number.isFinite(blurFromValue) ? blurFromValue : 10} onChange={(next) => onChange({ blurFrom: next })} min={Number(blurMeta.min)} max={Number(blurMeta.max)} step={Number(blurMeta.step)} unit="px" />}
+								{isBlur && <NumInput label={__("Blur from", "wp-inview")} value={Number.isFinite(blurFromValue) ? blurFromValue : Number(defaults.blurFrom ?? 10)} onChange={(next) => onChange({ blurFrom: next })} min={Number(blurMeta.min)} max={Number(blurMeta.max)} step={Number(blurMeta.step)} unit="px" />}
 
 								{/* ── Mask ── */}
 								{isMask && (
@@ -346,13 +353,19 @@ export default function AnimationPanel({ value, onChange, hideEnableToggle = fal
 										const row = triggerList.find((x) => x.key === k);
 										if (!row) return;
 										setTriggerMode(k);
-										onChange({ threshold: Number(row.threshold), rootMargin: String(row.rootMargin || "").trim() });
+										// Save triggerPreset key alongside threshold/rootMargin so the
+										// runtime can resolve the named profile without recalculating.
+										onChange({
+											triggerPreset: k,
+											threshold: Number(row.threshold),
+											rootMargin: String(row.rootMargin || "").trim(),
+										});
 									}}
 								/>
 								{triggerMode === "custom" && (
 									<>
-										<NumInput label={__("Threshold", "wp-inview")} value={Number(thresholdValue)} onChange={(next) => onChange({ threshold: next })} min={Number(thresholdMeta.min)} max={Number(thresholdMeta.max)} step={Number(thresholdMeta.step)} />
-										<TxtInput label={__("Root margin", "wp-inview")} value={rootMarginValue} onChange={(next) => onChange({ rootMargin: next.trim() })} placeholder="0px 0px -10% 0px" help={rootMarginHelp} />
+										<NumInput label={__("Threshold", "wp-inview")} value={Number(thresholdValue)} onChange={(next) => onChange({ threshold: next, triggerPreset: "custom" })} min={Number(thresholdMeta.min)} max={Number(thresholdMeta.max)} step={Number(thresholdMeta.step)} />
+										<TxtInput label={__("Root margin", "wp-inview")} value={rootMarginValue} onChange={(next) => onChange({ rootMargin: next.trim(), triggerPreset: "custom" })} placeholder="0px 0px -10% 0px" help={rootMarginHelp} />
 									</>
 								)}
 							</>

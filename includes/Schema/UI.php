@@ -126,7 +126,7 @@ trait WP_InView_Schema_UI {
 
 					'zoomMode'      => [
 						'label'   => __('Zoom mode', 'wp-inview'),
-						'help'    => __('In starts below 1, Out starts above 1. Always ends at 1.', 'wp-inview'),
+						'help'    => __('Zoom in starts below 1, Zoom out starts above 1. Always ends at 1.', 'wp-inview'),
 						'allowed' => ['in', 'out'],
 						'chips'   => [
 							['label' => __('Zoom in', 'wp-inview'), 'value' => 'in'],
@@ -227,17 +227,22 @@ trait WP_InView_Schema_UI {
 				],
 
 				'copy'     => [
-					'scaleFromHint'  => __('Shown as percent. Stored as scale. Example: 92% equals 0.92.', 'wp-inview'),
-					'easingTip'      => __('Tip: if you don\'t know what to pick, choose Smooth.', 'wp-inview'),
-					'rubberAmpHint'  => __('Example: 3.5% equals 0.035.', 'wp-inview'),
-					'customEasing'   => __('Custom easing', 'wp-inview'),
-					'customColor'    => __('Custom color', 'wp-inview'),
-					'customOpacity'  => __('Custom opacity', 'wp-inview'),
-					'customLabel'    => __('Custom', 'wp-inview'),
-					'customEllipsis' => __('Custom…', 'wp-inview'),
-					'resetSettings'  => __('Reset settings to defaults', 'wp-inview'),
-					'switchOn'       => __('On', 'wp-inview'),
-					'switchOff'      => __('Off', 'wp-inview'),
+					'scaleFromHint'     => __('Shown as percent. Stored as scale. Example: 92% equals 0.92.', 'wp-inview'),
+					'easingTip'         => __('Tip: if you don\'t know what to pick, choose Smooth.', 'wp-inview'),
+					'rubberAmpHint'     => __('Example: 3.5% equals 0.035.', 'wp-inview'),
+					'customEasing'      => __('Custom easing', 'wp-inview'),
+					'customColor'       => __('Custom color', 'wp-inview'),
+					'customOpacity'     => __('Custom opacity', 'wp-inview'),
+					'customLabel'       => __('Custom', 'wp-inview'),
+					'customEllipsis'    => __('Custom…', 'wp-inview'),
+					'resetSettings'     => __('Reset settings to defaults', 'wp-inview'),
+					'switchOn'          => __('On', 'wp-inview'),
+					'switchOff'         => __('Off', 'wp-inview'),
+					// Used in preset-zoom.php: "Saved as 0.92" readout below scale input.
+					'savedAs'           => __('Saved as', 'wp-inview'),
+					// Fallback card description when registry['description'] is empty.
+					// {preset} is replaced with the preset key at render time.
+					'presetCardDescTpl' => __('Applies to blocks using preset {preset}.', 'wp-inview'),
 				],
 
 				'speeds'   => [
@@ -318,7 +323,7 @@ trait WP_InView_Schema_UI {
 					'fields' => [
 						'selector' => [
 							'label'   => __('Child selector', 'wp-inview'),
-							'help'    => __('Choose which child elements should animate. * animates every child element. Example: li animates only list items.', 'wp-inview'),
+							'help'    => __('Choose which html child selectors should animate. Example: li animates only list items, img animates images.', 'wp-inview'),
 							'example' => '> *',
 							'maxLen'  => 120,
 						],

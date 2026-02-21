@@ -35,10 +35,10 @@
 	}
 	if (! $direction_chips) {
 	$direction_chips = [
-		['label' => 'Up', 'value' => 'up'],
-		['label' => 'Down', 'value' => 'down'],
-		['label' => 'Left', 'value' => 'left'],
-		['label' => 'Right', 'value' => 'right'],
+		['label' => __('Up', 'wp-inview'), 'value' => 'up'],
+		['label' => __('Down', 'wp-inview'), 'value' => 'down'],
+		['label' => __('Left', 'wp-inview'), 'value' => 'left'],
+		['label' => __('Right', 'wp-inview'), 'value' => 'right'],
 	];
 	}
 ?>

@@ -14,7 +14,7 @@
 
 	$info = is_array($ui['info'] ?? null) ? $ui['info'] : [];
 
-	$title            = (string) ($info['title'] ?? 'PT');
+	$title            = (string) ($info['title'] ?? '');
 	$desc             = (string) ($info['desc'] ?? '');
 	$toggleSwitchHelp = (string) ($info['toggleSwitchHelp'] ?? '');
 	$enableLabel      = (string) ($info['enableLabel'] ?? '');
@@ -111,15 +111,25 @@
   <?php endif; ?>
 
   <?php
+  	// Variant-level defaults from registry (passed to partials as safety net).
+  	// Partials must use $variant_defaults[$field] instead of hardcoded literals.
+  	$variant_defaults = [];
+  	if (is_array($variant_def['fields'] ?? null)) {
+  		foreach ($variant_def['fields'] as $_fk => $_fd) {
+  			$variant_defaults[$_fk] = $_fd['default'] ?? null;
+  		}
+  	}
+
   	$variant_ctx = [
-  		'variant_key'  => $variant_key,
-  		'variant_data' => $variant_data,
-  		'variant_def'  => $variant_def,
-  		'fields_ui'    => $fields_ui,
-  		'easing_rows'  => $ui['easing'] ?? [],
-  		'colors_rows'  => $ui['colors'] ?? [],
-  		'opacity_rows' => $ui['opacity'] ?? [],
-  		'pt_copy'      => $ui['copy'] ?? [],
+  		'variant_key'      => $variant_key,
+  		'variant_data'     => $variant_data,
+  		'variant_def'      => $variant_def,
+  		'variant_defaults' => $variant_defaults,
+  		'fields_ui'        => $fields_ui,
+  		'easing_rows'      => $ui['easing'] ?? [],
+  		'colors_rows'      => $ui['colors'] ?? [],
+  		'opacity_rows'     => $ui['opacity'] ?? [],
+  		'pt_copy'          => $ui['copy'] ?? [],
   	];
 
   	$partial_path = WP_InView_Helpers::path("includes/Admin/Views/tabs/page-transition/partials/variant-{$variant_key}.php");

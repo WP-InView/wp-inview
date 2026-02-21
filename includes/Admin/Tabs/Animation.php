@@ -43,7 +43,7 @@ final class WP_InView_Admin_Tab_Animation {
 
 	private static function notice_missing_view(): void {
 		echo '<div class="notice notice-error"><p>';
-		echo esc_html('Animation tab view file is missing. Check plugin deployment.');
+		echo esc_html(__('Animation tab view file is missing. Check plugin deployment.', 'wp-inview'));
 		echo '</p></div>';
 	}
 

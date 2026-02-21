@@ -116,8 +116,8 @@
 
 .wp-inview-field {
 	display: grid;
-	grid-template-columns: 240px 1fr;
-	gap: 16px;
+	grid-template-columns: 360px 1fr;
+	gap: 36px;
 	align-items: center;
 	padding: 10px 12px;
 	border-radius: var(--wp-inview-radius-sm);

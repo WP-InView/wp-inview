@@ -34,22 +34,65 @@
 }
 
 // ── Canvas ────────────────────────────────────────────────────────────────────
+
 .wp-block[data-wp-inview-preview="true"] {
 	outline: 1.5px dashed rgba(56, 88, 233, 0.28);
 	outline-offset: 2px;
 }
+
+// Required so the canvas badge (position:absolute) anchors to the block node.
+// Gutenberg sets this on its own wrappers, but not always on the outer block
+// element — explicit declaration makes it reliable across all block types.
 .block-editor-block-list__block {
 	position: relative;
 }
 
+// ── Canvas badge ──────────────────────────────────────────────────────────────
+// Injected as a real DOM <div> via React portal — NOT a ::after rule.
+//
+// Gutenberg uses ::after on [data-block] for the selection/focus outline
+// (top:0; left:0; right:0; bottom:0). A <style> targeting the same
+// pseudo-element gets merged by the cascade and our background ends up
+// filling the entire block — the "dark overlay" bug.
+// A portalled child element has no such conflict.
+
+.wp-inview-canvas-badge {
+	position: absolute;
+	bottom: 6px;
+	right: 6px;
+	z-index: 2; // above Gutenberg's ::after outline (z-index: 1)
+	overflow: hidden;
+	padding: 2px 8px;
+	border-radius: 3px;
+
+	font-size: 10px;
+	font-family: var(--iv-font);
+	font-weight: 600;
+	line-height: 1.6;
+	white-space: nowrap;
+
+	color: rgba(255, 255, 255, 0.95);
+	background: rgba(26, 26, 26, 0.75);
+
+	pointer-events: none;
+	user-select: none;
+}
+
+// ── Toolbar button ────────────────────────────────────────────────────────────
+
 .wp-inview-toolbar-btn {
+	color: var(--iv-v-text) !important;
+	&::before {
+		background-color: transparent !important;
+	}
 	svg {
 		display: block;
 		width: 20px;
 		height: 20px;
 	}
+
 	&.is-on.components-button {
-		color: var(--iv-accent);
+		color: var(--iv-green) !important;
 	}
 }
 
@@ -468,7 +511,7 @@
 	}
 
 	&__label {
-		font-size: 16px;
+		font-size: 13px;
 		font-weight: 500;
 		color: var(--iv-text);
 		line-height: 1.3;

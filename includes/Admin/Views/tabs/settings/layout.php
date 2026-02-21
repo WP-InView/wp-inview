@@ -6,10 +6,11 @@
 	}
 
 	/** @var array<string,mixed> $ctx */
-	$lang       = (string) ($ctx['lang'] ?? 'auto');
-	$panel_mode = (string) ($ctx['panel_mode'] ?? 'popup');
-	$just_reset = ! empty($ctx['just_reset']);
-	$option_key = (string) ($ctx['option_key'] ?? 'wp_inview_settings');
+	$lang           = (string) ($ctx['lang'] ?? 'auto');
+	$panel_mode     = (string) ($ctx['panel_mode'] ?? 'popup');
+	$show_lv_badges = (bool) ($ctx['show_lv_badges'] ?? true);
+	$just_reset     = ! empty($ctx['just_reset']);
+	$option_key     = (string) ($ctx['option_key'] ?? 'wp_inview_settings');
 ?>
 
 <div class="wp-inview-card-wrap">
@@ -72,6 +73,30 @@
             <?php echo esc_html__('Sidebar (Inspector panel)', 'wp-inview'); ?>
           </option>
         </select>
+      </div>
+    </div>
+
+    <!-- LIST VIEW BADGES -->
+    <div class="wp-inview-field">
+      <div>
+        <div class="wp-inview-field__label">
+          <?php echo esc_html__('List View badges', 'wp-inview'); ?>
+        </div>
+        <p class="wp-inview-field__help">
+          <?php echo esc_html__('Show the active preset name as a badge next to blocks in the List View sidebar.', 'wp-inview'); ?>
+        </p>
+      </div>
+      <div class="wp-inview-inline">
+        <label class="wp-inview-switch">
+          <input type="hidden" name="<?php echo esc_attr($option_key . '[ui][showListViewBadges]'); ?>" value="0" />
+          <input type="checkbox" id="wp_inview_show_lv_badges"
+            name="<?php echo esc_attr($option_key . '[ui][showListViewBadges]'); ?>" value="1"
+            <?php checked($show_lv_badges, true); ?> />
+          <span class="wp-inview-switch__control" aria-hidden="true"></span>
+          <span class="wp-inview-switch__text">
+            <?php echo esc_html($show_lv_badges ? __('On', 'wp-inview') : __('Off', 'wp-inview')); ?>
+          </span>
+        </label>
       </div>
     </div>
 

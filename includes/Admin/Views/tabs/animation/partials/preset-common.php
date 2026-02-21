@@ -50,8 +50,8 @@ $render_label_help = static function (string $label, string $help): void {?>
 
 	// ── Opacity chips ────────────────────────────────────────────────────────────
 	$opacity_chips_local = $opacity_chips ?: [
-	['label' => 'Invisible start', 'value' => '0'],
-	['label' => 'Custom…', 'value' => 'custom'],
+	['label' => __('Invisible start', 'wp-inview'), 'value' => '0'],
+	['label' => __('Custom…', 'wp-inview'), 'value' => 'custom'],
 	];
 
 	// ── Easing chips ─────────────────────────────────────────────────────────────
@@ -63,7 +63,7 @@ $render_label_help = static function (string $label, string $help): void {?>
 	if ($lbl === '' || $val === '') {continue;}
 	$easing_chips[] = ['label' => $lbl, 'value' => $val];
 	}
-	$easing_chips[] = ['label' => 'Custom…', 'value' => 'custom'];
+	$easing_chips[] = ['label' => __('Custom…', 'wp-inview'), 'value' => 'custom'];
 
 	// ── Trigger chips ─────────────────────────────────────────────────────────────
 	$trigger_chips = [];
@@ -76,7 +76,7 @@ $render_label_help = static function (string $label, string $help): void {?>
 	}
 	$has_custom = (bool) array_filter($trigger_chips, fn($c) => ($c['value'] ?? '') === 'custom');
 	if (! $has_custom) {
-	$trigger_chips[] = ['label' => 'Custom…', 'value' => 'custom'];
+	$trigger_chips[] = ['label' => __('Custom…', 'wp-inview'), 'value' => 'custom'];
 	}
 
 	$easing_val = ($easing !== '') ? $easing : (string) ($ea_ui['placeholder'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)');

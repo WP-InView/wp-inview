@@ -17,8 +17,9 @@ trait WP_InView_Schema_Defaults {
 		$out = [
 			'schemaVersion'  => (int) self::SCHEMA_VERSION,
 			'ui'             => [
-				'language'        => 'auto',    // 'auto' | 'en' | 'pl'
-				'editorPanelMode' => 'sidebar', // 'popup' | 'sidebar'
+				'language'           => 'auto',    // 'auto' | 'en' | 'pl'
+				'editorPanelMode'    => 'sidebar', // 'popup' | 'sidebar'
+				'showListViewBadges' => true,      // show preset badge in List View sidebar
 			],
 
 			'general'        => [

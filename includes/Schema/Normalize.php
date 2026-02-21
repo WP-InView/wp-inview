@@ -356,6 +356,10 @@ trait WP_InView_Schema_Normalize {
 
 		$out['ui']['editorPanelMode'] = in_array($modeRaw, $allowedModes, true) ? $modeRaw : $modeDefault;
 
+		$badgesDefault                   = (bool) ($defaults['ui']['showListViewBadges'] ?? true);
+		$badgesRaw                       = isset($uiSrc['showListViewBadges']) ? (bool) $uiSrc['showListViewBadges'] : $badgesDefault;
+		$out['ui']['showListViewBadges'] = $badgesRaw;
+
 		// --------------------------
 		// Animation Settings (global)
 		// --------------------------

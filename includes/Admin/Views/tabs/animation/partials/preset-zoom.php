@@ -17,7 +17,7 @@
 	$rubberUI   = is_array($ui_fields['rubberMode'] ?? null) ? $ui_fields['rubberMode'] : [];
 
 	$zoomModeLabel = (string) ($zoomModeUI['label'] ?? 'Zoom mode');
-	$zoomModeHelp  = (string) ($zoomModeUI['help'] ?? 'In starts below 1, Out starts above 1. Always ends at 1.');
+	$zoomModeHelp  = (string) ($zoomModeUI['help'] ?? 'Zoom in starts below 1, Zoom out starts above 1. Always ends at 1.');
 	$scaleLabel    = (string) ($scaleUI['label'] ?? 'Scale start');
 	$scaleHelp     = (string) ($scaleUI['help'] ?? ($ui_copy['scaleFromHint'] ?? 'Shown as percent. Stored as scale.'));
 	$rubberLabel   = (string) ($rubberUI['label'] ?? 'Rubber');
@@ -36,7 +36,7 @@
 	: (is_array($zoomModeUI['options'] ?? null) ? (array) $zoomModeUI['options'] : []);
 	if (! $zoomChips) {
 	$zoomChips = [
-		['label' => __('Zoom in', 'wp-inview'),  'value' => 'in'],
+		['label' => __('Zoom in', 'wp-inview'), 'value' => 'in'],
 		['label' => __('Zoom out', 'wp-inview'), 'value' => 'out'],
 	];
 	}
@@ -46,10 +46,10 @@
 	: (is_array($rubberUI['options'] ?? null) ? (array) $rubberUI['options'] : []);
 	if (! $rubberChips) {
 	$rubberChips = [
-		['label' => __('Off', 'wp-inview'),    'value' => 'off'],
-		['label' => __('Soft', 'wp-inview'),   'value' => 'soft'],
+		['label' => __('Off', 'wp-inview'), 'value' => 'off'],
+		['label' => __('Soft', 'wp-inview'), 'value' => 'soft'],
 		['label' => __('Medium', 'wp-inview'), 'value' => 'medium'],
-		['label' => __('Hard', 'wp-inview'),   'value' => 'hard'],
+		['label' => __('Hard', 'wp-inview'), 'value' => 'hard'],
 		['label' => __('Custom…', 'wp-inview'), 'value' => 'custom'],
 	];
 	}

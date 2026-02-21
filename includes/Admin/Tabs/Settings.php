@@ -35,9 +35,10 @@ final class WP_InView_Admin_Tab_Settings {
 	}
 
 	public static function render(): void {
-		$raw        = get_option(self::OPTION_KEY, []);
-		$lang       = is_array($raw) ? ($raw['ui']['language'] ?? 'auto') : 'auto';
-		$panel_mode = is_array($raw) ? ($raw['ui']['editorPanelMode'] ?? 'popup') : 'popup';
+		$raw            = get_option(self::OPTION_KEY, []);
+		$lang           = is_array($raw) ? ($raw['ui']['language'] ?? 'auto') : 'auto';
+		$panel_mode     = is_array($raw) ? ($raw['ui']['editorPanelMode'] ?? 'popup') : 'popup';
+		$show_lv_badges = is_array($raw) ? (bool) ($raw['ui']['showListViewBadges'] ?? true) : true;
 
 		// Flagi z query string po redirect.
 		// phpcs:disable WordPress.Security.NonceVerification
@@ -46,16 +47,17 @@ final class WP_InView_Admin_Tab_Settings {
 		// phpcs:enable
 
 		$ctx = [
-			'lang'       => $lang,
-			'panel_mode' => $panel_mode,
-			'just_reset' => $just_reset,
-			'just_saved' => $just_saved,
+			'lang'           => $lang,
+			'panel_mode'     => $panel_mode,
+			'show_lv_badges' => $show_lv_badges,
+			'just_reset'     => $just_reset,
+			'just_saved'     => $just_saved,
 
-			'option_key' => self::OPTION_KEY,
-			'page_slug'  => self::PAGE_SLUG,
-			'tab_key'    => self::TAB_KEY,
+			'option_key'     => self::OPTION_KEY,
+			'page_slug'      => self::PAGE_SLUG,
+			'tab_key'        => self::TAB_KEY,
 
-			'view_base'  => WP_InView_Helpers::path('includes/Admin/Views/tabs/settings/'),
+			'view_base'      => WP_InView_Helpers::path('includes/Admin/Views/tabs/settings/'),
 		];
 
 		$view_path = WP_InView_Helpers::path('includes/Admin/Views/tabs/settings/layout.php');

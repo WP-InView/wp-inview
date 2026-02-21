@@ -87,7 +87,7 @@ final class WP_InView_Admin_Tab_PageTransition {
 
 		$view_path = WP_InView_Helpers::path('includes/Admin/Views/tabs/page-transition/layout.php');
 		if (! file_exists($view_path)) {
-			echo '<div class="notice notice-error"><p>Page Transition view missing.</p></div>';
+			echo '<div class="notice notice-error"><p>' . esc_html(__('Page Transition view missing. Check plugin deployment.', 'wp-inview')) . '</p></div>';
 			return;
 		}
 

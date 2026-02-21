@@ -43,7 +43,7 @@ final class WP_InView_Admin_Tab_Cascade {
 
 	private static function notice_missing_view(): void {
 		echo '<div class="notice notice-error"><p>';
-		echo esc_html('Cascade tab view file is missing. Check plugin deployment.');
+		echo esc_html(__('Cascade tab view file is missing. Check plugin deployment.', 'wp-inview'));
 		echo '</p></div>';
 	}
 
@@ -58,12 +58,12 @@ final class WP_InView_Admin_Tab_Cascade {
 		$cas_ui    = self::arr($anim_ui['cascade'] ?? null);
 		$ui_fields = self::arr($cas_ui['fields'] ?? null);
 
-		$ui_cascade_info = self::arr( $cas_ui['info'] ?? null );
-		$ui_cascade_copy = self::arr( $cas_ui['copy'] ?? null );
-		$selector = array_key_exists('selector', $cascade) ? (string) $cascade['selector'] : '> *';
-		$limit    = array_key_exists('limit', $cascade) ? (int) $cascade['limit'] : 12;
-		$mode     = array_key_exists('mode', $cascade) ? (string) $cascade['mode'] : 'useDelay';
-		$step     = array_key_exists('step', $cascade) ? (int) $cascade['step'] : 120;
+		$ui_cascade_info = self::arr($cas_ui['info'] ?? null);
+		$ui_cascade_copy = self::arr($cas_ui['copy'] ?? null);
+		$selector        = array_key_exists('selector', $cascade) ? (string) $cascade['selector'] : '> *';
+		$limit           = array_key_exists('limit', $cascade) ? (int) $cascade['limit'] : 12;
+		$mode            = array_key_exists('mode', $cascade) ? (string) $cascade['mode'] : 'useDelay';
+		$step            = array_key_exists('step', $cascade) ? (int) $cascade['step'] : 120;
 
 		// UI fields for attrs/placeholders
 		$ui_selector = self::arr($ui_fields['selector'] ?? null);
@@ -78,12 +78,12 @@ final class WP_InView_Admin_Tab_Cascade {
 		$modes = (is_array($modes) && $modes) ? $modes : ['useDelay', 'fixed'];
 
 		// Mode labels come from Schema — never hardcoded in controller
-		$mode_labels = is_array( $ui_mode['labels'] ?? null )
-			? array_map( 'strval', $ui_mode['labels'] )
+		$mode_labels = is_array($ui_mode['labels'] ?? null)
+			? array_map('strval', $ui_mode['labels'])
 			: [
-				'useDelay' => __( 'Use block delay', 'wp-inview' ),
-				'fixed'    => __( 'Fixed step', 'wp-inview' ),
-			];
+			'useDelay' => __('Use block delay', 'wp-inview'),
+			'fixed'    => __('Fixed step', 'wp-inview'),
+		];
 
 		$reset_url = wp_nonce_url(
 			admin_url('admin-post.php?action=wp_inview_reset'),

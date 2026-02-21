@@ -334,8 +334,9 @@ final class WP_InView_Assets {
 			'ui'             => array_merge(
 				(array) WP_InView_Schema::ui_schema(),
 				[
-					'language'        => is_array($raw) ? (string) ($raw['ui']['language'] ?? 'auto') : 'auto',
-					'editorPanelMode' => is_array($raw) ? (string) ($raw['ui']['editorPanelMode'] ?? 'popup') : 'popup',
+					'language'           => is_array($raw) ? (string) ($raw['ui']['language'] ?? 'auto') : 'auto',
+					'editorPanelMode'    => is_array($raw) ? (string) ($raw['ui']['editorPanelMode'] ?? 'popup') : 'popup',
+					'showListViewBadges' => is_array($raw) ? (bool) ($raw['ui']['showListViewBadges'] ?? true) : true,
 				]
 			),
 			'defaults'       => (array) WP_InView_Schema::defaults(),

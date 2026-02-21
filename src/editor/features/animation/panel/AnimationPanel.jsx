@@ -46,7 +46,10 @@ export default function AnimationPanel({ value, onChange }) {
 		defaults,
 		blurMeta,
 		zoomModeValue,
-		rubberValue,
+		rubberModeValue,
+		rubberAmpValue,
+		rubberModeMeta,
+		rubberAmpMeta,
 		scaleFromValue,
 		zoomScaleMin,
 		zoomScaleMax,
@@ -89,7 +92,7 @@ export default function AnimationPanel({ value, onChange }) {
 							if (preset === "move") {
 								removeKeys.push("direction", "distance");
 							} else if (preset === "zoom") {
-								removeKeys.push("zoomMode", "scaleFrom", "rubber");
+								removeKeys.push("zoomMode", "scaleFrom", "rubberMode", "rubberAmp", "rubber");
 							} else if (preset === "blur") {
 								removeKeys.push("blurFrom");
 							} else if (preset === "mask") {
@@ -190,12 +193,38 @@ export default function AnimationPanel({ value, onChange }) {
 										step={zoomScaleStep}
 									/>
 
-									<ToggleControl
+									<SelectControl
 										label={__("Rubber", "wp-inview")}
-										checked={!!rubberValue}
-										onChange={(next) => onChange({ rubber: !!next })}
-										help={__("Subtle overshoot on finish. Looks nice once. Looks messy everywhere.", "wp-inview")}
+										help={__("Adds a small overshoot at the end.", "wp-inview")}
+										value={rubberModeValue}
+										options={[
+											{ label: __("Off",     "wp-inview"), value: "off"    },
+											{ label: __("Soft",    "wp-inview"), value: "soft"   },
+											{ label: __("Medium",  "wp-inview"), value: "medium" },
+											{ label: __("Hard",    "wp-inview"), value: "hard"   },
+											{ label: __("Custom\u2026", "wp-inview"), value: "custom" },
+										]}
+										onChange={(next) => {
+											const mode = String(next || "off").trim() || "off";
+											onChange({
+												rubberMode: mode,
+												// Keep legacy bool in sync — runtime CSS + PHP both read it
+												rubber: mode !== "off",
+											});
+										}}
 									/>
+
+									{rubberModeValue === "custom" && (
+										<RangeControl
+											label={__("Rubber amplitude", "wp-inview")}
+											help={__("How strong the overshoot is. Example: 3.5% equals 0.035.", "wp-inview")}
+											value={Number.isFinite(rubberAmpValue) ? rubberAmpValue : 0.035}
+											onChange={(next) => onChange({ rubberAmp: Number(next) })}
+											min={Number(rubberAmpMeta?.min ?? 0)}
+											max={Number(rubberAmpMeta?.max ?? 0.1)}
+											step={Number(rubberAmpMeta?.step ?? 0.005)}
+										/>
+									)}
 								</>
 							)}
 

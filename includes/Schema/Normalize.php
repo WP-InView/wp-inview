@@ -174,6 +174,19 @@ trait WP_InView_Schema_Normalize {
 						}
 						break;
 
+					case 'rubberMode':
+						// Validate rubber mode
+						$allowed = ['off', 'soft', 'medium', 'hard', 'custom'];
+						if ($s !== '' && ! in_array($s, $allowed, true)) {
+							WP_InView_Debug::warn('Invalid rubberMode value rejected', [
+								'field'   => $fieldKey,
+								'value'   => $s,
+								'allowed' => $allowed,
+							]);
+							$s = $defaultStr;
+						}
+						break;
+
 					case 'cascadeMode':
 						// Validate cascade mode
 						$allowed = ['useDelay', 'fixed'];

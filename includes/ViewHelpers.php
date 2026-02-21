@@ -125,8 +125,26 @@ final class WP_InView_ViewHelpers {
 					$data['data-wp-inview-scale-from'] = (string) $val;
 				}
 
-				if (array_key_exists('rubber', $global_preset)) {
-					$data['data-wp-inview-rubber'] = self::sanitize_bool($global_preset['rubber'], false) ? '1' : '0';
+				// rubberMode (new, preferred) — off|soft|medium|hard|custom
+				if (array_key_exists('rubberMode', $global_preset)) {
+					$allowed_rubber = self::ui_allowed($fields_ui, 'rubberMode', ['off', 'soft', 'medium', 'hard', 'custom']);
+					$rubber_mode    = self::sanitize_key((string) $global_preset['rubberMode']);
+					if (in_array($rubber_mode, $allowed_rubber, true)) {
+						$data['data-wp-inview-rubber-mode'] = $rubber_mode;
+						// Sync legacy bool attr — runtime uses it for CSS class
+						$data['data-wp-inview-rubber'] = ($rubber_mode !== 'off') ? '1' : '0';
+					}
+				} elseif (array_key_exists('rubber', $global_preset)) {
+					// Legacy bool fallback
+					$rubber_bool                   = self::sanitize_bool($global_preset['rubber'], false);
+					$data['data-wp-inview-rubber']      = $rubber_bool ? '1' : '0';
+					$data['data-wp-inview-rubber-mode'] = $rubber_bool ? 'soft' : 'off';
+				}
+
+				// rubberAmp — only meaningful when rubberMode === 'custom'
+				if (array_key_exists('rubberAmp', $global_preset)) {
+					$amp = self::clamp_float($global_preset['rubberAmp'], 0, 0.1, 0.035);
+					$data['data-wp-inview-rubber-amp'] = (string) $amp;
 				}
 			}
 
@@ -204,8 +222,26 @@ final class WP_InView_ViewHelpers {
 					$data['data-wp-inview-scale-from'] = (string) $val;
 				}
 
-				if (array_key_exists('rubber', $cfg)) {
-					$data['data-wp-inview-rubber'] = self::sanitize_bool($cfg['rubber'], false) ? '1' : '0';
+				// rubberMode (new, preferred) — off|soft|medium|hard|custom
+				if (array_key_exists('rubberMode', $cfg)) {
+					$allowed_rubber = self::ui_allowed($fields_ui, 'rubberMode', ['off', 'soft', 'medium', 'hard', 'custom']);
+					$rubber_mode    = self::sanitize_key((string) $cfg['rubberMode']);
+					if (in_array($rubber_mode, $allowed_rubber, true)) {
+						$data['data-wp-inview-rubber-mode'] = $rubber_mode;
+						// Sync legacy bool attr — runtime uses it for CSS class
+						$data['data-wp-inview-rubber'] = ($rubber_mode !== 'off') ? '1' : '0';
+					}
+				} elseif (array_key_exists('rubber', $cfg)) {
+					// Legacy bool fallback
+					$rubber_bool                        = self::sanitize_bool($cfg['rubber'], false);
+					$data['data-wp-inview-rubber']      = $rubber_bool ? '1' : '0';
+					$data['data-wp-inview-rubber-mode'] = $rubber_bool ? 'soft' : 'off';
+				}
+
+				// rubberAmp — only meaningful when rubberMode === 'custom'
+				if (array_key_exists('rubberAmp', $cfg)) {
+					$amp = self::clamp_float($cfg['rubberAmp'], 0, 0.1, 0.035);
+					$data['data-wp-inview-rubber-amp'] = (string) $amp;
 				}
 			}
 

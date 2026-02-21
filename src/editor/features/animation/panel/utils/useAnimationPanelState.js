@@ -36,7 +36,34 @@ export default function useAnimationPanelState(value) {
 	const blurFromValue = Number(typeof v.blurFrom === "number" ? v.blurFrom : defaults.blurFrom);
 
 	const zoomModeValue = String(v.zoomMode ?? defaults.zoomMode ?? "in").trim() || "in";
-	const rubberValue = typeof v.rubber === "boolean" ? v.rubber : !!defaults.rubber;
+
+	// rubberMode: new select-based control (off|soft|medium|hard|custom)
+	// Falls back to legacy `rubber` bool: true → "soft", false → "off"
+	const rubberModeValue = (() => {
+		const fromBlock    = v.rubberMode;
+		const fromGlobals  = defaults.rubberMode;
+		const legacyBlock  = v.rubber;
+		const legacyGlobal = defaults.rubber;
+
+		if (typeof fromBlock === "string" && fromBlock !== "") return fromBlock;
+		if (typeof fromGlobals === "string" && fromGlobals !== "") return fromGlobals;
+		// Legacy bool → mode string
+		if (typeof legacyBlock === "boolean") return legacyBlock ? "soft" : "off";
+		if (typeof legacyGlobal === "boolean") return legacyGlobal ? "soft" : "off";
+		return "off";
+	})();
+
+	// Legacy `rubber` bool — kept for backwards compat (runtime + PHP both read it)
+	const rubberValue = rubberModeValue !== "off";
+
+	const rubberAmpValue = Number(
+		v.rubberAmp ?? defaults.rubberAmp ?? 0.035
+	);
+
+	const rubberModeMeta = getField("rubberMode", {
+		allowed: ["off", "soft", "medium", "hard", "custom"],
+	});
+	const rubberAmpMeta = getField("rubberAmp", { min: 0, max: 0.1, step: 0.005, placeholder: "0.035" });
 	const scaleFromValue = Number(typeof v.scaleFrom === "number" ? v.scaleFrom : defaults.scaleFrom);
 
 	const zoomScaleMin = zoomModeValue === "out" ? 1.01 : 0.05;
@@ -90,6 +117,10 @@ export default function useAnimationPanelState(value) {
 
 		zoomModeValue,
 		rubberValue,
+		rubberModeValue,
+		rubberAmpValue,
+		rubberModeMeta,
+		rubberAmpMeta,
 		scaleFromValue,
 		zoomScaleMin,
 		zoomScaleMax,

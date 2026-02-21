@@ -52,7 +52,9 @@ export const seedPresetMissingFromGlobals = (presetKey, cfg) => {
 	if (presetKey === "zoom") {
 		fill("zoomMode");
 		fill("scaleFrom");
-		fill("rubber");
+		fill("rubberMode");
+		fill("rubberAmp");
+		fill("rubber"); // legacy bool kept for runtime compatibility
 	}
 
 	if (presetKey === "blur") {

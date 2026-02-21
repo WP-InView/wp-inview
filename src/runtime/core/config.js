@@ -66,7 +66,13 @@ const buildBaseCfg = (preset, base, globals, el) => {
 		// zoom-only
 		zoomMode: normalizeEnum(base.zoomMode, ZOOM_MODES, "in"),
 		scaleFrom: Number.isFinite(base.scaleFrom) ? base.scaleFrom : 0.85,
-		rubber: bool(base.rubber) ?? false,
+		// rubberMode: "off"|"soft"|"medium"|"hard"|"custom"
+		// Legacy `rubber: boolean` is also supported for blocks saved before rubberMode existed
+		rubberMode: normalizeEnum(base.rubberMode, ["off", "soft", "medium", "hard", "custom"], null)
+			?? (bool(base.rubber) ? "soft" : "off"),
+		rubberAmp: Number.isFinite(Number(base.rubberAmp)) ? Number(base.rubberAmp) : 0.035,
+		// Keep legacy `rubber` flag in sync — runtime CSS uses it
+		rubber: base.rubberMode ? base.rubberMode !== "off" : bool(base.rubber) ?? false,
 
 		// cascade (children-only)
 		cascade: bool(attr(el, "cascade")) ?? false,
@@ -123,7 +129,22 @@ const applyElementOverrides = (el, cfg, globals) => {
 	}
 
 	const rubberAttr = bool(attr(el, "rubber"));
-	if (rubberAttr !== undefined) cfg.rubber = rubberAttr;
+	if (rubberAttr !== undefined) {
+		cfg.rubber = rubberAttr;
+		// Sync rubberMode for legacy rubber boolean blocks
+		if (!attr(el, "rubber-mode")) {
+			cfg.rubberMode = rubberAttr ? "soft" : "off";
+		}
+	}
+
+	const rubberModeAttr = attr(el, "rubber-mode");
+	if (rubberModeAttr) {
+		cfg.rubberMode = normalizeEnum(rubberModeAttr, ["off", "soft", "medium", "hard", "custom"], cfg.rubberMode);
+		cfg.rubber = cfg.rubberMode !== "off";
+	}
+
+	const rubberAmpAttr = num(attr(el, "rubber-amp"));
+	if (rubberAmpAttr !== undefined) cfg.rubberAmp = clamp(rubberAmpAttr, 0, 0.1);
 
 	// shared
 	const opacityFromAttr = num(attr(el, "opacity-from"));

@@ -1,5 +1,4 @@
 <?php
-// includes/Render.php
 
 declare (strict_types = 1);
 
@@ -136,14 +135,14 @@ final class WP_InView_ViewHelpers {
 					}
 				} elseif (array_key_exists('rubber', $global_preset)) {
 					// Legacy bool fallback
-					$rubber_bool                   = self::sanitize_bool($global_preset['rubber'], false);
+					$rubber_bool                        = self::sanitize_bool($global_preset['rubber'], false);
 					$data['data-wp-inview-rubber']      = $rubber_bool ? '1' : '0';
 					$data['data-wp-inview-rubber-mode'] = $rubber_bool ? 'soft' : 'off';
 				}
 
 				// rubberAmp — only meaningful when rubberMode === 'custom'
 				if (array_key_exists('rubberAmp', $global_preset)) {
-					$amp = self::clamp_float($global_preset['rubberAmp'], 0, 0.1, 0.035);
+					$amp                               = self::clamp_float($global_preset['rubberAmp'], 0, 0.1, 0.035);
 					$data['data-wp-inview-rubber-amp'] = (string) $amp;
 				}
 			}
@@ -240,7 +239,7 @@ final class WP_InView_ViewHelpers {
 
 				// rubberAmp — only meaningful when rubberMode === 'custom'
 				if (array_key_exists('rubberAmp', $cfg)) {
-					$amp = self::clamp_float($cfg['rubberAmp'], 0, 0.1, 0.035);
+					$amp                               = self::clamp_float($cfg['rubberAmp'], 0, 0.1, 0.035);
 					$data['data-wp-inview-rubber-amp'] = (string) $amp;
 				}
 			}
@@ -275,6 +274,11 @@ final class WP_InView_ViewHelpers {
 		if (! class_exists('WP_HTML_Tag_Processor')) {
 			WP_InView_Debug::warn('WP_HTML_Tag_Processor not available, cannot inject attrs');
 			return $content;
+		}
+
+		// Signal to Assets that at least one animated block exists on this page.
+		if (class_exists('WP_InView_Assets') && method_exists('WP_InView_Assets', 'mark_frontend_needed')) {
+			WP_InView_Assets::mark_frontend_needed();
 		}
 
 		$p = new WP_HTML_Tag_Processor($content);
@@ -347,9 +351,7 @@ final class WP_InView_ViewHelpers {
 		return $content;
 	}
 
-	// -------------------------
 	// Global settings helpers
-	// -------------------------
 
 	/**
 	 * Global common animation settings (without presets subtree).
@@ -382,7 +384,7 @@ final class WP_InView_ViewHelpers {
 			return [];
 		}
 
-		$s = (array) WP_InView_Settings::get(true);
+		$s = (array) WP_InView_Settings::get();
 		$a = isset($s['animation']) && is_array($s['animation']) ? $s['animation'] : [];
 		$p = isset($a['presets']) && is_array($a['presets']) ? $a['presets'] : [];
 
@@ -390,9 +392,7 @@ final class WP_InView_ViewHelpers {
 		return is_array($gp) ? $gp : [];
 	}
 
-	// -------------------------
 	// UI helpers
-	// -------------------------
 
 	/**
 	 * @param array<string,mixed> $fields_ui
@@ -454,9 +454,7 @@ final class WP_InView_ViewHelpers {
 		return ['min' => $min, 'max' => $max];
 	}
 
-	// -------------------------
 	// Small sanitizers
-	// -------------------------
 
 	private static function sanitize_key(string $s): string {
 		$s = strtolower(trim($s));
@@ -571,9 +569,7 @@ final class WP_InView_ViewHelpers {
 		return $n;
 	}
 
-	// -------------------------
 	// Apply helpers
-	// -------------------------
 
 	/**
 	 * @param array<string,string> $data

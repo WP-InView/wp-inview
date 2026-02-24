@@ -1,5 +1,4 @@
 <?php
-// includes/Plugin.php
 
 declare (strict_types = 1);
 

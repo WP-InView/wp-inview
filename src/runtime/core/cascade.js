@@ -1,4 +1,3 @@
-// src/runtime/core/cascade.js
 const clampInt = (n, min, max) => {
 	const x = Number(n);
 	if (!Number.isFinite(x)) return min;
@@ -14,14 +13,12 @@ const getChildrenBySelector = (rootEl, selector) => {
 	try {
 		return Array.from(rootEl.querySelectorAll(selector));
 	} catch (_) {
-		// Invalid selector fallback.
 		return Array.from(rootEl.children || []);
 	}
 };
 
 const resolveCascadeStep = ({ mode, baseDelay, fallbackStep }) => {
 	if (mode === "fixed") return fallbackStep;
-	// useDelay: prefer block delay when > 0, otherwise fallbackStep
 	return baseDelay > 0 ? baseDelay : fallbackStep;
 };
 
@@ -30,6 +27,12 @@ const resolveCascadeStep = ({ mode, baseDelay, fallbackStep }) => {
  *
  * Root element acts only as a configuration carrier and observer target.
  * The animation happens on selected children.
+ *
+ * Handles elements pre-marked by PHP's render_block filter — e.g. Kadence
+ * Advanced Buttons, where each child <a> is a separate WP block and arrives
+ * with wp-inview / wp-inview--inview already applied by PHP. Those children
+ * are adopted into the cascade and re-prepared by prepareElement(), which
+ * removes --inview/--ready and sets the correct stagger delay.
  *
  * Returns: Array<{ el: HTMLElement, cfg: Object }>
  */
@@ -50,14 +53,17 @@ export const prepareCascade = (rootEl, cfg) => {
 		const el = children[i];
 		if (!(el instanceof HTMLElement)) continue;
 
-		// Do not cascade into nested wp-inview targets.
-		const nearestInview = el.closest(".wp-inview");
-		if (nearestInview && nearestInview !== rootEl) continue;
+		// Never descend into a nested cascade-root — it manages its own children.
+		const nearestRoot = el.closest(".wp-inview--cascade-root");
+		if (nearestRoot && nearestRoot !== rootEl) continue;
 
-		// Avoid double-marking (should be redundant given closest check, but safe).
-		if (el.classList.contains("wp-inview")) continue;
-
+		// Add cascade marker classes. If PHP already applied wp-inview classes
+		// (e.g. Kadence singlebtn rendered as its own block), classList.add is
+		// a no-op for duplicates — safe to call unconditionally.
+		// prepareElement() will strip --inview/--ready and re-apply --ready with
+		// the cascade's own CSS vars (including the correct stagger delay).
 		el.classList.add("wp-inview", `wp-inview--preset-${cfg.preset}`, "wp-inview--cascade-item");
+
 		if (cfg.preset === "mask") {
 			el.classList.add(cfg.maskVariant === "radial" ? "wp-inview--mask-radial" : "wp-inview--mask-wipe", `wp-inview--mask-${cfg.maskDirection || "up"}`);
 		}
@@ -65,10 +71,9 @@ export const prepareCascade = (rootEl, cfg) => {
 			el.classList.add(cfg.zoomMode === "out" ? "wp-inview--zoom-out" : "wp-inview--zoom-in");
 			if (cfg.rubber) el.classList.add("wp-inview--rubber");
 		}
-		// Each child inherits the same config but gets an incremented delay.
+
 		const childCfg = { ...cfg, delay: baseDelay + i * step };
 
-		// NOTE: Do NOT call applyCssVars here if prepareElement will be called later.
 		out.push({ el, cfg: childCfg });
 	}
 

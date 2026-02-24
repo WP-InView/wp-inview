@@ -91,8 +91,6 @@
   </div>
 </div>
 
-
-
 <!-- Variant Configuration Cards -->
 <?php foreach ($available_variants as $variant_key => $variant_def):
 	$variant_data = $variants[$variant_key] ?? [];

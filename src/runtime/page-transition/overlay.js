@@ -1,4 +1,3 @@
-// src/runtime/page-transition/overlay.js
 //
 // All DOM operations that touch the overlay element:
 // creation, class management, CSS custom-property injection.

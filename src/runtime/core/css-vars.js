@@ -1,4 +1,3 @@
-// src/runtime/core/css-vars.js
 import { num } from "./dom.js";
 
 const cache = new WeakMap();
@@ -20,7 +19,41 @@ const setVar = (el, name, value, unit = "") => {
 	el.style.setProperty(name, v);
 };
 
-export const applyCssVars = (el, cfg) => {
+/**
+ * Resolves rubber amplitude for the current rubberMode.
+ *
+ * For 'custom' mode, uses cfg.rubberAmp directly.
+ * For named modes (soft / medium / hard), reads the canonical value
+ * from globals.ui.animation.fields.rubberAmp.chips — the single source
+ * of truth defined in Schema/UI.php — so no values are hardcoded here.
+ *
+ * Falls back to cfg.rubberAmp (from global preset default) if the chip
+ * is not found, which itself falls back to the Schema registry default (0.035).
+ *
+ * @param {object} cfg
+ * @param {object} globals  window.WP_INVIEW_GLOBALS
+ * @returns {number}
+ */
+const resolveRubberAmp = (cfg, globals) => {
+	if (cfg.rubberMode === "custom") {
+		return Number.isFinite(cfg.rubberAmp) ? cfg.rubberAmp : 0.035;
+	}
+
+	// Named modes: read from UI schema chips (Schema/UI.php → rubberAmp.chips).
+	// chip.label is lowercase ('soft' | 'medium' | 'hard'), chip.value is a string float.
+	const chips = globals?.ui?.animation?.fields?.rubberAmp?.chips ?? [];
+	const chip = chips.find((c) => typeof c.label === "string" && c.label.toLowerCase() === cfg.rubberMode);
+
+	if (chip !== undefined) {
+		const parsed = Number(chip.value);
+		if (Number.isFinite(parsed)) return parsed;
+	}
+
+	// Last-resort fallback: whatever the global preset says (already defaulted to 0.035 in config.js).
+	return Number.isFinite(cfg.rubberAmp) ? cfg.rubberAmp : 0.035;
+};
+
+export const applyCssVars = (el, cfg, globals) => {
 	if (!el || !cfg) return;
 
 	setVar(el, "--wp-inview-opacity-from", num(cfg.opacityFrom));
@@ -33,10 +66,19 @@ export const applyCssVars = (el, cfg) => {
 	setVar(el, "--wp-inview-y", num(cfg.y), "px");
 	setVar(el, "--wp-inview-scale-from", num(cfg.scale));
 
-	// blur preset and future numeric effects
+	// blur preset
 	setVar(el, "--wp-inview-blur-from", num(cfg.blurFrom), "px");
 
-	// mask reveal future
+	// mask reveal
 	setVar(el, "--wp-inview-mask-feather", num(cfg.maskFeather), "px");
 	setVar(el, "--wp-inview-mask-inset", num(cfg.maskInset), "%");
+
+	// rubber — zoom preset only.
+	// Computes --wp-inview-zoom-overshoot from rubberAmp so _zoom.scss
+	// keyframe actually reflects the user-chosen amplitude.
+	if (cfg.preset === "zoom" && cfg.rubberMode && cfg.rubberMode !== "off") {
+		const amp = resolveRubberAmp(cfg, globals);
+		const overshoot = cfg.zoomMode === "out" ? 1 - amp : 1 + amp;
+		setVar(el, "--wp-inview-zoom-overshoot", overshoot);
+	}
 };

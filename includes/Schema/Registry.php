@@ -1,5 +1,4 @@
 <?php
-// includes/Schema/Registry.php
 
 declare (strict_types = 1);
 

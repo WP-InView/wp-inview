@@ -1,5 +1,4 @@
 <?php
-// includes/Admin/Tabs/Settings.php
 
 declare (strict_types = 1);
 
@@ -30,7 +29,7 @@ final class WP_InView_Admin_Tab_Settings {
 
 	private static function notice_missing_view(): void {
 		echo '<div class="notice notice-error"><p>';
-		echo esc_html('Settings tab view file is missing. Check plugin deployment.');
+		echo esc_html__('Settings tab view file is missing. Check plugin deployment.', 'wp-inview');
 		echo '</p></div>';
 	}
 

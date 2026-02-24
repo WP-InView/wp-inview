@@ -1,4 +1,3 @@
-// src/runtime/page-transition/constants.js
 
 export const STORAGE_KEY = "wp_inview_page_transition_v1";
 export const OVERLAY_ID = "wp-inview-pt-overlay";

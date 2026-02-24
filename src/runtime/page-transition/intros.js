@@ -1,4 +1,3 @@
-// src/runtime/page-transition/intros.js
 //
 // Per-variant intro sequences: run on the incoming page after navigation.
 // Each function receives a fully-sanitized `state` object (from parseSafeState)

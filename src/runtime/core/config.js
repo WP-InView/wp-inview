@@ -1,4 +1,3 @@
-// src/runtime/core/config.js
 import { attr, num, bool, clamp } from "./dom.js";
 import { getGlobalPreset as _getGlobalPreset } from "../utils/getPreset.js";
 import { normalizePresetKey, normalizeEnum, normalizeString } from "../utils/normalize.js";
@@ -6,12 +5,8 @@ import { normalizePresetKey, normalizeEnum, normalizeString } from "../utils/nor
 const DIRECTIONS = ["up", "down", "left", "right"];
 const ZOOM_MODES = ["in", "out"];
 const MASK_DIRECTIONS = ["up", "down", "left", "right", "horizontal", "vertical"];
-// -----------------------------
 // Compat + UI helpers
-// -----------------------------
 const getGlobalPresetCompat = (presetKey, globals) => {
-	// Compatible with both signatures:
-	// getGlobalPreset(presetKey, globals) or getGlobalPreset(presetKey)
 	try {
 		if (typeof _getGlobalPreset === "function") {
 			return _getGlobalPreset.length >= 2 ? _getGlobalPreset(presetKey, globals) : _getGlobalPreset(presetKey);
@@ -33,9 +28,7 @@ const clampByUi = (globals, key, value, fallbackMin, fallbackMax) => {
 	return clamp(value, min, max);
 };
 
-// -----------------------------
 // Base config (from globals preset)
-// -----------------------------
 const buildBaseCfg = (preset, base, globals, el) => {
 	return {
 		preset,
@@ -66,12 +59,9 @@ const buildBaseCfg = (preset, base, globals, el) => {
 		// zoom-only
 		zoomMode: normalizeEnum(base.zoomMode, ZOOM_MODES, "in"),
 		scaleFrom: Number.isFinite(base.scaleFrom) ? base.scaleFrom : 0.85,
-		// rubberMode: "off"|"soft"|"medium"|"hard"|"custom"
-		// Legacy `rubber: boolean` is also supported for blocks saved before rubberMode existed
 		rubberMode: normalizeEnum(base.rubberMode, ["off", "soft", "medium", "hard", "custom"], null)
 			?? (bool(base.rubber) ? "soft" : "off"),
 		rubberAmp: Number.isFinite(Number(base.rubberAmp)) ? Number(base.rubberAmp) : 0.035,
-		// Keep legacy `rubber` flag in sync — runtime CSS uses it
 		rubber: base.rubberMode ? base.rubberMode !== "off" : bool(base.rubber) ?? false,
 
 		// cascade (children-only)
@@ -88,9 +78,7 @@ const buildBaseCfg = (preset, base, globals, el) => {
 	};
 };
 
-// -----------------------------
 // Element-level overrides (attributes)
-// -----------------------------
 const applyElementOverrides = (el, cfg, globals) => {
 	// move
 	const directionAttr = attr(el, "direction");
@@ -169,10 +157,7 @@ const applyElementOverrides = (el, cfg, globals) => {
 	if (rootMarginAttr && rootMarginAttr.trim()) cfg.rootMargin = rootMarginAttr.trim();
 };
 
-// -----------------------------
 // Derived / resolved values per preset
-// (tu dodasz kolejny efekt jako kolejny handler)
-// -----------------------------
 const presetResolvers = {
 	move: (cfg) => {
 		cfg.x = 0;
@@ -189,7 +174,6 @@ const presetResolvers = {
 		cfg.y = 0;
 		cfg.scale = Number.isFinite(cfg.scaleFrom) ? cfg.scaleFrom : cfg.zoomMode === "out" ? 1.15 : 0.85;
 	},
-	// fade: no derived fields needed (keep defaults x/y/scale)
 	fade: (cfg) => {
 		cfg.x = 0;
 		cfg.y = 0;
@@ -210,14 +194,11 @@ const resolveDerived = (cfg) => {
 	cfg.scale = 1;
 };
 
-// -----------------------------
 // Public API
-// -----------------------------
 export const resolveElementConfig = (el, globals) => {
 	const preset = normalizePresetKey(attr(el, "preset"));
 	const base = getGlobalPresetCompat(preset, globals);
 
-	// If preset is unknown or globals are missing, treat as not configured.
 	if (!base || typeof base !== "object") return null;
 
 	const cfg = buildBaseCfg(preset, base, globals, el);

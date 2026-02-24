@@ -1,4 +1,3 @@
-// src/editor/ui/panels/animation/useAnimationPanelState.js
 
 import { useEffect, useMemo, useState } from "@wordpress/element";
 import { isObj, getAnimationUI, pickMeta, findEasingKeyFromValue, findTriggerKeyFromValue } from "./helpers";

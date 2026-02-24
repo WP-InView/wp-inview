@@ -1,4 +1,3 @@
-// src/runtime/page-transition/index.js
 //
 // Public entry point for the page-transition module.
 export { PageTransitionEngine } from "./engine.js";

@@ -11,7 +11,7 @@
 	/** @var string $current_tab */
 	/** @var string $menu_slug */
 
-	$logo = WP_InView_Helpers::url('assets/img/inview_logo.png');
+	$logo = WP_InView_Helpers::url('assets/img/inview_logo.svg');
 
 ?>
 <div class="wrap">

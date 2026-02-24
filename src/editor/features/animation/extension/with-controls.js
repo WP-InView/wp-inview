@@ -5,10 +5,8 @@ import { createPortal } from "react-dom";
 import { ToolbarGroup, ToolbarButton, PanelBody } from "@wordpress/components";
 import { __ } from "@wordpress/i18n";
 import AnimationPanel from "../panel/AnimationPanel";
-
-// ─────────────────────────────────────────────────────────────────────────────
+import iconUrl from "../../../../../assets/img/icon.svg";
 // Config
-// ─────────────────────────────────────────────────────────────────────────────
 
 const STORAGE_KEY = "wp-inview-panel-state";
 const PANEL_MIN_WIDTH = 260;
@@ -26,7 +24,6 @@ function getPanelMode() {
 
 function getShowListViewBadges() {
 	try {
-		// Default true — badges are on unless explicitly disabled in Settings.
 		const val = window.WP_INVIEW_GLOBALS?.ui?.showListViewBadges;
 		return val !== false;
 	} catch (_) {
@@ -71,16 +68,33 @@ function saveState(state) {
 	} catch (_) {}
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Icons
-// ─────────────────────────────────────────────────────────────────────────────
 
-const InViewIcon = () => (
-	<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-		<circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth="1.5" />
-		<path d="M7 10.5L10 7l3 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-		<line x1="10" y1="7" x2="10" y2="13.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-	</svg>
+const InViewIcon = ({ enabled = false }) => (
+	<span
+		style={{
+			display: "inline-flex",
+			alignItems: "center",
+			justifyContent: "center",
+			width: 36,
+			height: 36,
+			borderRadius: "50%",
+			background: enabled ? "#D7F0E1" : "transparent",
+			transition: "background 0.2s ease",
+		}}
+	>
+		<img
+			src={iconUrl}
+			width="20"
+			height="20"
+			alt=""
+			aria-hidden="true"
+			style={{
+				transition: "transform 0.2s ease",
+				transform: enabled && "scale(0.85)",
+			}}
+		/>
+	</span>
 );
 
 const GripIcon = () => (
@@ -101,11 +115,9 @@ const CloseIcon = () => (
 	</svg>
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
 // PRESET_LABEL — translated preset names used in header badge and canvas badge.
 // Defined as a function so __() is called after wp.i18n is loaded (not at
 // module parse time, which can precede script l10n injection in some setups).
-// ─────────────────────────────────────────────────────────────────────────────
 
 function getPresetLabel(preset) {
 	const MAP = {
@@ -118,9 +130,7 @@ function getPresetLabel(preset) {
 	return MAP[preset] ?? preset;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Mini toggle in the float header
-// ─────────────────────────────────────────────────────────────────────────────
 
 function HeaderToggle({ checked, onChange }) {
 	return (
@@ -141,9 +151,7 @@ function HeaderToggle({ checked, onChange }) {
 	);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // FloatingPanel
-// ─────────────────────────────────────────────────────────────────────────────
 
 function FloatingPanel({ blockName, value, onChange, onClose, enabled, preset }) {
 	const [state, setState] = useState(() => loadState());
@@ -300,14 +308,11 @@ function FloatingPanel({ blockName, value, onChange, onClose, enabled, preset })
 	return createPortal(panel, document.body);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // SidebarPanel
-// ─────────────────────────────────────────────────────────────────────────────
 // NOTE: InspectorControls is used intentionally here. The sidebar mode is an
 // opt-in alternative to the floating popup (controlled via
 // WP_INVIEW_GLOBALS.ui.editorPanelMode). If Kadence or another builder causes
 // re-mount issues, users should switch to popup mode via plugin settings.
-// ─────────────────────────────────────────────────────────────────────────────
 
 function SidebarPanel({ blockName, value, onChange, enabled, preset }) {
 	const presetLabel = getPresetLabel(preset);
@@ -324,9 +329,7 @@ function SidebarPanel({ blockName, value, onChange, enabled, preset }) {
 	);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // HOC
-// ─────────────────────────────────────────────────────────────────────────────
 
 const withControls = createHigherOrderComponent((BlockEdit) => {
 	return (props) => {
@@ -411,7 +414,7 @@ const withControls = createHigherOrderComponent((BlockEdit) => {
 				{mode === "popup" && isSelected && (
 					<BlockControls group="other">
 						<ToolbarGroup>
-							<ToolbarButton label={__("WP InView — animation settings", "wp-inview")} showTooltip isActive={isOpen || enabled} className={"wp-inview-toolbar-btn" + (enabled ? " is-on" : "")} icon={<InViewIcon />} onClick={() => setIsOpen((v) => !v)} />
+							<ToolbarButton label={__("WP InView — animation settings", "wp-inview")} showTooltip isActive={isOpen || enabled} className={"wp-inview-toolbar-btn" + (enabled ? " is-on" : "")} icon={<InViewIcon enabled={enabled} />} onClick={() => setIsOpen((v) => !v)} />
 						</ToolbarGroup>
 					</BlockControls>
 				)}

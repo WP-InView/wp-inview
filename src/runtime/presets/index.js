@@ -1,4 +1,3 @@
-// src/runtime/presets/index.js
 
 const MOVE_PRESET = "move";
 const FADE_PRESET = "fade";

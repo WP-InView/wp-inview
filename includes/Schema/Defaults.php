@@ -1,5 +1,4 @@
 <?php
-// includes/Schema/Defaults.php
 
 declare (strict_types = 1);
 

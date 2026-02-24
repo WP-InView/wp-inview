@@ -1,8 +1,7 @@
-// src/runtime/index.js
 import { SELECTOR, isBlockedContext, prefersReducedMotion } from "./core/constants.js";
 import { getAnimElements } from "./core/dom.js";
 import { resolveElementConfig } from "./core/config.js";
-import { prepareElement } from "./core/states.js";
+import { prepareElementWrite } from "./core/states.js";
 import { initObservers } from "./core/observer.js";
 import { prepareCascade } from "./core/cascade.js";
 import { registerPresets } from "./presets/index.js";
@@ -30,7 +29,6 @@ import { initPageTransitions } from "./page-transition/index.js";
 		console.warn(`[WP InView] ${msg}`, meta || {});
 	};
 
-	// Preset registry needs normalized globals
 	registerPresets(globals);
 
 	if (!globals.animation?.presets) {
@@ -41,30 +39,28 @@ import { initPageTransitions } from "./page-transition/index.js";
 		});
 	}
 
-	// Select all targets (including nested)
 	const elements = getAnimElements(SELECTOR);
 	const items = [];
 
+	// Phase 1 — all writes: CSS vars, class additions, no reads.
+	// Replaces per-element prepareElement() which had offsetHeight inside.
 	for (const el of elements) {
 		const cfg = resolveElementConfig(el, globals);
 		if (!cfg) continue;
 
-		// Base marker (CSS reads vars from this)
 		el.classList.add("wp-inview");
 
 		if (cfg.cascade === true) {
-			// Children-only cascade: root is NOT animated and must NOT carry preset styles
 			el.classList.add("wp-inview--cascade-root");
 
 			const childItems = prepareCascade(el, cfg);
 			for (const item of childItems) {
-				prepareElement(item.el, item.cfg);
+				prepareElementWrite(item.el, item.cfg, globals);
 				items.push(item);
 			}
 			continue;
 		}
 
-		// Normal mode: element animates itself
 		el.classList.add(`wp-inview--preset-${cfg.preset}`);
 
 		if (cfg.preset === "zoom") {
@@ -72,15 +68,21 @@ import { initPageTransitions } from "./page-transition/index.js";
 			if (cfg.rubber === true) el.classList.add("wp-inview--rubber");
 		}
 		if (cfg.preset === "mask") {
-			// Do not fallback here, only add if value exists
 			if (cfg.maskVariant) el.classList.add(`wp-inview--mask-${cfg.maskVariant}`);
 			if (cfg.maskDirection) el.classList.add(`wp-inview--mask-${cfg.maskDirection}`);
-			// Optional helpers if you want variant specific flags later
-			// el.classList.add(cfg.maskVariant === "radial" ? "wp-inview--mask-radial" : "wp-inview--mask-wipe");
 		}
 
-		prepareElement(el, cfg);
+		prepareElementWrite(el, cfg, globals);
 		items.push({ el, cfg });
+	}
+
+	// Phase 2 — one single forced reflow for the whole batch, then --ready on all.
+	// This replaces N individual offsetHeight calls (layout thrashing).
+	if (items.length > 0) {
+		void document.body.offsetHeight;
+		for (const item of items) {
+			item.el.classList.add("wp-inview--ready");
+		}
 	}
 
 	requestAnimationFrame(() => {

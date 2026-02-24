@@ -1,5 +1,4 @@
 <?php
-// includes/Admin/Views/tabs/animation/partials/tab-header.php
 
 declare (strict_types = 1);
 

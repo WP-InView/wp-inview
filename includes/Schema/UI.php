@@ -1,5 +1,4 @@
 <?php
-// includes/Schema/UI.php
 
 declare (strict_types = 1);
 

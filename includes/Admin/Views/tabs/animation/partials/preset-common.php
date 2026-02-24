@@ -82,7 +82,6 @@ $render_label_help = static function (string $label, string $help): void {?>
 	$easing_val = ($easing !== '') ? $easing : (string) ($ea_ui['placeholder'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)');
 ?>
 
-
 <!-- Duration + Delay -->
 
 <div class="wp-inview-field">

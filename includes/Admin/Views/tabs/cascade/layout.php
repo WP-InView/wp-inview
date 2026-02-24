@@ -43,7 +43,6 @@
 	$step_help      = (string) ($ui_step['help'] ?? '');
 ?>
 
-
 <div class="wp-inview-card-wrap">
 
   <div class="wp-inview-card__head">

@@ -1,5 +1,4 @@
 <?php
-// includes/Debug.php
 
 declare (strict_types = 1);
 

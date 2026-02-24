@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: WP InView
- * Description: Lightweight animation plugin that adds modern scroll and page transition effects to WordPress blocks. Configure animations directly from the block sidebar, with precise control over triggers, timing, easing and global presets.
- * Version: 0.7.0
+ * Description: Lightweight animation plugin that adds modern scroll and page transition effects to WordPress blocks. Configure animations directly from the block sidebar, with precise control over triggers, timing, easing and global settings.
+ * Version: 0.9.0
  * Author: Dev Factory
  * Text Domain: wp-inview
  * Requires at least: 6.0
@@ -24,7 +24,7 @@ add_filter('plugin_action_links_wp-inview/wp-inview.php', function (array $links
 	$url = admin_url('options-general.php?page=wp-inview');
 	array_unshift(
 		$links,
-		sprintf('<a href="%s">%s</a>', esc_url($url), esc_html__('Ustawienia', 'wp-inview'))
+		sprintf('<a href="%s">%s</a>', esc_url($url), esc_html__('Settings', 'wp-inview'))
 	);
 	return $links;
 });
@@ -42,7 +42,7 @@ add_filter('plugin_row_meta', function (array $links, string $file): array {
 	$links[] = sprintf(
 		'<a href="%s" target="_blank" rel="noopener">%s</a>',
 		esc_url($docs_url),
-		esc_html__('Zobacz szczegóły', 'wp-inview')
+		esc_html__('View details', 'wp-inview')
 	);
 
 	return $links;
@@ -91,7 +91,7 @@ if (version_compare($cur_wp, WP_INVIEW_MIN_WP, '<')) {
  * Keep aliases for backward-compatibility with current codebase.
  */
 if (! defined('WP_INVIEW_VERSION')) {
-	define('WP_INVIEW_VERSION', '0.7.0');
+	define('WP_INVIEW_VERSION', '0.9.0');
 }
 
 if (! defined('WP_INVIEW_FILE')) {
@@ -114,13 +114,13 @@ if (! defined('WP_INVIEW_BASENAME')) {
  * Legacy aliases used across the codebase.
  * Do not remove until all references are migrated.
  */
-if (! defined('WP_INVIEW_PATH')) {
-	define('WP_INVIEW_PATH', WP_INVIEW_DIR);
-}
+//if (! defined('WP_INVIEW_PATH')) {
+//	define('WP_INVIEW_PATH', WP_INVIEW_DIR);
+//}
 
-if (! defined('WP_INVIEW_BASE_URL')) {
-	define('WP_INVIEW_BASE_URL', WP_INVIEW_URL);
-}
+//if (! defined('WP_INVIEW_BASE_URL')) {
+//	define('WP_INVIEW_BASE_URL', WP_INVIEW_URL);
+//}
 
 $core_files = [
 	'includes/Plugin.php',

@@ -1,4 +1,3 @@
-// src/runtime/page-transition/engine.js
 //
 // PageTransitionEngine: orchestrates outro (outgoing page) and intro (incoming
 // page) sequences, handles link interception and history/bfcache events.
@@ -35,7 +34,7 @@ export class PageTransitionEngine {
 		const key = sanitizeVariant(this.config.activeVariant || "fade");
 		const config = (this.config.variants || {})[key];
 		if (!config) {
-			console.warn(`[WP InView PT] Unknown variant: ${key}, falling back to fade`);
+
 		}
 		return config ? { key, config } : { key: "fade", config: { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)", overlayColor: "#ffffff", overlayOpacity: 1 } };
 	}

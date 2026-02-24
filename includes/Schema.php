@@ -1,5 +1,4 @@
 <?php
-// includes/Schema.php
 
 declare (strict_types = 1);
 
@@ -33,7 +32,7 @@ foreach ($__wp_inview_schema_files as $__file) {
 			add_action('admin_notices', function () use ($__file) {
 				$filename = basename($__file);
 				echo '<div class="notice notice-error"><p>';
-				echo '<strong>WP InView Error:</strong> ';
+				echo '<strong>' . esc_html__('WP InView Error', 'wp-inview') . ':</strong> ';
 				echo sprintf(
 					esc_html__('Critical plugin file missing: %s. Please reinstall the plugin.', 'wp-inview'),
 					esc_html($filename)

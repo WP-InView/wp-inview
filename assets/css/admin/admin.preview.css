@@ -1,4 +1,3 @@
-/* assets/css/admin/admin.preview.css */
 
 .wp-inview-preview {
 	margin-top: 12px;
@@ -68,7 +67,6 @@
 	}
 }
 
-/* Rubber option for zoom preview */
 .wp-inview-preview__item[data-wp-inview-preview-rubber="1"].wp-inview--preview-in {
 	animation: wp-inview-admin-preview-rubber var(--wp-inview-duration) var(--wp-inview-easing) both;
 	animation-delay: var(--wp-inview-delay);
@@ -89,7 +87,6 @@
 	}
 }
 
-/* Mask preview using clip-path, independent from frontend runtime */
 .wp-inview-preview__item[data-wp-inview-preview-preset="mask"] {
 	filter: none;
 }
@@ -106,7 +103,6 @@
 	transform: none;
 }
 
-/* When animating in, reveal */
 .wp-inview-preview__item[data-wp-inview-preview-preset="mask"].wp-inview--preview-in::before {
 	animation: wp-inview-admin-mask-reveal var(--wp-inview-duration) var(--wp-inview-easing) both;
 	animation-delay: var(--wp-inview-delay);
@@ -123,7 +119,6 @@
 	}
 }
 
-/* Direction mapping for mask via attributes */
 .wp-inview-preview__item[data-wp-inview-mask-direction="down"].wp-inview--preview-in::before {
 	animation-name: wp-inview-admin-mask-reveal-down;
 }
@@ -166,7 +161,6 @@
 	}
 }
 
-/* horizontal and vertical as aliases */
 .wp-inview-preview__item[data-wp-inview-mask-direction="horizontal"].wp-inview--preview-in::before {
 	animation-name: wp-inview-admin-mask-reveal-left;
 }

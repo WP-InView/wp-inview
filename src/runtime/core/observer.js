@@ -1,18 +1,10 @@
-// src/runtime/core/observer.js
 
 import { enterView, leaveView } from "./states.js";
 import { validateRootMargin } from "../utils/validators.js";
 
-/**
- * Initialize IntersectionObservers for items.
- * Groups items by (threshold + rootMargin) so we don't create one observer per element.
- *
- * items: Array<{ el: HTMLElement, cfg: { threshold: number, rootMargin: string, ... } }>
- */
 export const initObservers = (items) => {
 	if (!items || !items.length) return;
 
-	// Group by observer options to minimize observer instances.
 	const groups = new Map();
 
 	for (const item of items) {
@@ -24,7 +16,6 @@ export const initObservers = (items) => {
 
 		let group = groups.get(key);
 		if (!group) {
-			// Use group.cfg as a fallback (should match all items in the group)
 			group = {
 				cfg: { threshold: thr, rootMargin: rm },
 				items: [],
@@ -51,7 +42,6 @@ export const initObservers = (items) => {
 				for (const entry of entries) {
 					const el = entry.target;
 
-					// O(1) lookup (fallback to group cfg if missing)
 					const c = group.byEl.get(el) || cfg;
 
 					if (entry.isIntersecting) enterView(el, c, observer);

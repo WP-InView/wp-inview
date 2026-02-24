@@ -1,4 +1,3 @@
-// src/runtime/core/states.js
 import { CLASS_READY, CLASS_INVIEW } from "./constants.js";
 import { applyCssVars } from "./css-vars.js";
 
@@ -10,19 +9,31 @@ const forceReflow = (el) => {
 	void el.offsetHeight;
 };
 
-export const prepareElement = (el, cfg) => {
+/**
+ * @param {Element} el
+ * @param {object}  cfg
+ * @param {object}  [globals]  window.WP_INVIEW_GLOBALS — forwarded to applyCssVars
+ *                             for Schema-driven rubber amplitude resolution.
+ */
+export const prepareElementWrite = (el, cfg, globals) => {
 	if (!el) return;
 
-	applyCssVars(el, cfg);
+	applyCssVars(el, cfg, globals);
+	el.classList.remove(CLASS_INVIEW, CLASS_READY);
+};
 
-	// Reset state
-	el.classList.remove(CLASS_INVIEW);
-	el.classList.remove(CLASS_READY);
+/**
+ *
+ * @param {Element} el
+ * @param {object}  cfg
+ * @param {object}  [globals]  window.WP_INVIEW_GLOBALS — forwarded to applyCssVars.
+ */
+export const prepareElement = (el, cfg, globals) => {
+	if (!el) return;
 
-	// Reflow ensures the browser commits the "not-ready" state before we add READY back.
+	applyCssVars(el, cfg, globals);
+	el.classList.remove(CLASS_INVIEW, CLASS_READY);
 	forceReflow(el);
-
-	// Mark as ready (CSS can apply initial transform/opacity based on vars)
 	el.classList.add(CLASS_READY);
 };
 

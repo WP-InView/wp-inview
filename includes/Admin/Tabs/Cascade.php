@@ -1,5 +1,4 @@
 <?php
-// includes/Admin/Tabs/Cascade.php
 
 declare (strict_types = 1);
 

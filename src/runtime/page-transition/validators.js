@@ -1,4 +1,3 @@
-// src/runtime/page-transition/validators.js
 //
 // Sanitization helpers for values that pass through untrusted boundaries:
 // sessionStorage payloads and HTML element attributes read at runtime.

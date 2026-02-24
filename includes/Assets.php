@@ -1,5 +1,4 @@
 <?php
-// includes/Assets.php
 
 declare (strict_types = 1);
 
@@ -27,12 +26,31 @@ final class WP_InView_Assets {
 		// 'de' => 'wp-inview-de_DE-index.json',  // <- tutaj dokładasz kolejne języki
 	];
 
+	/**
+	 * Whether any animated block has been rendered on this request.
+	 * Set by ViewHelpers::inject_animation() via mark_frontend_needed().
+	 */
+	private static bool $frontend_needed = false;
+
 	public static function register(): void {
 		add_action('enqueue_block_editor_assets', [self::class, 'enqueue_editor']);
-		add_action('wp_enqueue_scripts', [self::class, 'enqueue_frontend']);
+
+		// Register assets early (no HTTP request yet), enqueue only when needed.
+		add_action('wp_enqueue_scripts', [self::class, 'register_frontend'], 1);
+
+		// After all render_block filters have run, enqueue if anything was marked.
+		add_action('wp_footer', [self::class, 'enqueue_frontend_if_needed'], 1);
 
 		add_action('wp_head', [self::class, 'output_page_transition_bootstrap'], 0);
 		add_action('wp_body_open', [self::class, 'output_page_transition_bootstrap'], 0);
+	}
+
+	/**
+	 * Called by ViewHelpers::inject_animation() the first time it injects attrs
+	 * into a block. Causes assets to be enqueued in wp_footer.
+	 */
+	public static function mark_frontend_needed(): void {
+		self::$frontend_needed = true;
 	}
 
 	private static function read_inline_asset(string $path, string $type): string {
@@ -131,11 +149,6 @@ final class WP_InView_Assets {
 			true
 		);
 
-		// Tłumaczenia JS dla edytora Gutenberg.
-		// Nie używamy wp_set_script_translations() bo szuka pliku według hasha MD5
-		// ścieżki skryptu (zależnego od URL serwera), którego nie można hardkodować.
-		// Zamiast tego ładujemy plik JSON bezpośrednio i wstrzykujemy przez
-		// wp_add_inline_script() w identycznym formacie jak robi to WP.
 		self::inject_js_translations('wp-inview-editor', 'wp-inview');
 
 		$editor_css_path = WP_INVIEW_DIR . 'build/editor.css';
@@ -163,29 +176,15 @@ final class WP_InView_Assets {
 	}
 
 	/**
-	 * Ładuje plik JSON z tłumaczeniami JS i wstrzykuje go przez wp_add_inline_script()
-	 * w formacie identycznym z tym który generuje wp_set_script_translations().
-	 *
-	 * Wybór pliku JSON:
-	 *  1. Jeśli ui.language jest ustawiony na konkretny język → użyj jego pliku.
-	 *  2. Jeśli ui.language = 'auto' → użyj pliku odpowiadającego locale WP (get_locale()).
-	 *  3. Jeśli plik nie istnieje lub język to 'en' → nie wstrzykuj nic (fallback = angielski z kodu JS).
-	 *
-	 * Format inline script jest identyczny z tym generowanym przez WP:
-	 *   ( function( domain, translations ) {
-	 *       var localeData = translations.locale_data[ domain ] || translations.locale_data.messages;
-	 *       localeData[ "" ].domain = domain;
-	 *       wp.i18n.setLocaleData( localeData, domain );
-	 *   } )( "wp-inview", {...} );
-	 *
-	 * @param string $script_handle Handle zarejestrowanego skryptu.
-	 * @param string $domain        Text domain.
+
+	 * @param string $script_handle
+	 * @param string $domain
 	 */
 	private static function inject_js_translations(string $script_handle, string $domain): void {
 		$lang_file = self::resolve_js_translation_file();
 
 		if ($lang_file === null) {
-			// Angielski lub brak pliku — edytor używa oryginalnych stringów z kodu JS.
+
 			return;
 		}
 
@@ -200,15 +199,12 @@ final class WP_InView_Assets {
 			return;
 		}
 
-		// Walidacja: sprawdź czy JSON jest poprawny i ma wymaganą strukturę.
 		$data = json_decode($json, true);
 		if (! is_array($data) || ! isset($data['locale_data'])) {
 			WP_InView_Debug::warn('Invalid JS translation file structure', ['path' => $lang_file]);
 			return;
 		}
 
-		// Format zgodny z tym który generuje WP w load_script_translations().
-		// @see wp-includes/l10n.php load_script_translations()
 		$script = sprintf(
 			'( function( domain, translations ) {
 				var localeData = translations.locale_data[ domain ] || translations.locale_data.messages;
@@ -223,8 +219,6 @@ final class WP_InView_Assets {
 	}
 
 	/**
-	 * Zwraca pełną ścieżkę do pliku JSON z tłumaczeniami JS,
-	 * lub null jeśli tłumaczenie nie jest potrzebne (angielski / brak pliku).
 	 *
 	 * @return string|null
 	 */
@@ -232,30 +226,23 @@ final class WP_InView_Assets {
 		$raw  = get_option('wp_inview_settings', []);
 		$lang = is_array($raw) ? (string) ($raw['ui']['language'] ?? 'auto') : 'auto';
 
-		// Angielski = brak tłumaczenia (język bazowy JS).
 		if ($lang === 'en') {
 			return null;
 		}
 
-		// Konkretny język wybrany w ustawieniach pluginu.
 		if ($lang !== 'auto' && isset(self::JS_TRANSLATION_FILES[$lang])) {
 			return WP_INVIEW_DIR . 'languages/' . self::JS_TRANSLATION_FILES[$lang];
 		}
 
-		// Auto — mapuj locale WP na plik JSON.
-		// get_locale() zwraca np. 'pl_PL', 'de_DE', 'en_US'.
 		if ($lang === 'auto') {
 			$locale = get_locale();
 
-			// Angielski = brak pliku.
 			if (strpos($locale, 'en_') === 0) {
 				return null;
 			}
 
-			// Mapowanie locale → kod języka → plik JSON.
 			$locale_to_lang = [
 				'pl_PL' => 'pl',
-				// 'de_DE' => 'de',  // <- tutaj dokładasz kolejne
 			];
 
 			$mapped_lang = $locale_to_lang[$locale] ?? null;
@@ -264,17 +251,35 @@ final class WP_InView_Assets {
 			}
 		}
 
-		// Brak pasującego pliku — fallback na angielski.
 		return null;
 	}
 
-	public static function enqueue_frontend(): void {
+	/**
+	 * Registers (but does NOT enqueue) frontend assets.
+	 * Runs at priority 1 on wp_enqueue_scripts so assets are ready for
+	 * wp_enqueue_style/script calls later in wp_footer.
+	 *
+	 * Also marks frontend as needed when Page Transition is active, because
+	 * PT styles live in style.css and must load even on pages without animated
+	 * blocks.
+	 */
+	public static function register_frontend(): void {
+		// Page Transition styles are bundled in style.css. If PT is enabled,
+		// mark frontend needed now — before any block has rendered.
+		$settings   = class_exists('WP_InView_Settings') ? (array) WP_InView_Settings::get() : [];
+		$pt         = isset($settings['pageTransition']) && is_array($settings['pageTransition']) ? $settings['pageTransition'] : [];
+		$pt_enabled = (bool) ($pt['enabled'] ?? false);
+
+		if ($pt_enabled) {
+			self::$frontend_needed = true;
+		}
+
 		$style_path = WP_INVIEW_DIR . 'build/style.css';
 		if (file_exists($style_path)) {
 			$mtime   = filemtime($style_path);
 			$css_ver = $mtime !== false ? (string) $mtime : (string) WP_INVIEW_VERSION;
 
-			wp_enqueue_style(
+			wp_register_style(
 				'wp-inview',
 				trailingslashit(WP_INVIEW_URL) . 'build/style.css',
 				[],
@@ -289,21 +294,38 @@ final class WP_InView_Assets {
 			$mtime  = filemtime($runtime_path);
 			$js_ver = $mtime !== false ? (string) $mtime : (string) WP_INVIEW_VERSION;
 
-			wp_enqueue_script(
+			wp_register_script(
 				'wp-inview-runtime',
 				trailingslashit(WP_INVIEW_URL) . 'build/runtime.js',
 				[],
 				$js_ver,
 				true
 			);
+		} else {
+			WP_InView_Debug::warn('Missing runtime script', ['path' => $runtime_path]);
+		}
+	}
 
+	/**
+	 * Enqueues frontend assets only when at least one animated block was
+	 * rendered. Hooked on wp_footer priority 1, after all render_block calls.
+	 */
+	public static function enqueue_frontend_if_needed(): void {
+		if (! self::$frontend_needed) {
+			return;
+		}
+
+		wp_enqueue_style('wp-inview');
+
+		if (wp_script_is('wp-inview-runtime', 'registered')) {
+			wp_enqueue_script('wp-inview-runtime');
+
+			// Globals must be added after enqueue (before output).
 			wp_add_inline_script(
 				'wp-inview-runtime',
 				'window.WP_INVIEW_GLOBALS=' . wp_json_encode(self::get_globals()) . ';',
 				'before'
 			);
-		} else {
-			WP_InView_Debug::warn('Missing runtime script', ['path' => $runtime_path]);
 		}
 	}
 

@@ -1,5 +1,4 @@
 <?php
-// includes/Admin/ViewHelpers.php
 
 declare (strict_types = 1);
 

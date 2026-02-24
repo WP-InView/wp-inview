@@ -1,5 +1,4 @@
 <?php
-// includes/Admin/PageController.php
 
 declare (strict_types = 1);
 

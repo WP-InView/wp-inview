@@ -1,14 +1,10 @@
-// src/editor/features/animation/panel/AnimationPanel.jsx
-
-import { useId } from "@wordpress/element";
+import { useId, useState, useEffect, useRef } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
 import { __experimentalDivider as Divider } from "@wordpress/components";
 import useAnimationPanelState from "./utils/useAnimationPanelState";
 import { seedPresetMissingFromGlobals } from "../domain/presetValue";
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Chip — single selectable pill
-// ─────────────────────────────────────────────────────────────────────────────
 
 function Chip({ label, active, onClick }) {
 	return (
@@ -18,9 +14,7 @@ function Chip({ label, active, onClick }) {
 	);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // ChipGroup — label + row of chips
-// ─────────────────────────────────────────────────────────────────────────────
 
 function ChipGroup({ label, options, value, onChange, help }) {
 	return (
@@ -36,11 +30,40 @@ function ChipGroup({ label, options, value, onChange, help }) {
 	);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // NumInput — plain number input with optional unit suffix
-// ─────────────────────────────────────────────────────────────────────────────
+//
+// Uses a local `draft` string so the user can freely edit the field
+// (clear it, type mid-number, etc.) without React immediately fighting
+// the controlled value.  The parent only receives a committed number on
+// blur or Enter — never during mid-edit.
 
 function NumInput({ label, value, onChange, min, max, step = 1, unit, help }) {
+	// `draft` is the raw string shown in the input while the user is typing.
+	// It is initialised from `value` and re-synced whenever `value` changes
+	// from the outside (e.g. preset switch, undo), but ONLY when the input
+	// is not currently focused — so we never interrupt the user mid-edit.
+	const [draft, setDraft] = useState(value != null ? String(value) : "");
+	const focused = useRef(false);
+
+	useEffect(() => {
+		if (!focused.current) {
+			setDraft(value != null ? String(value) : "");
+		}
+	}, [value]);
+
+	const commit = (raw) => {
+		if (raw === "" || raw === "-") return;
+		const n = parseFloat(raw);
+		if (!Number.isFinite(n)) {
+			// Revert draft to last good value on garbage input
+			setDraft(value != null ? String(value) : "");
+			return;
+		}
+		const clamped = min != null && max != null ? Math.min(max, Math.max(min, n)) : min != null ? Math.max(min, n) : max != null ? Math.min(max, n) : n;
+		setDraft(String(clamped));
+		onChange(clamped);
+	};
+
 	return (
 		<div className="iv-field">
 			{label && <div className="iv-field__label">{label}</div>}
@@ -48,18 +71,20 @@ function NumInput({ label, value, onChange, min, max, step = 1, unit, help }) {
 				<input
 					type="number"
 					className="iv-num__input"
-					value={value ?? ""}
+					value={draft}
 					min={min}
 					max={max}
 					step={step}
-					onChange={(e) => {
-						const raw = e.target.value;
-						if (raw === "" || raw === "-") return;
-						const n = parseFloat(raw);
-						if (!Number.isFinite(n)) return;
-						// Clamp only when both bounds are defined (not null/undefined)
-						const clamped = min != null && max != null ? Math.min(max, Math.max(min, n)) : min != null ? Math.max(min, n) : max != null ? Math.min(max, n) : n;
-						onChange(clamped);
+					onChange={(e) => setDraft(e.target.value)}
+					onFocus={() => {
+						focused.current = true;
+					}}
+					onBlur={(e) => {
+						focused.current = false;
+						commit(e.target.value);
+					}}
+					onKeyDown={(e) => {
+						if (e.key === "Enter") commit(e.target.value);
 					}}
 				/>
 				{unit && <span className="iv-num__unit">{unit}</span>}
@@ -69,9 +94,7 @@ function NumInput({ label, value, onChange, min, max, step = 1, unit, help }) {
 	);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // TxtInput — plain text input
-// ─────────────────────────────────────────────────────────────────────────────
 
 function TxtInput({ label, value, onChange, placeholder, help }) {
 	return (
@@ -83,13 +106,11 @@ function TxtInput({ label, value, onChange, placeholder, help }) {
 	);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // IvToggle — full-row clickable toggle
 //
 // Uses useId() for a stable, unique id — Math.random() was used previously,
 // which breaks React's reconciliation and produces a new htmlFor on every
 // render, making the label/input association unreliable (a11y issue).
-// ─────────────────────────────────────────────────────────────────────────────
 
 function IvToggle({ label, checked, onChange, help }) {
 	const id = useId();
@@ -107,10 +128,8 @@ function IvToggle({ label, checked, onChange, help }) {
 	);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Static option lists — defined at module level to avoid re-creating on render.
 // All strings wrapped in __() for i18n.
-// ─────────────────────────────────────────────────────────────────────────────
 
 const PRESET_OPTIONS = [
 	{ label: __("Move", "wp-inview"), value: "move" },
@@ -149,9 +168,7 @@ const MASK_DIR_OPTIONS = [
 	{ label: __("Vertical", "wp-inview"), value: "vertical" },
 ];
 
-// ─────────────────────────────────────────────────────────────────────────────
 // AnimationPanel
-// ─────────────────────────────────────────────────────────────────────────────
 
 export default function AnimationPanel({ value, onChange, hideEnableToggle = false }) {
 	const {

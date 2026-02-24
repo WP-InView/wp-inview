@@ -1,5 +1,4 @@
 <?php
-// includes/Schema/Normalize.php
 
 declare (strict_types = 1);
 
@@ -334,9 +333,7 @@ trait WP_InView_Schema_Normalize {
 			$out['pageTransition'] = [];
 		}
 
-		// --------------------------
 		// UI (admin-only settings)
-		// --------------------------
 		// Klucz 'ui' jest zapisywany wewnątrz głównej opcji wp_inview_settings,
 		// ale nie trafia na frontend ani do edytora blokowego.
 		// Select języka w Settings::render() korzysta z głównego formularza
@@ -360,9 +357,7 @@ trait WP_InView_Schema_Normalize {
 		$badgesRaw                       = isset($uiSrc['showListViewBadges']) ? (bool) $uiSrc['showListViewBadges'] : $badgesDefault;
 		$out['ui']['showListViewBadges'] = $badgesRaw;
 
-		// --------------------------
 		// Animation Settings (global)
-		// --------------------------
 		$animSrc = $src['animation'] ?? [];
 		$animSrc = is_array($animSrc) ? $animSrc : [];
 
@@ -383,9 +378,7 @@ trait WP_InView_Schema_Normalize {
 
 		$out['animation']['settings']['enabled'] = $animEnabled;
 
-		// -------------------------
 		// Presets
-		// -------------------------
 		$presetsSrc = $src['animation']['presets'] ?? [];
 		if (! is_array($presetsSrc)) {
 			$presetsSrc = [];
@@ -404,9 +397,7 @@ trait WP_InView_Schema_Normalize {
 			);
 		}
 
-		// -------------------------
 		// Cascade (global)
-		// -------------------------
 		$cascadeSrc = $src['animation']['cascade'] ?? [];
 		if (! is_array($cascadeSrc)) {
 			$cascadeSrc = [];
@@ -464,9 +455,7 @@ trait WP_InView_Schema_Normalize {
 			'selector' => $selector,
 		];
 
-		// -------------------------
 		// Page Transition
-		// -------------------------
 		$pt = $src['pageTransition'] ?? [];
 		if (! is_array($pt)) {
 			$pt = [];
@@ -503,9 +492,7 @@ trait WP_InView_Schema_Normalize {
 			'variants'      => $outVariants,
 		];
 
-		// --------------------------
 		// General
-		// --------------------------
 		$generalSrc = $src['general'] ?? [];
 		$generalSrc = is_array($generalSrc) ? $generalSrc : [];
 

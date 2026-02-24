@@ -1,5 +1,4 @@
 <?php
-// includes/Admin/Tabs/PageTransition.php
 // COMPLETE FILE - replace entirely
 
 declare (strict_types = 1);

@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "@wordpress/element";
 import { isObj, getAnimationUI, pickMeta, findEasingKeyFromValue, findTriggerKeyFromValue } from "./helpers";
 import { getPresetGlobals } from "../../domain/presetValue";
@@ -39,9 +38,9 @@ export default function useAnimationPanelState(value) {
 	// rubberMode: new select-based control (off|soft|medium|hard|custom)
 	// Falls back to legacy `rubber` bool: true → "soft", false → "off"
 	const rubberModeValue = (() => {
-		const fromBlock    = v.rubberMode;
-		const fromGlobals  = defaults.rubberMode;
-		const legacyBlock  = v.rubber;
+		const fromBlock = v.rubberMode;
+		const fromGlobals = defaults.rubberMode;
+		const legacyBlock = v.rubber;
 		const legacyGlobal = defaults.rubber;
 
 		if (typeof fromBlock === "string" && fromBlock !== "") return fromBlock;
@@ -55,9 +54,7 @@ export default function useAnimationPanelState(value) {
 	// Legacy `rubber` bool — kept for backwards compat (runtime + PHP both read it)
 	const rubberValue = rubberModeValue !== "off";
 
-	const rubberAmpValue = Number(
-		v.rubberAmp ?? defaults.rubberAmp ?? 0.035
-	);
+	const rubberAmpValue = Number(v.rubberAmp ?? defaults.rubberAmp ?? 0.035);
 
 	const rubberModeMeta = getField("rubberMode", {
 		allowed: ["off", "soft", "medium", "hard", "custom"],
@@ -80,7 +77,7 @@ export default function useAnimationPanelState(value) {
 	const [triggerMode, setTriggerMode] = useState(initialTriggerMode);
 
 	useEffect(() => {
-		setEasingMode(initialEasingMode);
+		setEasingMode((prev) => (prev === "custom" ? "custom" : initialEasingMode));
 	}, [initialEasingMode]);
 
 	useEffect(() => {

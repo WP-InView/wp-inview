@@ -168,6 +168,48 @@ const MASK_DIR_OPTIONS = [
 	{ label: __("Vertical", "wp-inview"), value: "vertical" },
 ];
 
+// GloballyDisabledNotice — shown when the plugin-level "Enable animations"
+// master switch is OFF in Settings → WP InView → Animation.
+// Renders regardless of whether this specific block has animation enabled,
+// because even if it does, nothing will animate on the frontend.
+
+function getSettingsUrl() {
+	try {
+		return window.WP_INVIEW_GLOBALS?.settingsUrl ?? null;
+	} catch (_) {
+		return null;
+	}
+}
+
+function isAnimationGloballyEnabled() {
+	try {
+		return window.WP_INVIEW_GLOBALS?.animation?.settings?.enabled !== false;
+	} catch (_) {
+		return true; // assume enabled if globals unavailable
+	}
+}
+
+function GloballyDisabledNotice() {
+	const settingsUrl = getSettingsUrl();
+
+	return (
+		<div className="iv-global-disabled-notice">
+			<div className="iv-global-disabled-notice__icon" aria-hidden="true">
+				⚠
+			</div>
+			<div className="iv-global-disabled-notice__body">
+				<strong className="iv-global-disabled-notice__title">{__("Animations are disabled", "wp-inview")}</strong>
+				<p className="iv-global-disabled-notice__text">{__("The master switch in WP InView settings is turned off. All animations are suppressed site-wide regardless of per-block settings.", "wp-inview")}</p>
+				{settingsUrl && (
+					<a href={settingsUrl} rel="noreferrer" className="iv-global-disabled-notice__link">
+						{__("Enable animations in Settings →", "wp-inview")}
+					</a>
+				)}
+			</div>
+		</div>
+	);
+}
+
 // AnimationPanel
 
 export default function AnimationPanel({ value, onChange, hideEnableToggle = false }) {
@@ -226,6 +268,9 @@ export default function AnimationPanel({ value, onChange, hideEnableToggle = fal
 			</div>
 
 			<div className="wp-inview-panel__body">
+				{/* ── Global animations disabled warning ── */}
+				{!isAnimationGloballyEnabled() && <GloballyDisabledNotice />}
+
 				{/* Enable / disable — hidden in popup mode (toggle lives in float header) */}
 				{!hideEnableToggle && <IvToggle label={enabled ? __("Animation Enabled", "wp-inview") : __("Animation Disabled", "wp-inview")} checked={enabled} onChange={(next) => onChange({ enabled: !!next })} />}
 

@@ -351,6 +351,7 @@ final class WP_InView_Assets {
 		return [
 			'schemaVersion'  => $schema_version,
 			'pluginVersion'  => defined('WP_INVIEW_VERSION') ? (string) WP_INVIEW_VERSION : '',
+			'settingsUrl'    => admin_url('options-general.php?page=wp-inview'),
 			'animation'      => $animation,
 			'pageTransition' => $page_transition,
 			'ui'             => array_merge(

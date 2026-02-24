@@ -645,6 +645,81 @@
 	}
 }
 
+// GLOBAL DISABLED NOTICE
+// Shown at the top of the panel when animation.settings.enabled === false
+// in WP_INVIEW_GLOBALS — meaning the site-wide master switch is OFF.
+
+.iv-global-disabled-notice {
+	display: flex;
+	gap: 10px;
+	margin: 10px 12px;
+	padding: 12px 14px;
+	border-radius: var(--iv-radius-sm);
+	border: 1px solid rgba(234, 179, 8, 0.35);
+	background: rgba(254, 252, 232, 0.85);
+
+	// Inside the glassmorphism float the bg needs to stay opaque enough
+	.wp-inview-float & {
+		background: rgba(254, 252, 232, 0.96);
+	}
+
+	&__icon {
+		flex-shrink: 0;
+		font-size: 15px;
+		line-height: 1.2;
+		color: rgb(161, 98, 7);
+	}
+
+	&__body {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+		min-width: 0;
+	}
+
+	&__title {
+		display: block;
+		font-size: 12px;
+		font-weight: 650;
+		line-height: 1.3;
+		color: rgb(113, 63, 18);
+		font-family: var(--iv-font);
+	}
+
+	&__text {
+		margin: 0;
+		font-size: 11.5px;
+		line-height: 1.5;
+		color: rgb(120, 80, 20);
+		font-family: var(--iv-font);
+	}
+
+	&__link {
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+		margin-top: 2px;
+		font-size: 11.5px;
+		font-weight: 600;
+		font-family: var(--iv-font);
+		color: var(--iv-accent);
+		text-decoration: none;
+		line-height: 1.3;
+
+		&:hover {
+			text-decoration: underline;
+			color: var(--iv-accent);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--iv-accent);
+			outline-offset: 2px;
+			border-radius: 2px;
+		}
+	}
+}
+
 // SIDEBAR — zero overrides (native WP look)
 
 .wp-inview-sidebar {

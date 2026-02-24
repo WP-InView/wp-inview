@@ -76,12 +76,17 @@ export default function useAnimationPanelState(value) {
 	const [easingMode, setEasingMode] = useState(initialEasingMode);
 	const [triggerMode, setTriggerMode] = useState(initialTriggerMode);
 
+	// Only sync mode from value when the user is NOT already in custom mode.
+	// If the user is typing in a custom input and happens to match a preset value,
+	// we must NOT auto-switch them to the preset chip — it would hide the input
+	// mid-edit. Mode can only change to a preset by explicit chip click (setEasingMode /
+	// setTriggerMode called from the chip onChange handler in AnimationPanel).
 	useEffect(() => {
 		setEasingMode((prev) => (prev === "custom" ? "custom" : initialEasingMode));
 	}, [initialEasingMode]);
 
 	useEffect(() => {
-		setTriggerMode(initialTriggerMode);
+		setTriggerMode((prev) => (prev === "custom" ? "custom" : initialTriggerMode));
 	}, [initialTriggerMode]);
 
 	return {

@@ -389,7 +389,6 @@ export default function AnimationPanel({ value, onChange, hideEnableToggle = fal
 									onChange={(k) => {
 										if (k === "custom") {
 											setEasingMode("custom");
-											if (!v.easing && defaults.easing) onChange({ easing: String(defaults.easing).trim() });
 											return;
 										}
 										const row = easingList.find((x) => x.key === k);

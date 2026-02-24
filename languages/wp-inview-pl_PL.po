@@ -251,11 +251,11 @@ msgstr "Ile jest ukryte na starcie, w procentach."
 msgid "Smooth"
 msgstr "Płynny"
 
-msgid "Standard"
-msgstr "Standardowy"
-
 msgid "Ease out"
 msgstr "Łagodne wyjście"
+
+msgid "Snappy"
+msgstr "Żwawy"
 
 msgid "Ease in-out"
 msgstr "Łagodne wejście-wyjście"
@@ -277,10 +277,10 @@ msgid "Starts a bit earlier, feels snappier."
 msgstr "Startuje odrobinę wcześniej, wygląda żwawiej."
 
 msgid "On focus"
-msgstr "Na skupieniu"
+msgstr "Na widoku"
 
 msgid "Triggers when it is more in view."
-msgstr "Wyzwala gdy więcej elementu jest widoczne."
+msgstr "Wyzwala gdy element jest wyraźnie widoczny."
 
 msgid "Just in time"
 msgstr "W ostatniej chwili"

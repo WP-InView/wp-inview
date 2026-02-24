@@ -253,52 +253,52 @@ trait WP_InView_Schema_UI {
 
 				'easing'   => [
 					['key' => 'smooth', 'label' => __('Smooth', 'wp-inview'), 'value' => 'cubic-bezier(0.12, 1, 0.42, 1)', 'type' => 'preset'],
-					['key' => 'standard', 'label' => __('Standard', 'wp-inview'), 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'preset'],
 					['key' => 'easeOut', 'label' => __('Ease out', 'wp-inview'), 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'preset'],
-					['key' => 'easeIO', 'label' => __('Ease in-out', 'wp-inview'), 'value' => 'cubic-bezier(0.45, 0, 0.55, 1)', 'type' => 'preset'],
+					['key' => 'snappy', 'label' => __('Snappy', 'wp-inview'), 'value' => 'cubic-bezier(0.34, 1.56, 0.64, 1)', 'type' => 'preset'],
+					['key' => 'easeIO', 'label' => __('Ease in-out', 'wp-inview'), 'value' => 'cubic-bezier(0.37, 0, 0.63, 1)', 'type' => 'preset'],
 					['key' => 'linear', 'label' => __('Linear', 'wp-inview'), 'value' => 'cubic-bezier(0, 0, 1, 1)', 'type' => 'preset'],
-					['key' => 'custom', 'label' => __('Custom…', 'wp-inview'), 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'custom'],
+					['key' => 'custom', 'label' => __('Custom…', 'wp-inview'), 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'custom'],
 				],
 
-				'triggers' => [
+				'triggers' => [[
+					'key'        => 'early_bird',
+					'label'      => __('Early bird', 'wp-inview'),
+					'desc'       => __('Starts a bit earlier, feels snappier.', 'wp-inview'),
+					'threshold'  => 0,
+					'rootMargin' => '0px 0px 4% 0px',
+					'type'       => 'preset',
+				], [
+					'key'        => 'just_in_time',
+					'label'      => __('Just in time', 'wp-inview'),
+					'desc'       => __('Triggers exactly on entry, very predictable.', 'wp-inview'),
+					'threshold'  => 0,
+					'rootMargin' => '0px',
+					'type'       => 'preset',
+				],
 					[
 						'key'        => 'natural',
 						'label'      => __('Natural', 'wp-inview'),
 						'desc'       => __('Clear entry into viewport, best default.', 'wp-inview'),
-						'threshold'  => 0.15,
-						'rootMargin' => '0px 0px -1% 0px',
-						'type'       => 'preset',
-					],
-					[
-						'key'        => 'early_bird',
-						'label'      => __('Early bird', 'wp-inview'),
-						'desc'       => __('Starts a bit earlier, feels snappier.', 'wp-inview'),
-						'threshold'  => 0,
+						'threshold'  => 0.0,
 						'rootMargin' => '0px 0px -2% 0px',
 						'type'       => 'preset',
 					],
+
 					[
 						'key'        => 'on_focus',
 						'label'      => __('On focus', 'wp-inview'),
 						'desc'       => __('Triggers when it is more in view.', 'wp-inview'),
-						'threshold'  => 0.1,
+						'threshold'  => 0.15,
 						'rootMargin' => '0px 0px -4% 0px',
 						'type'       => 'preset',
 					],
-					[
-						'key'        => 'just_in_time',
-						'label'      => __('Just in time', 'wp-inview'),
-						'desc'       => __('Triggers exactly on entry, very predictable.', 'wp-inview'),
-						'threshold'  => 0,
-						'rootMargin' => '0px',
-						'type'       => 'preset',
-					],
+
 					[
 						'key'        => 'late_entrance',
 						'label'      => __('Late entrance', 'wp-inview'),
 						'desc'       => __('Waits longer, more subtle.', 'wp-inview'),
-						'threshold'  => 0,
-						'rootMargin' => '0px 0px -8% 0px',
+						'threshold'  => 0.15,
+						'rootMargin' => '0px 0px -10% 0px',
 						'type'       => 'preset',
 					],
 					[
@@ -450,11 +450,11 @@ trait WP_InView_Schema_UI {
 
 				'easing'  => [
 					['key' => 'smooth', 'label' => __('Smooth', 'wp-inview'), 'value' => 'cubic-bezier(0.12, 1, 0.42, 1)', 'type' => 'preset'],
-					['key' => 'standard', 'label' => __('Standard', 'wp-inview'), 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'preset'],
 					['key' => 'easeOut', 'label' => __('Ease out', 'wp-inview'), 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'preset'],
-					['key' => 'easeIO', 'label' => __('Ease in-out', 'wp-inview'), 'value' => 'cubic-bezier(0.45, 0, 0.55, 1)', 'type' => 'preset'],
+					['key' => 'snappy', 'label' => __('Snappy', 'wp-inview'), 'value' => 'cubic-bezier(0.34, 1.56, 0.64, 1)', 'type' => 'preset'],
+					['key' => 'easeIO', 'label' => __('Ease in-out', 'wp-inview'), 'value' => 'cubic-bezier(0.37, 0, 0.63, 1)', 'type' => 'preset'],
 					['key' => 'linear', 'label' => __('Linear', 'wp-inview'), 'value' => 'cubic-bezier(0, 0, 1, 1)', 'type' => 'preset'],
-					['key' => 'custom', 'label' => __('Custom…', 'wp-inview'), 'value' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'type' => 'custom'],
+					['key' => 'custom', 'label' => __('Custom…', 'wp-inview'), 'value' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'type' => 'custom'],
 				],
 
 				'colors'  => [

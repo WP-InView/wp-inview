@@ -250,10 +250,10 @@ msgstr ""
 msgid "Smooth"
 msgstr ""
 
-msgid "Standard"
+msgid "Ease out"
 msgstr ""
 
-msgid "Ease out"
+msgid "Snappy"
 msgstr ""
 
 msgid "Ease in-out"

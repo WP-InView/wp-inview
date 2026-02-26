@@ -316,7 +316,7 @@ msgstr ""
 msgid "Limit"
 msgstr ""
 
-msgid "Maximum number of children to animate."
+msgid "Limits how many children animate. Protects performance on very large containers."
 msgstr ""
 
 msgid "Step mode"

@@ -328,23 +328,14 @@ trait WP_InView_Schema_UI {
 						],
 						'limit'    => [
 							'label' => __('Limit', 'wp-inview'),
-							'help'  => __('Maximum number of children to animate.', 'wp-inview'),
+							'help'  => __('Limits how many children animate. Protects performance on very large containers.', 'wp-inview'),
 							'min'   => 1,
 							'max'   => 200,
 							'step'  => 1,
 						],
-						'mode'     => [
-							'label'   => __('Step mode', 'wp-inview'),
-							'help'    => __('Use the block delay as step, or set a fixed step value.', 'wp-inview'),
-							'allowed' => ['useDelay', 'fixed'],
-							'labels'  => [
-								'useDelay' => __('Use block delay', 'wp-inview'),
-								'fixed'    => __('Fixed step', 'wp-inview'),
-							],
-						],
 						'step'     => [
-							'label' => __('Fixed step', 'wp-inview'),
-							'help'  => __('Used only when Step mode is Fixed.', 'wp-inview'),
+							'label' => __('Step', 'wp-inview'),
+							'help'  => __('Delay between each child (ms). Overridden per block by its own delay value.', 'wp-inview'),
 							'min'   => 0,
 							'max'   => 2000,
 							'step'  => 10,

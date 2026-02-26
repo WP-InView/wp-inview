@@ -28,7 +28,16 @@
 				});
 			};
 
+			// Guard against marking dirty during initialisation.
+			let isReady = false;
+			w.requestAnimationFrame(() => {
+				w.requestAnimationFrame(() => {
+					isReady = true;
+				});
+			});
+
 			const markDirty = () => {
+				if (!isReady) return;
 				Admin.setDirty(true);
 			};
 

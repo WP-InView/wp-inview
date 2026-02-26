@@ -31,7 +31,6 @@ trait WP_InView_Schema_Defaults {
 				],
 				'presets'  => [],
 				'cascade'  => [
-					'mode'     => 'useDelay',
 					'step'     => 120,
 					'limit'    => 12,
 					'selector' => '> *',

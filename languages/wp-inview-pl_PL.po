@@ -317,23 +317,14 @@ msgstr "Wybierz, które elementy potomne mają być animowane. * animuje każde 
 msgid "Limit"
 msgstr "Limit"
 
-msgid "Maximum number of children to animate."
-msgstr "Maksymalna liczba potomków do animowania."
+msgid "Limits how many children animate. Protects performance on very large containers."
+msgstr "Ogranicza liczbę animowanych elementów. Chroni to wydajność w kontenerach z bardzo wieloma elementami."
 
-msgid "Step mode"
-msgstr "Tryb kroku"
+msgid "Step"
+msgstr "Krok"
 
-msgid "Use the block delay as step, or set a fixed step value."
-msgstr "Użyj opóźnienia bloku jako kroku lub ustaw stałą wartość kroku."
-
-msgid "Use block delay"
-msgstr "Użyj opóźnienia bloku"
-
-msgid "Fixed step"
-msgstr "Stały krok"
-
-msgid "Used only when Step mode is Fixed."
-msgstr "Używany tylko gdy tryb to Stały krok."
+msgid "Delay between each child (ms). Overridden per block by its own delay value."
+msgstr "Opóźnienie między kolejnymi elementami (ms). Nadpisywane przez własne opóźnienie bloku."
 
 # === PAGE TRANSITION INFO ===
 msgid "Page Transition"

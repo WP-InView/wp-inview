@@ -102,7 +102,7 @@
 			"Child selector": ["Selektor potomków"],
 			"Choose which child elements should animate. * animates every child element. Example: li animates only list items.": ["Wybierz, które elementy potomne mają być animowane. * animuje każde dziecko. Przykład: li animuje tylko pozycje listy."],
 			"Limit": ["Limit"],
-			"Maximum number of children to animate.": ["Maksymalna liczba potomków do animowania."],
+			"Limits how many children animate. Protects performance on very large containers.": ["Maksymalna liczba potomków do animowania."],
 			"Step mode": ["Tryb kroku"],
 			"Use the block delay as step, or set a fixed step value.": ["Użyj opóźnienia bloku jako kroku lub ustaw stałą wartość kroku."],
 			"Use block delay": ["Użyj opóźnienia bloku"],

@@ -5,7 +5,9 @@
 	"scripts": {
 		"build": "wp-scripts build && node ./tools/copy-build.js",
 		"start": "wp-scripts start",
-		"assets": "node ./tools/copy-build.js"
+		"assets": "node ./tools/copy-build.js",
+		"zip": "node ./tools/make-zip.js",
+		"build:zip": "npm run build && node ./tools/make-zip.js"
 	},
 	"devDependencies": {
 		"@wordpress/scripts": "^30.0.0",

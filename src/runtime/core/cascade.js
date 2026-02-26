@@ -17,11 +17,6 @@ const getChildrenBySelector = (rootEl, selector) => {
 	}
 };
 
-const resolveCascadeStep = ({ mode, baseDelay, fallbackStep }) => {
-	if (mode === "fixed") return fallbackStep;
-	return baseDelay > 0 ? baseDelay : fallbackStep;
-};
-
 /**
  * Children-only cascade.
  *
@@ -43,9 +38,7 @@ export const prepareCascade = (rootEl, cfg) => {
 	const limit = clampInt(cfg?.cascadeLimit, 1, 200);
 
 	const baseDelay = Number(cfg?.delay) || 0;
-	const mode = String(cfg?.cascadeMode || "useDelay");
-	const fallbackStep = clampInt(cfg?.cascadeStep, 0, 5000);
-	const step = resolveCascadeStep({ mode, baseDelay, fallbackStep });
+	const step = baseDelay > 0 ? baseDelay : clampInt(cfg?.cascadeStep, 0, 5000);
 
 	const out = [];
 

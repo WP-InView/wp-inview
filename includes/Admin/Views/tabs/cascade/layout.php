@@ -12,7 +12,6 @@
 
 	$selector = (string) ($ctx['selector'] ?? '> *');
 	$limit    = (int) ($ctx['limit'] ?? 12);
-	$mode     = (string) ($ctx['mode'] ?? 'useDelay');
 	$step     = (int) ($ctx['step'] ?? 120);
 
 	$ui_selector          = isset($ctx['ui_selector']) && is_array($ctx['ui_selector']) ? $ctx['ui_selector'] : [];
@@ -76,25 +75,6 @@
           <input name="wp_inview_settings[animation][cascade][limit]" type="number"
             <?php echo WP_InView_Admin_ViewHelpers::num_attrs($ui_limit); ?>
             value="<?php echo esc_attr((string) $limit); ?>" />
-        </div>
-      </div>
-
-      <div class="wp-inview-field">
-        <div>
-          <?php WP_InView_Admin_ViewHelpers::label_help($mode_label, $mode_help); ?>
-        </div>
-        <div>
-          <select name="wp_inview_settings[animation][cascade][mode]">
-            <?php foreach ($modes as $m): ?>
-            <?php
-            	$m     = (string) $m;
-            	$label = isset($mode_labels[$m]) ? (string) $mode_labels[$m] : $m;
-            ?>
-            <option value="<?php echo esc_attr($m); ?>" <?php selected($mode, $m); ?>>
-              <?php echo esc_html($label); ?>
-            </option>
-            <?php endforeach; ?>
-          </select>
         </div>
       </div>
 

@@ -186,14 +186,6 @@ trait WP_InView_Schema_Normalize {
 						}
 						break;
 
-					case 'cascadeMode':
-						// Validate cascade mode
-						$allowed = ['useDelay', 'fixed'];
-						if ($s !== '' && ! in_array($s, $allowed, true)) {
-							$s = $defaultStr;
-						}
-						break;
-
 					case 'cascadeSelector':
 						$s = self::sanitize_cascade_selector($s, $defaultStr !== '' ? $defaultStr : '> *');
 						break;
@@ -410,14 +402,6 @@ trait WP_InView_Schema_Normalize {
 
 		$defaultsCascade = is_array($defaults['animation']['cascade'] ?? null) ? $defaults['animation']['cascade'] : [];
 
-		$modeAllowed = is_array($cascadeUi['mode']['allowed'] ?? null)
-			? array_values($cascadeUi['mode']['allowed'])
-			: ['useDelay', 'fixed'];
-
-		$modeDefault = (string) ($defaultsCascade['mode'] ?? 'useDelay');
-		$mode        = isset($cascadeSrc['mode']) ? trim((string) $cascadeSrc['mode']) : $modeDefault;
-		$mode        = self::sanitize_enum_value($modeAllowed, $mode, $modeDefault);
-
 		$limitMin = isset($cascadeUi['limit']['min']) ? (int) $cascadeUi['limit']['min'] : 1;
 		$limitMax = isset($cascadeUi['limit']['max']) ? (int) $cascadeUi['limit']['max'] : 200;
 
@@ -449,7 +433,6 @@ trait WP_InView_Schema_Normalize {
 		}
 
 		$out['animation']['cascade'] = [
-			'mode'     => $mode,
 			'step'     => $step,
 			'limit'    => $limit,
 			'selector' => $selector,

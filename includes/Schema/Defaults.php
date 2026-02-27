@@ -31,7 +31,7 @@ trait WP_InView_Schema_Defaults {
 				],
 				'presets'  => [],
 				'cascade'  => [
-					'step'     => 80,
+					'step'     => 120,
 					'limit'    => 24,
 					'selector' => '',
 				],

@@ -59,16 +59,14 @@ final class WP_InView_Admin_Tab_Cascade {
 
 		$ui_cascade_info = self::arr($cas_ui['info'] ?? null);
 		$ui_cascade_copy = self::arr($cas_ui['copy'] ?? null);
-		$selector        = array_key_exists('selector', $cascade) ? (string) $cascade['selector'] : '> *';
-		$limit           = array_key_exists('limit', $cascade) ? (int) $cascade['limit'] : 12;
-		$step            = array_key_exists('step', $cascade) ? (int) $cascade['step'] : 120;
 
-		// UI fields for attrs/placeholders
+		$selector = array_key_exists('selector', $cascade) ? (string) $cascade['selector'] : '';
+		$limit    = array_key_exists('limit', $cascade) ? (int) $cascade['limit'] : 12;
+		$step     = array_key_exists('step', $cascade) ? (int) $cascade['step'] : 120;
+
 		$ui_selector = self::arr($ui_fields['selector'] ?? null);
 		$ui_limit    = self::arr($ui_fields['limit'] ?? null);
 		$ui_step     = self::arr($ui_fields['step'] ?? null);
-
-		$selector_placeholder = (string) (($ui_selector['example'] ?? '') !== '' ? $ui_selector['example'] : '> *');
 
 		$reset_url = wp_nonce_url(
 			admin_url('admin-post.php?action=wp_inview_reset'),
@@ -78,21 +76,19 @@ final class WP_InView_Admin_Tab_Cascade {
 
 		$ctx = [
 			// values
-			'selector'             => $selector,
-			'limit'                => $limit,
-			'step'                 => $step,
+			'selector'        => $selector,
+			'limit'           => $limit,
+			'step'            => $step,
 
 			// ui
-			'ui_selector'          => $ui_selector,
-			'ui_limit'             => $ui_limit,
-			'ui_step'              => $ui_step,
-			'ui_cascade_info'      => $ui_cascade_info,
-			'ui_cascade_copy'      => $ui_cascade_copy,
-			'selector_placeholder' => $selector_placeholder,
-			'mode_labels'          => $mode_labels,
+			'ui_selector'     => $ui_selector,
+			'ui_limit'        => $ui_limit,
+			'ui_step'         => $ui_step,
+			'ui_cascade_info' => $ui_cascade_info,
+			'ui_cascade_copy' => $ui_cascade_copy,
 
 			// misc
-			'reset_url'            => $reset_url,
+			'reset_url'       => $reset_url,
 		];
 
 		$view_path = WP_InView_Helpers::path('includes/Admin/Views/tabs/cascade/layout.php');

@@ -4,17 +4,53 @@ const clampInt = (n, min, max) => {
 	return Math.max(min, Math.min(max, Math.floor(x)));
 };
 
-const safeSelector = (raw) => {
-	const s = typeof raw === "string" ? raw.trim() : "";
-	return s ? s : "> *";
+// Tags that are never user-intentional content nodes.
+const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "META", "LINK"]);
+
+const isVisibleElement = (node) => node.nodeType === Node.ELEMENT_NODE && !SKIP_TAGS.has(node.tagName);
+
+// Walk down from el, skipping single-child wrappers, until we find a node
+// with more than one visible child. Returns that node (or el if none found).
+const findNaturalParent = (el) => {
+	let node = el;
+	while (true) {
+		const kids = Array.from(node.childNodes).filter(isVisibleElement);
+		if (kids.length !== 1) return node;
+		node = kids[0];
+	}
 };
 
-const getChildrenBySelector = (rootEl, selector) => {
-	try {
-		return Array.from(rootEl.querySelectorAll(selector));
-	} catch (_) {
-		return Array.from(rootEl.children || []);
+// Always include .iv-item elements — this class cannot be disabled by the user.
+// Custom selector adds additional elements on top.
+// Auto-detect only fires when neither source finds anything.
+const findCascadeElements = (rootEl, selector) => {
+	const cascadeRoot = ".wp-inview--cascade-root";
+
+	// Isolation filter: element must belong to this cascade, not a nested one.
+	const isOwned = (el) => el.closest(cascadeRoot) === rootEl;
+
+	// 1. iv-item — always collected, cannot be suppressed
+	const ivItems = Array.from(rootEl.querySelectorAll(".iv-item")).filter(isOwned);
+
+	// 2. Custom selector — additive on top of iv-item
+	let custom = [];
+	if (selector) {
+		try {
+			custom = Array.from(rootEl.querySelectorAll(selector)).filter(isOwned);
+		} catch (_) {
+			// Invalid selector — ignore
+		}
 	}
+
+	// 3. Auto-detect — only when nothing found by the above two sources
+	if (ivItems.length === 0 && custom.length === 0) {
+		const parent = findNaturalParent(rootEl);
+		const autoDetected = Array.from(parent.childNodes).filter(isVisibleElement).filter(isOwned);
+		return autoDetected;
+	}
+
+	// Deduplicate and merge (iv-item first for consistent stagger order)
+	return [...new Set([...ivItems, ...custom])];
 };
 
 /**
@@ -32,13 +68,16 @@ const getChildrenBySelector = (rootEl, selector) => {
  * Returns: Array<{ el: HTMLElement, cfg: Object }>
  */
 export const prepareCascade = (rootEl, cfg) => {
-	const selector = safeSelector(cfg?.cascadeSelector);
-	const children = getChildrenBySelector(rootEl, selector);
+	const selector = typeof cfg?.cascadeSelector === "string" ? cfg.cascadeSelector.trim() : "";
+	const children = findCascadeElements(rootEl, selector);
 
 	const limit = clampInt(cfg?.cascadeLimit, 1, 200);
 
 	const baseDelay = Number(cfg?.delay) || 0;
-	const step = baseDelay > 0 ? baseDelay : clampInt(cfg?.cascadeStep, 0, 5000);
+	const fallbackStep = clampInt(cfg?.cascadeStep, 0, 5000);
+
+	// Block delay overrides the global step when set.
+	const step = baseDelay > 0 ? baseDelay : fallbackStep;
 
 	const out = [];
 
@@ -46,15 +85,6 @@ export const prepareCascade = (rootEl, cfg) => {
 		const el = children[i];
 		if (!(el instanceof HTMLElement)) continue;
 
-		// Never descend into a nested cascade-root — it manages its own children.
-		const nearestRoot = el.closest(".wp-inview--cascade-root");
-		if (nearestRoot && nearestRoot !== rootEl) continue;
-
-		// Add cascade marker classes. If PHP already applied wp-inview classes
-		// (e.g. Kadence singlebtn rendered as its own block), classList.add is
-		// a no-op for duplicates — safe to call unconditionally.
-		// prepareElement() will strip --inview/--ready and re-apply --ready with
-		// the cascade's own CSS vars (including the correct stagger delay).
 		el.classList.add("wp-inview", `wp-inview--preset-${cfg.preset}`, "wp-inview--cascade-item");
 
 		if (cfg.preset === "mask") {
@@ -65,7 +95,7 @@ export const prepareCascade = (rootEl, cfg) => {
 			if (cfg.rubber) el.classList.add("wp-inview--rubber");
 		}
 
-		const childCfg = { ...cfg, delay: baseDelay + i * step };
+		const childCfg = { ...cfg, delay: i * step };
 
 		out.push({ el, cfg: childCfg });
 	}

@@ -13,15 +13,15 @@ trait WP_InView_Schema_Normalize {
 	 *
 	 * @return array{0: float|null, 1: string|null}
 	 */
-	private static function sanitize_cascade_selector(string $s, string $fallback): string {
+	private static function sanitize_cascade_selector(string $s): string {
 		$s = trim($s);
 		if ($s === '') {
-			return $fallback;
+			return '';
 		}
 
-		$ok = preg_match('/^[a-zA-Z0-9\s,>+~.#:*\[\]\(\)\^$|=\'"_\-]+$/', $s) === 1;
+		$ok = preg_match('/^[a-zA-Z0-9\\s,>+~.#:*\\[\\]\\(\\)\\^$|=\'\\"_\\-]+$/', $s) === 1;
 		if (! $ok) {
-			return $fallback;
+			return '';
 		}
 
 		return $s;
@@ -116,7 +116,7 @@ trait WP_InView_Schema_Normalize {
 					switch ($fieldKey) {
 					case 'easing':
 						// Validate easing format: alphanumeric, dash, dot, parens, comma
-						if ($s !== '' && ! preg_match('/^[a-zA-Z0-9\-\.\(\),\s]+$/', $s)) {
+						if ($s !== '' && ! preg_match('/^[a-zA-Z0-9\\-\\.\\(\\),\\s]+$/', $s)) {
 							WP_InView_Debug::warn('Invalid easing value rejected', [
 								'field' => $fieldKey,
 								'value' => $s,
@@ -127,7 +127,7 @@ trait WP_InView_Schema_Normalize {
 
 					case 'rootMargin':
 						// Validate rootMargin format: CSS margin syntax
-						if ($s !== '' && ! preg_match('/^-?\d+(\.\d+)?(px|%)(\s+-?\d+(\.\d+)?(px|%)?){0,3}$/', $s)) {
+						if ($s !== '' && ! preg_match('/^-?\\d+(\\.\\d+)?(px|%)(\\s+-?\\d+(\\.\\d+)?(px|%)?){0,3}$/', $s)) {
 							WP_InView_Debug::warn('Invalid rootMargin value rejected', [
 								'field' => $fieldKey,
 								'value' => $s,
@@ -187,7 +187,7 @@ trait WP_InView_Schema_Normalize {
 						break;
 
 					case 'cascadeSelector':
-						$s = self::sanitize_cascade_selector($s, $defaultStr !== '' ? $defaultStr : '> *');
+						$s = self::sanitize_cascade_selector($s);
 						break;
 					}
 
@@ -259,14 +259,14 @@ trait WP_InView_Schema_Normalize {
 
 					switch ($fieldKey) {
 					case 'easing':
-						if ($s !== '' && ! preg_match('/^[a-zA-Z0-9\-\.\(\),\s]+$/', $s)) {
+						if ($s !== '' && ! preg_match('/^[a-zA-Z0-9\\-\\.\\(\\),\\s]+$/', $s)) {
 							$s = $defaultStr;
 						}
 						break;
 
 					case 'overlayColor':
 						// Allow hex colors (#rgb, #rgba, #rrggbb, #rrggbbaa) and CSS variables
-						if ($s !== '' && ! preg_match('/^(#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|var\(--[a-zA-Z0-9-]+\))$/', $s)) {
+						if ($s !== '' && ! preg_match('/^(#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|var\\(--[a-zA-Z0-9-]+\\))$/', $s)) {
 							$s = $defaultStr;
 						}
 						break;
@@ -326,14 +326,10 @@ trait WP_InView_Schema_Normalize {
 		}
 
 		// UI (admin-only settings)
-		// Klucz 'ui' jest zapisywany wewnątrz głównej opcji wp_inview_settings,
-		// ale nie trafia na frontend ani do edytora blokowego.
-		// Select języka w Settings::render() korzysta z głównego formularza
-		// options.php, więc jego wartość dociera tu przez sanitize_callback().
 		$uiSrc = $src['ui'] ?? [];
 		$uiSrc = is_array($uiSrc) ? $uiSrc : [];
 
-		$allowedLangs = ['auto', 'en', 'pl'];
+		$allowedLangs = ['auto', 'en', 'pl', 'es'];
 		$langDefault  = (string) ($defaults['ui']['language'] ?? 'auto');
 		$langRaw      = isset($uiSrc['language']) ? trim((string) $uiSrc['language']) : $langDefault;
 
@@ -419,18 +415,12 @@ trait WP_InView_Schema_Normalize {
 			? self::clamp_int($cascadeSrc['step'], $stepMin, $stepMax)
 			: $stepDefault;
 
-		$selectorDefault = (string) ($defaultsCascade['selector'] ?? '> *');
-
-		$selectorRaw = isset($cascadeSrc['selector']) ? (string) $cascadeSrc['selector'] : $selectorDefault;
+		$selectorRaw = isset($cascadeSrc['selector']) ? (string) $cascadeSrc['selector'] : '';
 		$selectorRaw = trim($selectorRaw);
 
 		$selectorMaxLen = isset($cascadeUi['selector']['maxLen']) ? (int) $cascadeUi['selector']['maxLen'] : 120;
-		$selector       = self::sanitize_text_maxlen($selectorRaw, $selectorMaxLen);
-		$selector       = self::sanitize_cascade_selector($selector, $selectorDefault !== '' ? $selectorDefault : '> *');
-
-		if ($selector === '') {
-			$selector = $selectorDefault !== '' ? $selectorDefault : '> *';
-		}
+		$selectorRaw    = self::sanitize_text_maxlen($selectorRaw, $selectorMaxLen);
+		$selector       = self::sanitize_cascade_selector($selectorRaw);
 
 		$out['animation']['cascade'] = [
 			'step'     => $step,

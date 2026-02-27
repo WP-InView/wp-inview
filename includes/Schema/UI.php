@@ -321,21 +321,22 @@ trait WP_InView_Schema_UI {
 					],
 					'fields' => [
 						'selector' => [
-							'label'   => __('Child selector', 'wp-inview'),
-							'help'    => __('Choose which html child selectors should animate. Example: li animates only list items, img animates images.', 'wp-inview'),
-							'example' => '> *',
-							'maxLen'  => 120,
+							'label'       => __('Child selector', 'wp-inview'),
+							'help'        => __('Target elements by tag or class. Leave empty to auto-detect.', 'wp-inview'),
+							'placeholder' => __('img, li, .your-class', 'wp-inview'),
+							'docs'        => 'https://docs.wp-inview.com/cascade#selector',
+							'maxLen'      => 120,
 						],
 						'limit'    => [
 							'label' => __('Limit', 'wp-inview'),
-							'help'  => __('Limits how many children animate. Protects performance on very large containers.', 'wp-inview'),
+							'help'  => __('Limits how many children animate. Protects performance on large containers.', 'wp-inview'),
 							'min'   => 1,
 							'max'   => 200,
 							'step'  => 1,
 						],
 						'step'     => [
 							'label' => __('Step', 'wp-inview'),
-							'help'  => __('Delay between each child (ms). Overridden per block by its own delay value.', 'wp-inview'),
+							'help'  => __('Delay between each child (ms). Overridden by the block\'s own delay value when set.', 'wp-inview'),
 							'min'   => 0,
 							'max'   => 2000,
 							'step'  => 10,

@@ -31,9 +31,9 @@ trait WP_InView_Schema_Defaults {
 				],
 				'presets'  => [],
 				'cascade'  => [
-					'step'     => 120,
-					'limit'    => 12,
-					'selector' => '> *',
+					'step'     => 80,
+					'limit'    => 24,
+					'selector' => '',
 				],
 			],
 
@@ -44,8 +44,8 @@ trait WP_InView_Schema_Defaults {
 			],
 		];
 
-		// Inicjalizuj domyślne wartości dla każdego presetu animacji
-		// na podstawie pól zdefiniowanych w presets_registry().
+		// Initialise default values for each animation preset
+		// based on fields defined in presets_registry().
 		foreach (self::presets_registry() as $presetKey => $presetDef) {
 			$fields                                  = is_array($presetDef['fields'] ?? null) ? $presetDef['fields'] : [];
 			$out['animation']['presets'][$presetKey] = [];
@@ -55,13 +55,13 @@ trait WP_InView_Schema_Defaults {
 			}
 		}
 
-		// Inicjalizuj domyślne wartości dla każdego wariantu page transition
-		// na podstawie pól zdefiniowanych w page_transition_registry().
+		// Initialise default values for each page transition variant
+		// based on fields defined in page_transition_registry().
 		foreach (self::page_transition_registry() as $variantKey => $variantDef) {
 			$fields = is_array($variantDef['fields'] ?? null) ? $variantDef['fields'] : [];
 
 			$out['pageTransition']['variants'][$variantKey] = [
-				// v1: tylko 'fade' jest domyślnie włączony, reszta to placeholdery.
+				// Only 'fade' is enabled by default; others are placeholders.
 				'enabled' => ($variantKey === 'fade'),
 			];
 
@@ -75,11 +75,11 @@ trait WP_InView_Schema_Defaults {
 	}
 
 	/**
-	 * Zwraca skompresowany pakiet { defaults, ui } używany przez admin JS
-	 * (window.WP_INVIEW_GLOBALS) oraz edytor blokowy.
+	 * Returns a compressed { defaults, ui } package used by admin JS
+	 * (window.WP_INVIEW_GLOBALS) and the block editor.
 	 *
-	 * Uwaga: NIE cachować statycznie — stringi w ui_schema() są opakowane
-	 * w __() i muszą być ewaluowane po load_plugin_textdomain().
+	 * Do NOT cache statically — strings in ui_schema() are wrapped in __()
+	 * and must be evaluated after load_plugin_textdomain().
 	 *
 	 * @return array<string, mixed>
 	 */

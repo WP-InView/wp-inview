@@ -1,8 +1,34 @@
 import { useId, useState, useEffect, useRef } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
+import { useSelect } from "@wordpress/data";
 import { __experimentalDivider as Divider } from "@wordpress/components";
 import useAnimationPanelState from "./utils/useAnimationPanelState";
 import { seedPresetMissingFromGlobals } from "../domain/presetValue";
+
+const DOCS_NESTED_CASCADE = "https://docs.wp-inview.com/cascade#nested";
+
+const PRESET_KEYS = {
+	move: ["direction", "distance"],
+	zoom: ["zoomMode", "scaleFrom", "rubberMode", "rubberAmp", "rubber"],
+	blur: ["blurFrom"],
+	mask: ["maskVariant", "maskDirection", "maskFeather", "maskInset"],
+	fade: [],
+};
+
+// Build a clean snapshot of current values — everything except _cache itself.
+const buildSnapshot = (v) => {
+	const snap = { ...v };
+	delete snap._cache;
+	delete snap.useGlobal;
+	return snap;
+};
+
+// Merge _cache update into a patch without touching other keys.
+const withCacheUpdate = (v, presetKey, snapshot) => {
+	const cache = v._cache ? { ...v._cache } : {};
+	cache[presetKey] = snapshot;
+	return { _cache: cache };
+};
 
 // Chip — single selectable pill
 
@@ -85,6 +111,9 @@ function NumInput({ label, value, onChange, min, max, step = 1, unit, help }) {
 					}}
 					onKeyDown={(e) => {
 						if (e.key === "Enter") commit(e.target.value);
+					}}
+					onKeyUp={(e) => {
+						if (e.key === "ArrowUp" || e.key === "ArrowDown") commit(e.target.value);
 					}}
 				/>
 				{unit && <span className="iv-num__unit">{unit}</span>}
@@ -210,9 +239,22 @@ function GloballyDisabledNotice() {
 	);
 }
 
+// NestedCascadeNotice — shown when this block is inside another cascade-enabled block.
+
+function NestedCascadeNotice() {
+	return (
+		<div className="iv-notice iv-notice--warning">
+			<strong>{__("Nested cascade detected.", "wp-inview")}</strong> {__("This may cause timing conflicts.", "wp-inview")}{" "}
+			<a href={DOCS_NESTED_CASCADE} target="_blank" rel="noreferrer">
+				{__("Learn how to set it up correctly →", "wp-inview")}
+			</a>
+		</div>
+	);
+}
+
 // AnimationPanel
 
-export default function AnimationPanel({ value, onChange, hideEnableToggle = false }) {
+export default function AnimationPanel({ value, onChange, clientId, hideEnableToggle = false }) {
 	const {
 		v,
 		enabled,
@@ -255,6 +297,21 @@ export default function AnimationPanel({ value, onChange, hideEnableToggle = fal
 		setTriggerMode,
 	} = useAnimationPanelState(value);
 
+	// Detect if any ancestor block has cascade enabled.
+	const isInsideCascade = useSelect(
+		(select) => {
+			if (!clientId) return false;
+			try {
+				const { getBlockParents, getBlockAttributes } = select("core/block-editor");
+				const parents = getBlockParents(clientId, true);
+				return parents.some((id) => !!getBlockAttributes(id)?.wpInView?.cascade);
+			} catch (_) {
+				return false;
+			}
+		},
+		[clientId],
+	);
+
 	// Easing chip options — built from schema, custom appended
 	const easingChipOptions = [...(easingList ?? []).filter((x) => x?.type === "preset").map((x) => ({ label: x.label, value: x.key })), { label: __("Custom…", "wp-inview"), value: "custom" }];
 
@@ -283,21 +340,23 @@ export default function AnimationPanel({ value, onChange, hideEnableToggle = fal
 							value={preset}
 							onChange={(next) => {
 								if (next === preset) return;
-								const removeKeys = [];
-								if (preset === "move") removeKeys.push("direction", "distance");
-								else if (preset === "zoom") removeKeys.push("zoomMode", "scaleFrom", "rubberMode", "rubberAmp", "rubber");
-								else if (preset === "blur") removeKeys.push("blurFrom");
-								else if (preset === "mask") removeKeys.push("maskVariant", "maskDirection", "maskFeather", "maskInset");
-								if (!useGlobal) {
-									onChange({ preset: next, ...seedPresetMissingFromGlobals(next, {}) }, { removeKeys });
-								} else {
-									onChange({ preset: next }, { removeKeys });
-								}
+
+								// Snapshot current state before leaving this preset.
+								const cacheUpdate = withCacheUpdate(v, preset, buildSnapshot(v));
+
+								// Restore from cache if available, otherwise seed from globals.
+								const cached = v._cache?.[next];
+								const restored = cached ? { ...cached } : seedPresetMissingFromGlobals(next, {});
+
+								onChange({ preset: next, ...cacheUpdate, ...restored }, { removeKeys: PRESET_KEYS[preset] ?? [] });
 							}}
 						/>
 
 						{/* ── Cascade ── */}
 						<IvToggle label={__("Cascade", "wp-inview")} checked={!!v.cascade} onChange={(next) => onChange({ cascade: !!next })} help={__("Animate inner elements in a cascade.", "wp-inview")} />
+
+						{/* ── Nested cascade warning ── */}
+						{!!v.cascade && isInsideCascade && <NestedCascadeNotice />}
 
 						<Divider />
 
@@ -307,10 +366,14 @@ export default function AnimationPanel({ value, onChange, hideEnableToggle = fal
 							checked={useGlobal}
 							onChange={(next) => {
 								if (next) {
-									onChange({ useGlobal: true }, { removeKeys: [] });
+									// Switching to global — snapshot current custom state before leaving.
+									onChange({ useGlobal: true, ...withCacheUpdate(v, preset, buildSnapshot(v)) });
 									return;
 								}
-								onChange({ useGlobal: false, ...seedPresetMissingFromGlobals(preset, v) });
+								// Switching to custom — restore from cache if available, otherwise seed from globals.
+								const cached = v._cache?.[preset];
+								const restored = cached ? { ...cached } : seedPresetMissingFromGlobals(preset, {});
+								onChange({ useGlobal: false, ...restored });
 							}}
 							help={__("When off you can customize your animation.", "wp-inview")}
 						/>
@@ -429,6 +492,21 @@ export default function AnimationPanel({ value, onChange, hideEnableToggle = fal
 										<TxtInput label={__("Root margin", "wp-inview")} value={rootMarginValue} onChange={(next) => onChange({ rootMargin: next.trim(), triggerPreset: "custom" })} placeholder="0px 0px -10% 0px" help={rootMarginHelp} />
 									</>
 								)}
+
+								<Divider />
+
+								{/* ── Restore defaults ── */}
+								<button
+									type="button"
+									className="iv-restore-defaults"
+									onClick={() => {
+										const fresh = seedPresetMissingFromGlobals(preset, {});
+										const cacheUpdate = withCacheUpdate(v, preset, {});
+										onChange({ ...fresh, ...cacheUpdate });
+									}}
+								>
+									{__("Restore defaults", "wp-inview")}
+								</button>
 							</>
 						)}
 					</>

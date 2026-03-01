@@ -243,12 +243,13 @@ function GloballyDisabledNotice() {
 
 function NestedCascadeNotice() {
 	return (
-		<div className="iv-notice iv-notice--warning">
-			<strong>{__("Nested cascade detected.", "wp-inview")}</strong> {__("This may cause timing conflicts.", "wp-inview")}{" "}
-			<a href={DOCS_NESTED_CASCADE} target="_blank" rel="noreferrer">
-				{__("Learn how to set it up correctly →", "wp-inview")}
-			</a>
-		</div>
+		//<div className="iv-notice iv-notice--warning">
+		//	<strong>{__("Nested cascade detected.", "wp-inview")}</strong> {__("This may cause timing conflicts.", "wp-inview")}{" "}
+		//	<a href={DOCS_NESTED_CASCADE} target="_blank" rel="noreferrer">
+		//		{__("Learn how to set it up correctly →", "wp-inview")}
+		//	</a>
+		//</div>
+		<span></span>
 	);
 }
 
@@ -505,7 +506,7 @@ export default function AnimationPanel({ value, onChange, clientId, hideEnableTo
 										onChange({ ...fresh, ...cacheUpdate });
 									}}
 								>
-									{__("Restore defaults", "wp-inview")}
+									{__("Reset to global settings", "wp-inview")}
 								</button>
 							</>
 						)}

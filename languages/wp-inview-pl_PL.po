@@ -565,6 +565,9 @@ msgstr "Przywróć ustawienia"
 msgid "Restore default settings"
 msgstr "Przywróć ustawienia domyślne"
 
+msgid "Reset to global settings"
+msgstr "Przywróć ustawienia globalne efektu"
+
 msgid "Resets all plugin settings to defaults. This cannot be undone."
 msgstr "Resetuje wszystkie ustawienia wtyczki do wartości domyślnych. Tej operacji nie można cofnąć."
 

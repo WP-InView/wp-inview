@@ -182,6 +182,7 @@
 			"Override the plugin UI language. \"Auto\" follows your WordPress language setting.": ["Nadpisz język interfejsu wtyczki. \"Automatycznie\" używa ustawień językowych WordPress."],
 			"Reset settings": ["Przywróć ustawienia domyślne"],
 			"Restore default settings": ["Przywróć ustawienia domyślne"],
+			"Reset to global settings": ["Przywróć ustawienia globalne efektu"],
 			"Resets all plugin settings to defaults. This cannot be undone.": ["Resetuje wszystkie ustawienia wtyczki do wartości domyślnych. Tej operacji nie można cofnąć."],
 			"Settings have been restored to defaults.": ["Ustawienia zostały przywrócone do wartości domyślnych."],
 			"Are you sure you want to restore default settings? This cannot be undone.": ["Czy na pewno chcesz przywrócić domyślne ustawienia? Tej operacji nie można cofnąć."],

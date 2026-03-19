@@ -1,7 +1,7 @@
 {
 	"name": "wp-inview",
 	"private": true,
-	"version": "0.9.0",
+	"version": "0.9.1",
 	"scripts": {
 		"build": "wp-scripts build && node ./tools/copy-build.js",
 		"start": "wp-scripts start",

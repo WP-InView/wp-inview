@@ -2,7 +2,7 @@
 // PageTransitionEngine: orchestrates outro (outgoing page) and intro (incoming
 // page) sequences, handles link interception and history/bfcache events.
 
-import { STORAGE_KEY, OVERLAY_ID, STATE_CLASSES } from "./constants.js";
+import { STORAGE_KEY, OVERLAY_ID } from "./constants.js";
 import { sanitizeDuration, sanitizeEasing, sanitizeColor, sanitizeOpacity, sanitizeVariant, sanitizeDirection, sanitizeBlurAmount, parseSafeState } from "./validators.js";
 import { ensureOverlay, unlockBody, setVariantClass, setDirection, setState, clearAll, applyCssVars } from "./overlay.js";
 import { introFade, introBlur, introCurtain } from "./intros.js";
@@ -34,7 +34,6 @@ export class PageTransitionEngine {
 		const key = sanitizeVariant(this.config.activeVariant || "fade");
 		const config = (this.config.variants || {})[key];
 		if (!config) {
-
 		}
 		return config ? { key, config } : { key: "fade", config: { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)", overlayColor: "#ffffff", overlayOpacity: 1 } };
 	}
@@ -50,6 +49,18 @@ export class PageTransitionEngine {
 		if (link.hasAttribute("data-no-transition")) return true;
 		if (href.includes("/wp-admin/") || href.includes("/wp-login.php")) return true;
 		if (href === window.location.href) return true;
+
+		// Lightbox libraries
+		const lightboxClasses = ["glightbox", "lightbox", "fancybox", "pswp", "venobox"];
+		if (lightboxClasses.some((cls) => link.classList.contains(cls))) return true;
+		if (link.hasAttribute("data-fancybox") || link.hasAttribute("data-gallery") || link.hasAttribute("data-lightbox")) return true;
+
+		// Direct links to media files
+		try {
+			const path = new URL(href, location.href).pathname;
+			if (/\.(jpe?g|png|gif|webp|svg|mp4|mov|webm|pdf)$/i.test(path)) return true;
+		} catch (_) {}
+
 		return false;
 	}
 
@@ -118,13 +129,17 @@ export class PageTransitionEngine {
 			const dir = sanitizeDirection(cfg.direction || "left");
 			payload.direction = dir;
 
-			this.overlay.classList.remove(...STATE_CLASSES);
+			// Set opacity inline before adding classes — bypasses the base
+			// "opacity:0" rule so the browser can see the curtain off-screen.
+			// Without this, opacity:0→1 and transform both change in the same
+			// frame and there is no starting state for the transition to animate from.
+			this.overlay.style.opacity = String(sanitizeOpacity(cfg.overlayOpacity));
 			this.overlay.style.transition = "none";
 
 			setVariantClass(this.overlay, variantKey);
 			setDirection(this.overlay, dir);
 
-			void this.overlay.offsetHeight; // force reflow
+			void this.overlay.offsetHeight; // force reflow — commit off-screen position
 			await raf();
 
 			this.overlay.style.transition = "";

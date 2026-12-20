@@ -17,7 +17,7 @@ import { initPageTransitions } from "./page-transition/index.js";
 
 	const globals = window.WP_INVIEW_GLOBALS || {};
 	const debug = globals?.debug === true;
-	const enabled = globals?.animation?.settings.enabled !== false;
+	const enabled = globals?.animation?.settings?.enabled !== false;
 
 	if (!enabled) {
 		document.documentElement.setAttribute("data-wp-inview-disabled", "1");

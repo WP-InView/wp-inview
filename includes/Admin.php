@@ -29,8 +29,9 @@ final class WP_InView_Admin {
 		add_action('admin_enqueue_scripts', [self::class, 'enqueue_assets']);
 
 		// Rejestracja handlera resetu z Settings taba.
-		// Musi być tutaj — Admin::register() jest wywoływane z Plugin::on_plugins_loaded(),
-		// więc hook admin_post_* jest zarejestrowany zanim WP przetworzy request.
+		// Musi być tutaj — Admin::register() jest wywoływane z Plugin::register_components()
+		// (init prio 5), więc hook admin_post_* jest zarejestrowany zanim admin-post.php
+		// odpali do_action('admin_post_...') (to dzieje się po init i admin_init).
 		if (class_exists('WP_InView_Admin_Tab_Settings')) {
 			WP_InView_Admin_Tab_Settings::register();
 		}

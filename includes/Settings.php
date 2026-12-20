@@ -21,9 +21,6 @@ final class WP_InView_Settings {
 	 */
 	private const CACHE_DURATION = DAY_IN_SECONDS;
 
-	private const DEBUG_OPT_POSTED   = '_wp_inview_debug_last_posted';
-	private const DEBUG_OPT_SANITIZE = '_wp_inview_debug_last_sanitized';
-
 	/**
 	 * Per-request cache (safe always).
 	 *
@@ -62,10 +59,6 @@ final class WP_InView_Settings {
 
 			$posted = is_array($raw) ? $raw : [];
 
-			if (WP_InView_Debug::enabled()) {
-				update_option(self::DEBUG_OPT_POSTED, $posted, false);
-			}
-
 			$defaults = (array) WP_InView_Schema::defaults();
 
 			// 1) current saved option
@@ -77,10 +70,6 @@ final class WP_InView_Settings {
 
 			// 3) overlay posted values onto base (only changes what was submitted)
 			$merged = self::deep_merge($base, $posted);
-
-			if (WP_InView_Debug::enabled()) {
-				update_option(self::DEBUG_OPT_SANITIZE, $merged, false);
-			}
 
 			$out = (array) WP_InView_Schema::sanitize_settings($merged);
 

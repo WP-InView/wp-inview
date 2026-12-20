@@ -18,7 +18,6 @@
 	$ui_step         = isset($ctx['ui_step']) && is_array($ctx['ui_step']) ? $ctx['ui_step'] : [];
 	$ui_cascade_info = isset($ctx['ui_cascade_info']) && is_array($ctx['ui_cascade_info']) ? $ctx['ui_cascade_info'] : [];
 	$ui_cascade_copy = isset($ctx['ui_cascade_copy']) && is_array($ctx['ui_cascade_copy']) ? $ctx['ui_cascade_copy'] : [];
-	$reset_url       = (string) ($ctx['reset_url'] ?? '');
 
 	// UI strings from Schema
 	$title       = (string) ($ui_cascade_info['title'] ?? __('Cascade', 'wp-inview'));

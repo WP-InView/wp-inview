@@ -329,7 +329,9 @@ trait WP_InView_Schema_Normalize {
 		$uiSrc = $src['ui'] ?? [];
 		$uiSrc = is_array($uiSrc) ? $uiSrc : [];
 
-		$allowedLangs = ['auto', 'en', 'pl', 'es'];
+		// Musi być spójne z selectem w Views/tabs/settings/layout.php
+		// oraz z locale_map w Plugin::load_textdomain().
+		$allowedLangs = ['auto', 'en', 'pl'];
 		$langDefault  = (string) ($defaults['ui']['language'] ?? 'auto');
 		$langRaw      = isset($uiSrc['language']) ? trim((string) $uiSrc['language']) : $langDefault;
 

@@ -2,10 +2,15 @@
 /**
  * Plugin Name: WP InView
  * Description: Lightweight animation plugin that adds modern scroll and page transition effects to WordPress blocks. Configure animations directly from the block sidebar, with precise control over triggers, timing, easing and global settings.
- * Version: 0.9.1
- * Author: WP InView (wpinview.com)
+ * Plugin URI: https://wpinview.com
+ * Version: 1.0.1
+ * Author: WP InSuite
+ * Author URI: https://wpinsuite.com
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: wp-inview
- * Requires at least: 6.0
+ * Domain Path: /languages
+ * Requires at least: 6.6
  * Requires PHP: 7.4
  */
 
@@ -14,7 +19,8 @@ if (! defined('ABSPATH')) {
 }
 
 define('WP_INVIEW_MIN_PHP', '7.4');
-define('WP_INVIEW_MIN_WP', '6.0');
+// 6.6 = minimum dla handle'a skryptu 'react-jsx-runtime' (zależność build/index.js).
+define('WP_INVIEW_MIN_WP', '6.6');
 
 /**
  * Quick link "Ustawienia" in Plugins list.
@@ -30,19 +36,19 @@ add_filter('plugin_action_links_wp-inview/wp-inview.php', function (array $links
 });
 /**
  * Row meta links under plugin description in Plugins list.
- * Adds: "Zobacz szczegóły" -> docs URL
+ * Adds: "Documentation" -> docs URL
  */
 add_filter('plugin_row_meta', function (array $links, string $file): array {
 	if ($file !== 'wp-inview/wp-inview.php') {
 		return $links;
 	}
 
-	$docs_url = 'https://example.com/docs/wp-inview'; // podmień później
+	$docs_url = 'https://wpinview.com/docs/';
 
 	$links[] = sprintf(
 		'<a href="%s" target="_blank" rel="noopener">%s</a>',
 		esc_url($docs_url),
-		esc_html__('View details', 'wp-inview')
+		esc_html__('Documentation', 'wp-inview')
 	);
 
 	return $links;
@@ -91,7 +97,8 @@ if (version_compare($cur_wp, WP_INVIEW_MIN_WP, '<')) {
  * Keep aliases for backward-compatibility with current codebase.
  */
 if (! defined('WP_INVIEW_VERSION')) {
-	define('WP_INVIEW_VERSION', '0.9.0');
+	// Musi być zsynchronizowane z nagłówkiem "Version" powyżej.
+	define('WP_INVIEW_VERSION', '1.0.1');
 }
 
 if (! defined('WP_INVIEW_FILE')) {

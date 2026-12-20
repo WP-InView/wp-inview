@@ -10,8 +10,8 @@
  * Output:
  *   dist/wp-inview-{version}.zip
  *
- * The ZIP contains only production files. Source, node_modules,
- * dev tooling and .pot files are excluded.
+ * The ZIP contains runtime files plus source (src/, tools/, package files)
+ * required to rebuild build/. node_modules, dist and .pot files are excluded.
  */
 
 const fs = require("fs");
@@ -30,7 +30,21 @@ const zipPath = path.join(distDir, zipName);
 
 // Files and folders to include (relative to root).
 // Folders are included recursively; individual files are listed explicitly.
-const INCLUDE = ["wp-inview.php", "uninstall.php", "readme.txt", "includes", "assets", "build", "languages"];
+// src/, tools/ and package files are shipped so the build can be reproduced
+// (WordPress.org guideline: human-readable source for compiled code).
+const INCLUDE = [
+	"wp-inview.php",
+	"uninstall.php",
+	"readme.txt",
+	"includes",
+	"assets",
+	"build",
+	"languages",
+	"src",
+	"tools",
+	"package.json",
+	"package-lock.json",
+];
 
 // Glob patterns to exclude even if they fall inside an included folder.
 // Uses zip's -x flag — patterns must match the path inside the archive.

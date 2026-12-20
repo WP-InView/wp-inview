@@ -68,12 +68,6 @@ final class WP_InView_Admin_Tab_Cascade {
 		$ui_limit    = self::arr($ui_fields['limit'] ?? null);
 		$ui_step     = self::arr($ui_fields['step'] ?? null);
 
-		$reset_url = wp_nonce_url(
-			admin_url('admin-post.php?action=wp_inview_reset'),
-			'wp_inview_reset',
-			'_wpnonce_wp_inview_reset'
-		);
-
 		$ctx = [
 			// values
 			'selector'        => $selector,
@@ -86,9 +80,6 @@ final class WP_InView_Admin_Tab_Cascade {
 			'ui_step'         => $ui_step,
 			'ui_cascade_info' => $ui_cascade_info,
 			'ui_cascade_copy' => $ui_cascade_copy,
-
-			// misc
-			'reset_url'       => $reset_url,
 		];
 
 		$view_path = WP_InView_Helpers::path('includes/Admin/Views/tabs/cascade/layout.php');

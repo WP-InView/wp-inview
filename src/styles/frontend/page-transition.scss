@@ -28,6 +28,18 @@
 	z-index: 99999;
 	pointer-events: none;
 	opacity: var(--wp-inview-pt-opacity);
+
+	/* Poza przejściem overlay nie może być renderowany. Wtyczki wysokiego
+	   kontrastu (np. WP Accessibility) wymuszają `div { background: black
+	   !important }` — bez tego bezczynny overlay zasłaniał całą stronę. */
+	visibility: hidden;
+	outline: 0;
+}
+
+#wp-inview-pt-overlay.wp-inview-pt-fade,
+#wp-inview-pt-overlay.wp-inview-pt-blur,
+#wp-inview-pt-overlay.wp-inview-pt-curtain {
+	visibility: visible;
 }
 
 #wp-inview-pt-overlay.wp-inview-pt-active {

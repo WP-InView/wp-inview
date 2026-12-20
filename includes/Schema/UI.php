@@ -324,7 +324,7 @@ trait WP_InView_Schema_UI {
 							'label'       => __('Child selector', 'wp-inview'),
 							'help'        => __('Target elements by tag or class. Leave empty to auto-detect.', 'wp-inview'),
 							'placeholder' => __('img, li, .your-class', 'wp-inview'),
-							'docs'        => 'https://docs.wp-inview.com/cascade#selector',
+							'docs'        => 'https://wpinview.com/docs/',
 							'maxLen'      => 120,
 						],
 						'limit'    => [

@@ -9,12 +9,16 @@ if (! defined('ABSPATH')) {
 final class WP_InView_Plugin {
 
 	public static function init(): void {
-		// Priorytet 1 — przed wszystkimi innymi hookami pluginu (prio 5).
-		// Musi być na plugins_loaded, nie na init — inaczej __() wywołane
-		// wcześniej (w register_setting, get_tabs, ui_schema) nie mają tłumaczeń.
-		add_action('plugins_loaded', [self::class, 'load_textdomain'], 1);
+		// WP 6.7+: tłumaczenia wolno ładować najwcześniej na hooku init.
+		// load_plugin_textdomain() odracza faktyczne ładowanie do just-in-time
+		// loadera, a każde __() wykonane przed init kończy się notice'em
+		// _doing_it_wrong ("Translation loading for the wp-inview domain was
+		// triggered too early"). Dlatego zarówno load_textdomain, jak i cała
+		// rejestracja komponentów (register_setting z defaults zawierającymi __())
+		// wiszą na init: textdomain na prio 1, rejestracja na prio 5.
+		add_action('init', [self::class, 'load_textdomain'], 1);
 
-		add_action('plugins_loaded', [self::class, 'on_plugins_loaded'], 5);
+		add_action('init', [self::class, 'register_components'], 5);
 		add_action('init', [self::class, 'on_init'], 20);
 	}
 
@@ -89,7 +93,12 @@ final class WP_InView_Plugin {
 		}
 	}
 
-	public static function on_plugins_loaded(): void {
+	/**
+	 * Rejestracja komponentów pluginu.
+	 * Hook: init prio 5 — po load_textdomain (prio 1), więc wszystkie __()
+	 * w Schema::defaults()/ui_schema() mają już dostępne tłumaczenia.
+	 */
+	public static function register_components(): void {
 		if (class_exists('WP_InView_Settings')) {
 			WP_InView_Settings::register();
 		}

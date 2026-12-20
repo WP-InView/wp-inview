@@ -10,6 +10,7 @@ export function ensureOverlay() {
 	if (!el) {
 		el = document.createElement("div");
 		el.id = OVERLAY_ID;
+		el.setAttribute("aria-hidden", "true");
 		document.body.appendChild(el);
 	}
 	return el;

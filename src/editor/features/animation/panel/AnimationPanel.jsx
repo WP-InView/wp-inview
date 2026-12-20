@@ -5,7 +5,7 @@ import { __experimentalDivider as Divider } from "@wordpress/components";
 import useAnimationPanelState from "./utils/useAnimationPanelState";
 import { seedPresetMissingFromGlobals } from "../domain/presetValue";
 
-const DOCS_NESTED_CASCADE = "https://docs.wp-inview.com/cascade#nested";
+const DOCS_NESTED_CASCADE = "https://wpinview.com/docs/";
 
 const PRESET_KEYS = {
 	move: ["direction", "distance"],

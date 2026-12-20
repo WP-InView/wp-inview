@@ -1,9 +1,9 @@
 === WP InView ===
-Contributors: devfactory
-Tags: animation, scroll animation, motion, block editor, gutenberg, page transition
-Requires at least: 6.2
-Tested up to: 6.7
-Stable tag: 0.9.0
+Contributors: wpinsuite
+Tags: animation, scroll animation, block editor, gutenberg, page transition
+Requires at least: 6.6
+Tested up to: 7.1
+Stable tag: 1.0.1
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -71,13 +71,13 @@ All strings are translatable. Ships with a Polish (pl_PL) translation. Compatibl
 
 = Minimum requirements =
 
-* WordPress 6.2 or higher
+* WordPress 6.6 or higher
 * PHP 7.4 or higher
 * A modern browser (Chrome, Firefox, Safari, Edge - current versions)
 
 == Frequently Asked Questions ==
 
-= Animations work in the editor but not on the live site =
+= Why don't animations play in the block editor? =
 
 This is intentional. The plugin detects the block editor environment and suppresses animations there to avoid interfering with editing. They activate on the published frontend.
 
@@ -143,7 +143,29 @@ When Page Transition is enabled, the overlay colour and state are stored in `ses
 
 No cookies are set. No data leaves the visitor's browser.
 
+== Source Code ==
+
+The plugin ships with its full, non-minified source code in the `src/` directory. The compiled files in `build/` are generated from it with [@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts):
+
+1. Install Node.js (LTS) and run `npm install` in the plugin directory.
+2. Run `npm run build` to regenerate `build/`.
+
 == Changelog ==
+
+= 1.0.1 =
+* Fixed: with Page Transition enabled, high-contrast modes that force element backgrounds (e.g. the WP Accessibility toolbar) turned the idle transition overlay into an opaque layer covering the whole page. The overlay is now hidden outside of a running transition.
+* Accessibility: the transition overlay is marked `aria-hidden`.
+* Changed: minimum WordPress version raised to 6.6 (required by the block editor script dependencies).
+* Changed: page transition bootstrap script and styles are now printed through the WordPress script/style APIs.
+* Removed: debug-only storage of raw settings submissions in the database.
+* Added: "Documentation" link in the Plugins list.
+* Source code (`src/`) and build configuration are now included in the plugin package.
+
+= 0.9.1 =
+* Fixed: translations were loaded too early (plugins_loaded), causing a `_doing_it_wrong` notice on WordPress 6.7+. Textdomain and settings registration now run on `init`.
+* Fixed: version constant was out of sync with the plugin header.
+* Fixed: missing build asset manifest could cause a fatal error in the block editor instead of a graceful skip.
+* Consistency: minimum WordPress version aligned to 6.2 (required by WP_HTML_Tag_Processor).
 
 = 0.9.0 =
 * Initial public release candidate.
@@ -161,6 +183,9 @@ No cookies are set. No data leaves the visitor's browser.
 * Requires WordPress 6.2+, PHP 7.4+.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Fixes the page disappearing in high-contrast mode (WP Accessibility) when Page Transition is enabled. Requires WordPress 6.6 or higher.
 
 = 0.9.0 =
 Initial release. No upgrade path required.

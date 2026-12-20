@@ -41,6 +41,7 @@ final class WP_InView_Assets {
 		// After all render_block filters have run, enqueue if anything was marked.
 		add_action('wp_footer', [self::class, 'enqueue_frontend_if_needed'], 1);
 
+		add_action('wp_enqueue_scripts', [self::class, 'enqueue_page_transition_bootstrap_style'], 1);
 		add_action('wp_head', [self::class, 'output_page_transition_bootstrap'], 0);
 		add_action('wp_body_open', [self::class, 'output_page_transition_bootstrap'], 0);
 	}
@@ -85,23 +86,43 @@ final class WP_InView_Assets {
 		return '';
 	}
 
-	public static function output_page_transition_bootstrap(): void {
-		static $printed = false;
-		if ($printed) {return;}
-		$printed = true;
-
+	private static function page_transition_enabled(): bool {
 		$settings = class_exists('WP_InView_Settings') && method_exists('WP_InView_Settings', 'get')
 			? (array) WP_InView_Settings::get()
 			: [];
 
 		$page_transition = isset($settings['pageTransition']) && is_array($settings['pageTransition']) ? $settings['pageTransition'] : [];
-		$enabled         = (bool) ($page_transition['enabled'] ?? false);
-		if (! $enabled) {return;}
+		return (bool) ($page_transition['enabled'] ?? false);
+	}
+
+	/**
+	 * Pre-paint CSS for page transition (hides body while the bootstrap lock is active).
+	 * Printed by core in wp_head (wp_print_styles, prio 8).
+	 */
+	public static function enqueue_page_transition_bootstrap_style(): void {
+		if (! self::page_transition_enabled()) {
+			return;
+		}
 
 		$css = self::read_inline_asset(WP_INVIEW_DIR . 'assets/css/bootstrap/__page-transition-bootstrap.css', 'css');
-		if ($css !== '') {
-			echo '<style id="wp-inview-pt-pre">' . $css . '</style>' . "\n";
+		if ($css === '') {
+			return;
 		}
+
+		wp_register_style('wp-inview-pt-pre', false, [], WP_INVIEW_VERSION);
+		wp_enqueue_style('wp-inview-pt-pre');
+		wp_add_inline_style('wp-inview-pt-pre', $css);
+	}
+
+	public static function output_page_transition_bootstrap(): void {
+		static $printed = false;
+		if ($printed) {return;}
+		$printed = true;
+
+		if (! self::page_transition_enabled()) {return;}
+
+		$js = self::read_inline_asset(WP_INVIEW_DIR . 'assets/js/bootstrap/__page-transition-bootstrap.js', 'js');
+		if ($js === '') {return;}
 
 		$config = [
 			'storageKey' => self::PAGE_TRANSITION_STORAGE_KEY,
@@ -111,21 +132,19 @@ final class WP_InView_Assets {
 			'defaultBg'  => '#ffffff',
 		];
 
-		echo '<script>window.WP_INVIEW_PT_BOOTSTRAP_CONFIG=' . wp_json_encode($config) . ';</script>' . "\n";
-
-		$js = self::read_inline_asset(WP_INVIEW_DIR . 'assets/js/bootstrap/__page-transition-bootstrap.js', 'js');
-		if ($js !== '') {
-			echo '<script>' . $js . '</script>' . "\n";
-		}
+		wp_print_inline_script_tag(
+			'window.WP_INVIEW_PT_BOOTSTRAP_CONFIG=' . wp_json_encode($config) . ";\n" . $js,
+			['id' => 'wp-inview-pt-bootstrap']
+		);
 	}
 
 	public static function enqueue_editor(): void {
 		$asset_file = WP_INVIEW_DIR . 'build/index.asset.php';
 
-		if (! WP_InView_Debug::verify_file($asset_file, 'build asset manifest')) {
-			if (WP_InView_Debug::is_development()) {
-				return;
-			}
+		// Twardy warunek (nie tylko w dev): require brakującego pliku = fatal error.
+		if (! file_exists($asset_file)) {
+			WP_InView_Debug::warn('Missing build asset manifest', ['path' => $asset_file]);
+			return;
 		}
 
 		$asset = require $asset_file;
@@ -135,7 +154,7 @@ final class WP_InView_Assets {
 
 		$index_js_path = WP_INVIEW_DIR . 'build/index.js';
 
-		if (! WP_InView_Debug::verify_file($index_js_path, 'build asset manifest')) {
+		if (! WP_InView_Debug::verify_file($index_js_path, 'editor script bundle')) {
 			if (WP_InView_Debug::is_development()) {
 				return;
 			}
@@ -212,7 +231,7 @@ final class WP_InView_Assets {
 				wp.i18n.setLocaleData( localeData, domain );
 			} )( %s, %s );',
 			wp_json_encode($domain),
-			$json
+			wp_json_encode($data)
 		);
 
 		wp_add_inline_script($script_handle, $script, 'before');

@@ -8,20 +8,18 @@ if (! defined('ABSPATH')) {
 
 final class WP_InView_Admin {
 
-	private const MENU_SLUG = 'wp-inview';
+	private const MENU_SLUG = WP_InView_Constants::PAGE_SLUG;
 
 	private static function get_current_tab(): string {
 		if (! isset($_GET['tab'])) { // phpcs:ignore WordPress.Security.NonceVerification
-			return 'animation';
+			return WP_InView_Constants::DEFAULT_TAB;
 		}
 
 		$tab = sanitize_key(wp_unslash($_GET['tab'])); // phpcs:ignore WordPress.Security.NonceVerification
 
 		// 'settings' musi być tutaj — bez tego get_current_tab() zwraca 'animation'
 		// dla taba settings, co powoduje że enqueue_assets ładuje złe moduły JS.
-		$valid_tabs = ['animation', 'cascade', 'transition', 'settings'];
-
-		return in_array($tab, $valid_tabs, true) ? $tab : 'animation';
+		return in_array($tab, WP_InView_Constants::TABS, true) ? $tab : WP_InView_Constants::DEFAULT_TAB;
 	}
 
 	public static function register(): void {
@@ -58,16 +56,15 @@ final class WP_InView_Admin {
 
 		// Nonce was already verified by options.php (check_admin_referer) before this redirect.
 		$option_page = isset($_POST['option_page']) ? sanitize_key(wp_unslash($_POST['option_page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		if ($option_page !== 'wp_inview') {
+		if ($option_page !== WP_InView_Constants::OPTION_GROUP) {
 			return $location;
 		}
 
 		// Odczytaj aktywny tab z ukrytego pola formularza.
-		$tab = isset($_POST['_wp_inview_current_tab']) ? sanitize_key(wp_unslash($_POST['_wp_inview_current_tab'])) : 'animation'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$tab = isset($_POST['_wp_inview_current_tab']) ? sanitize_key(wp_unslash($_POST['_wp_inview_current_tab'])) : WP_InView_Constants::DEFAULT_TAB; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
-		$valid_tabs = ['animation', 'cascade', 'transition', 'settings'];
-		if (! in_array($tab, $valid_tabs, true)) {
-			$tab = 'animation';
+		if (! in_array($tab, WP_InView_Constants::TABS, true)) {
+			$tab = WP_InView_Constants::DEFAULT_TAB;
 		}
 
 		return add_query_arg(

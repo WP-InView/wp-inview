@@ -251,7 +251,7 @@ final class WP_InView_Assets {
 	 * @return string|null
 	 */
 	private static function resolve_js_translation_file(): ?string {
-		$raw  = get_option('wp_inview_settings', []);
+		$raw  = get_option(WP_InView_Constants::OPTION_KEY, []);
 		$lang = is_array($raw) ? (string) ($raw['ui']['language'] ?? 'auto') : 'auto';
 
 		if ($lang === 'en') {
@@ -416,7 +416,7 @@ final class WP_InView_Assets {
 			$settings = (array) WP_InView_Settings::get();
 		}
 
-		$raw = get_option('wp_inview_settings', []);
+		$raw = get_option(WP_InView_Constants::OPTION_KEY, []);
 
 		$animation       = isset($settings['animation']) && is_array($settings['animation']) ? $settings['animation'] : [];
 		$page_transition = isset($settings['pageTransition']) && is_array($settings['pageTransition']) ? $settings['pageTransition'] : [];
@@ -429,7 +429,7 @@ final class WP_InView_Assets {
 		return [
 			'schemaVersion'  => $schema_version,
 			'pluginVersion'  => defined('WP_INVIEW_VERSION') ? (string) WP_INVIEW_VERSION : '',
-			'settingsUrl'    => admin_url('options-general.php?page=wp-inview'),
+			'settingsUrl'    => admin_url('options-general.php?page=' . WP_InView_Constants::PAGE_SLUG),
 			'animation'      => $animation,
 			'pageTransition' => $page_transition,
 			'ui'             => array_merge(

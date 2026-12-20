@@ -40,7 +40,7 @@ final class WP_InView_Plugin {
 	 * Używamy get_option() bezpośrednio — Settings::register() jeszcze się nie wykonało.
 	 */
 	public static function load_textdomain(): void {
-		$raw  = get_option('wp_inview_settings', []);
+		$raw  = get_option(WP_InView_Constants::OPTION_KEY, []);
 		$lang = is_array($raw) ? (string) ($raw['ui']['language'] ?? 'auto') : 'auto';
 
 		if ($lang === 'auto' || $lang === '') {

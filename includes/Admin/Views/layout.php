@@ -31,7 +31,7 @@
   </form>
 
   <form method="post" action="options.php" data-wp-inview-form="1">
-    <?php settings_fields('wp_inview'); ?>
+    <?php settings_fields(WP_InView_Constants::OPTION_GROUP); ?>
 
     <?php
     	/**

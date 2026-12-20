@@ -9,6 +9,7 @@ if (! defined('ABSPATH')) {
 final class WP_InView_Loader {
 
 	public static function load_core(): void {
+		require_once WP_INVIEW_DIR . 'includes/Constants.php';
 		require_once WP_INVIEW_DIR . 'includes/Debug.php';
 		require_once WP_INVIEW_DIR . 'includes/Helpers.php';
 		require_once WP_INVIEW_DIR . 'includes/Schema.php';

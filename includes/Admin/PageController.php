@@ -27,7 +27,7 @@ final class WP_InView_Admin_PageController {
 		// Step 2: Get and sanitize tab parameter
 		$tab_raw = isset($_GET['tab']) && is_string($_GET['tab'])
 			? sanitize_key(wp_unslash($_GET['tab']))
-			: 'animation';
+			: WP_InView_Constants::DEFAULT_TAB;
 
 		// Step 3: Verify tab exists
 		if (! isset($tabs[$tab_raw])) {
@@ -36,7 +36,7 @@ final class WP_InView_Admin_PageController {
 					'tab' => $tab_raw,
 				]);
 			}
-			$tab_raw = 'animation';
+			$tab_raw = WP_InView_Constants::DEFAULT_TAB;
 		} // Optional: Verify nonce if present (for future enhancement)
 		if (isset($_GET['_wpnonce'])) {
 			$nonce_action = 'wp_inview_tab_' . $tab_raw;

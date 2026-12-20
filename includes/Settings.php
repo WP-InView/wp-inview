@@ -8,7 +8,7 @@ if (! defined('ABSPATH')) {
 
 final class WP_InView_Settings {
 
-	public const OPTION_KEY = 'wp_inview_settings';
+	public const OPTION_KEY = WP_InView_Constants::OPTION_KEY;
 
 	/**
 	 * Transient cache key prefix.
@@ -29,7 +29,7 @@ final class WP_InView_Settings {
 	private static $cache = null;
 
 	public static function register(): void {
-		register_setting('wp_inview', self::OPTION_KEY, [
+		register_setting(WP_InView_Constants::OPTION_GROUP, self::OPTION_KEY, [
 			'type'              => 'array',
 			'sanitize_callback' => [self::class, 'sanitize_callback'],
 			'default'           => (array) WP_InView_Schema::defaults(),

@@ -11,7 +11,7 @@
 	$panel_mode     = (string) ($ctx['panel_mode'] ?? 'popup');
 	$show_lv_badges = (bool) ($ctx['show_lv_badges'] ?? true);
 	$just_reset     = ! empty($ctx['just_reset']);
-	$option_key     = (string) ($ctx['option_key'] ?? 'wp_inview_settings');
+	$option_key     = (string) ($ctx['option_key'] ?? WP_InView_Constants::OPTION_KEY);
 ?>
 
 <div class="wp-inview-card-wrap">

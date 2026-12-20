@@ -9,8 +9,8 @@ if (! defined('ABSPATH')) {
 final class WP_InView_Admin_Tab_Settings extends WP_InView_Admin_Tab_Base {
 
 	private const TAB_KEY    = 'settings';
-	private const PAGE_SLUG  = 'wp-inview';
-	private const OPTION_KEY = 'wp_inview_settings';
+	private const PAGE_SLUG  = WP_InView_Constants::PAGE_SLUG;
+	private const OPTION_KEY = WP_InView_Constants::OPTION_KEY;
 
 	private const ACTION_RESET       = 'wp_inview_reset_settings';
 	private const NONCE_ACTION_RESET = 'wp_inview_reset_settings';

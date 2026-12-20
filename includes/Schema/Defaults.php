@@ -16,7 +16,7 @@ trait WP_InView_Schema_Defaults {
 	 * later (wp_inview_install_version, set on activation) show them at once.
 	 */
 	public static function default_animate_on_load(): bool {
-		$installed = get_option('wp_inview_install_version', '');
+		$installed = get_option(WP_InView_Constants::INSTALL_VERSION_OPTION, '');
 		if (! is_string($installed) || $installed === '') {
 			return true;
 		}

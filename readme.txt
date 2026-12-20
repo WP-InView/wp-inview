@@ -3,7 +3,7 @@ Contributors: wpinsuite
 Tags: animation, scroll animation, block editor, gutenberg, page transition
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -152,6 +152,11 @@ The plugin ships with its full, non-minified source code in the `src/` directory
 
 == Changelog ==
 
+= 1.0.5 =
+* Code quality: internal refactoring with no change to how animations and page transitions look or behave. Shared code for the settings tabs, the page transition fields and the preset definitions; one list of easing presets; option names and the admin page slug defined in one place; one code path for global and per-block animation values; one "unsaved changes" state in the settings page scripts.
+* Changed: an invalid (non-numeric) per-block value now falls back to the preset's documented default instead of an older hard-coded number (trigger threshold 0, blur 10 px, zoom-in scale 0.95). Values saved by the block editor are always valid, so existing blocks are not affected.
+* Changed: per-block mask feather, mask inset, rubber strength and zoom scale are limited to the ranges shown in the settings, like the other fields.
+
 = 1.0.4 =
 * New setting: "Animate elements visible on page load" (Settings → WP InView → Animation tab). When it is off, elements already visible when the page loads (for example a hero section) appear at once in their final state, and only the content further down animates when scrolled into view. This makes the largest element of the page show sooner (Largest Contentful Paint).
 * Sites updated from an earlier version: the new setting is on, so animations look exactly as before. Turn it off to show the first screen without waiting for the animation. New installs: the setting is off.
@@ -211,6 +216,9 @@ The plugin ships with its full, non-minified source code in the `src/` directory
 * Requires WordPress 6.2+, PHP 7.4+.
 
 == Upgrade Notice ==
+
+= 1.0.5 =
+Internal code cleanup with no visible changes to animations, page transitions or settings.
 
 = 1.0.4 =
 New setting "Animate elements visible on page load" (Animation tab). It stays on after the update, so your site looks the same; turn it off for a faster first screen (LCP). Also fixes page transitions taking over links handled by other plugins.

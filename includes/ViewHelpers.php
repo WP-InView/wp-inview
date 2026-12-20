@@ -17,12 +17,67 @@ final class WP_InView_ViewHelpers {
 	 */
 	private const MASK_DIRECTIONS = ['up', 'down', 'left', 'right', 'horizontal', 'vertical'];
 
+	/** REST route used by the editor's ServerSideRender previews. */
+	private const BLOCK_RENDERER_ROUTE = '/wp/v2/block-renderer/';
+
+	/**
+	 * Depth of /wp/v2/block-renderer requests currently being handled.
+	 * While > 0, inject_animation() leaves the markup untouched.
+	 */
+	private static int $block_renderer_depth = 0;
+
 	public static function register(): void {
 		// Very late, so other render_block filters don't overwrite our injected attrs.
 		add_filter('render_block', [self::class, 'inject_animation'], 9999, 2);
+
+		add_filter('rest_request_before_callbacks', [self::class, 'enter_block_renderer'], 10, 3);
+		add_filter('rest_request_after_callbacks', [self::class, 'leave_block_renderer'], 10, 3);
+	}
+
+	/**
+	 * Editor previews (ServerSideRender → /wp/v2/block-renderer) get no animation markup,
+	 * same as blocks rendered in JS: the editor has no InView runtime. It also avoids
+	 * treating query-string values ("false") as enabled, because the REST schema of the
+	 * object attribute does not cast nested values.
+	 *
+	 * @param mixed $response
+	 * @param mixed $handler
+	 * @param mixed $request
+	 * @return mixed
+	 */
+	public static function enter_block_renderer($response, $handler, $request) {
+		if (self::is_block_renderer_request($request)) {
+			self::$block_renderer_depth++;
+		}
+		return $response;
+	}
+
+	/**
+	 * @param mixed $response
+	 * @param mixed $handler
+	 * @param mixed $request
+	 * @return mixed
+	 */
+	public static function leave_block_renderer($response, $handler, $request) {
+		if (self::$block_renderer_depth > 0 && self::is_block_renderer_request($request)) {
+			self::$block_renderer_depth--;
+		}
+		return $response;
+	}
+
+	/**
+	 * @param mixed $request
+	 */
+	private static function is_block_renderer_request($request): bool {
+		return $request instanceof WP_REST_Request
+			&& strpos($request->get_route(), self::BLOCK_RENDERER_ROUTE) === 0;
 	}
 
 	public static function inject_animation(string $content, array $block): string {
+		if (self::$block_renderer_depth > 0) {
+			return $content;
+		}
+
 		$attrs = isset($block['attrs']) && is_array($block['attrs']) ? $block['attrs'] : [];
 		$cfg   = $attrs['wpInView'] ?? null;
 

@@ -12,6 +12,7 @@ final class WP_InView_Loader {
 		require_once WP_INVIEW_DIR . 'includes/Debug.php';
 		require_once WP_INVIEW_DIR . 'includes/Helpers.php';
 		require_once WP_INVIEW_DIR . 'includes/Schema.php';
+		require_once WP_INVIEW_DIR . 'includes/BlockAttributes.php';
 		require_once WP_INVIEW_DIR . 'includes/Settings.php';
 		require_once WP_INVIEW_DIR . 'includes/Assets.php';
 		require_once WP_INVIEW_DIR . 'includes/ViewHelpers.php';

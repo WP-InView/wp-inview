@@ -56,6 +56,35 @@ final class WP_InView_Schema {
 
 	public const SCHEMA_VERSION = 1;
 
+	/** Nazwa atrybutu bloku z konfiguracją animacji. */
+	public const BLOCK_ATTRIBUTE_NAME = 'wpInView';
+
+	/**
+	 * Definicja atrybutu bloku `wpInView` — jedyne źródło prawdy dla PHP i JS.
+	 *
+	 * PHP: rejestrowana dla bloków przez WP_InView_BlockAttributes (filtr register_block_type_args).
+	 * JS:  przekazywana do edytora jako WP_INVIEW_GLOBALS.blockAttribute i używana w
+	 *      src/editor/features/animation/extension/filters.js.
+	 *
+	 * Bez __(): stała jest czytana przed init (rejestracja bloków), gdy tłumaczeń jeszcze nie ma.
+	 *
+	 * NIE zmieniać nazwy, struktury, wartości ani kolejności kluczy `default`:
+	 * edytor pomija w treści bloku wartość równą domyślnej (porównuje serializowany JSON),
+	 * więc każda zmiana zmienia serializację już zapisanych bloków.
+	 *
+	 * @var array{type:string,default:array<string,mixed>}
+	 */
+	public const BLOCK_ATTRIBUTE = [
+		'type'    => 'object',
+		'default' => [
+			'enabled'   => false,
+			'preset'    => 'move',
+			'useGlobal' => true,
+			// Per-block toggle. Global cascade parameters live in plugin settings.
+			'cascade'   => false,
+		],
+	];
+
 	/** @var array<string,mixed>|null */
 	private static $cache_registry = null;
 

@@ -187,9 +187,16 @@ final class WP_InView_Assets {
 			WP_InView_Debug::warn('Missing editor stylesheet', ['path' => $editor_css_path]);
 		}
 
+		// blockAttribute: definicja atrybutu bloku wpInView dla filters.js (jedno źródło
+		// z PHP). Tylko w edytorze — globale frontu się nie zmieniają.
+		$editor_globals = array_merge(
+			self::get_globals(),
+			['blockAttribute' => WP_InView_Schema::BLOCK_ATTRIBUTE]
+		);
+
 		wp_add_inline_script(
 			'wp-inview-editor',
-			'window.WP_INVIEW_GLOBALS=' . wp_json_encode(self::get_globals()) . ';',
+			'window.WP_INVIEW_GLOBALS=' . wp_json_encode($editor_globals) . ';',
 			'before'
 		);
 	}

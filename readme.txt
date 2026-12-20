@@ -3,7 +3,7 @@ Contributors: wpinsuite
 Tags: animation, scroll animation, block editor, gutenberg, page transition
 Requires at least: 6.6
 Tested up to: 7.1
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -152,6 +152,10 @@ The plugin ships with its full, non-minified source code in the `src/` directory
 
 == Changelog ==
 
+= 1.0.2 =
+* Fixed: blocks rendered on the server in the editor (ServerSideRender) failed to load with "Error loading block: Invalid parameter(s): attributes" (wpInView is not a valid property). This affected dynamic blocks from WordPress core (e.g. Archives, Calendar, Latest Comments) and from other plugins. The attribute is now registered on the server for all blocks.
+* Changed: server-rendered block previews in the editor no longer receive animation markup, matching the other blocks in the editor. The front end is unchanged.
+
 = 1.0.1 =
 * Fixed: with Page Transition enabled, high-contrast modes that force element backgrounds (e.g. the WP Accessibility toolbar) turned the idle transition overlay into an opaque layer covering the whole page. The overlay is now hidden outside of a running transition.
 * Accessibility: the transition overlay is marked `aria-hidden`.
@@ -183,6 +187,9 @@ The plugin ships with its full, non-minified source code in the `src/` directory
 * Requires WordPress 6.2+, PHP 7.4+.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Fixes "Error loading block" in the editor for dynamic blocks (e.g. Archives, Calendar, Latest Comments and blocks from other plugins).
 
 = 1.0.1 =
 Fixes the page disappearing in high-contrast mode (WP Accessibility) when Page Transition is enabled. Requires WordPress 6.6 or higher.

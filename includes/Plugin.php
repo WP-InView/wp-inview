@@ -9,6 +9,13 @@ if (! defined('ABSPATH')) {
 final class WP_InView_Plugin {
 
 	public static function init(): void {
+		// Atrybut bloku wpInView po stronie serwera (dla /wp/v2/block-renderer).
+		// Podpinane teraz, przy wczytaniu wtyczki, a nie na init: bloki rdzenia
+		// i innych wtyczek rejestrują się na init i filtr musi już wtedy istnieć.
+		if (class_exists('WP_InView_BlockAttributes')) {
+			WP_InView_BlockAttributes::register();
+		}
+
 		// WP 6.7+: tłumaczenia wolno ładować najwcześniej na hooku init.
 		// load_plugin_textdomain() odracza faktyczne ładowanie do just-in-time
 		// loadera, a każde __() wykonane przed init kończy się notice'em

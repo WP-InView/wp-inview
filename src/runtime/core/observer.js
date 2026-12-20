@@ -1,6 +1,7 @@
 
 import { enterView, leaveView } from "./states.js";
 import { validateRootMargin } from "../utils/validators.js";
+import { holdRevealed } from "./reveal.js";
 
 export const initObservers = (items) => {
 	if (!items || !items.length) return;
@@ -45,7 +46,7 @@ export const initObservers = (items) => {
 					const c = group.byEl.get(el) || cfg;
 
 					if (entry.isIntersecting) enterView(el, c, observer);
-					else leaveView(el, c);
+					else if (!holdRevealed(el, entry.boundingClientRect)) leaveView(el, c);
 				}
 			},
 			{ threshold, rootMargin },

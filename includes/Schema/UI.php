@@ -21,12 +21,14 @@ trait WP_InView_Schema_UI {
 		$schema = [
 			'animation'      => [
 				'info'     => [
-					'title'            => __('Animation dashboard', 'wp-inview'),
-					'desc'             => __('Global settings and presets for in-view animations.', 'wp-inview'),
-					'toggleSwitchHelp' => __('Page transitions are unaffected.', 'wp-inview'),
-					'enableLabel'      => __('Enable animations', 'wp-inview'),
-					'switchOn'         => __('On', 'wp-inview'),
-					'switchOff'        => __('Off', 'wp-inview'),
+					'title'              => __('Animation dashboard', 'wp-inview'),
+					'desc'               => __('Global settings and presets for in-view animations.', 'wp-inview'),
+					'toggleSwitchHelp'   => __('Page transitions are unaffected.', 'wp-inview'),
+					'enableLabel'        => __('Enable animations', 'wp-inview'),
+					'animateOnLoadLabel' => __('Animate elements visible on page load', 'wp-inview'),
+					'animateOnLoadHelp'  => __('When off, elements visible in the first screen on page load appear at once in their final state, which helps Largest Contentful Paint. Elements further down still animate when scrolled into view.', 'wp-inview'),
+					'switchOn'           => __('On', 'wp-inview'),
+					'switchOff'          => __('Off', 'wp-inview'),
 				],
 
 				'fields'   => [

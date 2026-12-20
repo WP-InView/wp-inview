@@ -8,6 +8,22 @@ if (! defined('ABSPATH')) {
 
 trait WP_InView_Schema_Defaults {
 
+	/**
+	 * Default for animation.settings.animateOnLoad.
+	 *
+	 * Sites that ran a version before 1.0.4 keep animating elements visible on
+	 * load (their look must not change on update). Installs made with 1.0.4 or
+	 * later (wp_inview_install_version, set on activation) show them at once.
+	 */
+	public static function default_animate_on_load(): bool {
+		$installed = get_option('wp_inview_install_version', '');
+		if (! is_string($installed) || $installed === '') {
+			return true;
+		}
+
+		return version_compare($installed, '1.0.4', '<');
+	}
+
 	public static function defaults(): array {
 		if (is_array(self::$cache_defaults)) {
 			return self::$cache_defaults;
@@ -27,7 +43,10 @@ trait WP_InView_Schema_Defaults {
 
 			'animation'      => [
 				'settings' => [
-					'enabled' => true,
+					'enabled'       => true,
+					// Animate elements already visible when the page loads.
+					// Existing installs: true (unchanged behaviour); new installs: false.
+					'animateOnLoad' => self::default_animate_on_load(),
 				],
 				'presets'  => [],
 				'cascade'  => [

@@ -49,6 +49,12 @@ msgstr "Przywróć ustawienia domyślne"
 msgid "Enable animations"
 msgstr "Włącz animacje"
 
+msgid "Animate elements visible on page load"
+msgstr "Animuj elementy widoczne od razu po wczytaniu strony"
+
+msgid "When off, elements visible in the first screen on page load appear at once in their final state, which helps Largest Contentful Paint. Elements further down still animate when scrolled into view."
+msgstr "Gdy wyłączone, elementy widoczne na pierwszym ekranie po wczytaniu strony pojawiają się od razu w stanie końcowym, co przyspiesza Largest Contentful Paint. Elementy niżej nadal animują się przy przewijaniu."
+
 msgid "Enable page transitions"
 msgstr "Włącz przejścia stron"
 

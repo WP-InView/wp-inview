@@ -46,7 +46,7 @@
 		var className = String(cfg.className || "wp-inview-pt-pre");
 		var cssVarBg = String(cfg.cssVarBg || "--wp-inview-pt-pre-bg");
 		var defaultBg = String(cfg.defaultBg || "#ffffff");
-		var fallbackMs = Number(cfg.fallbackMs || 4000);
+		var fallbackMs = Number(cfg.fallbackMs || 1000);
 
 		var colorRaw = st && st.overlayColor != null ? st.overlayColor : defaultBg;
 		var color = sanitizeColor(colorRaw, defaultBg);
@@ -55,8 +55,11 @@
 		document.documentElement.style.setProperty(cssVarBg, color);
 		window.__WP_INVIEW_PT_BOOTSTRAP.locked = true;
 
+		// Safety limit: never keep the page covered waiting for the footer runtime.
+		// The runtime skips the intro when the lock is already gone.
 		setTimeout(function () {
 			document.documentElement.classList.remove(className);
+			window.__WP_INVIEW_PT_BOOTSTRAP.expired = true;
 		}, fallbackMs);
 	} catch (e) {
 		try {

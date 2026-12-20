@@ -3,7 +3,7 @@ Contributors: wpinsuite
 Tags: animation, scroll animation, block editor, gutenberg, page transition
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -109,7 +109,7 @@ The plugin stores settings in a WordPress option with a transient cache on top. 
 
 = Does the plugin add anything to the database? =
 
-Yes - one WordPress option (`wp_inview_settings`) is created when you first save settings. If you enable the "Remove data on uninstall" option in Settings → WP InView → Settings tab, this option is deleted when the plugin is uninstalled.
+Yes - one WordPress option (`wp_inview_settings`) is created when you first save settings, and on a new install a second one (`wp_inview_install_version`) records the plugin version that installed it, so that defaults for new installs can differ from those of updated sites. If you enable the "Remove data on uninstall" option in Settings → WP InView → Settings tab, these options are deleted when the plugin is uninstalled.
 
 = Can I use custom easing curves? =
 
@@ -151,6 +151,17 @@ The plugin ships with its full, non-minified source code in the `src/` directory
 2. Run `npm run build` to regenerate `build/`.
 
 == Changelog ==
+
+= 1.0.4 =
+* New setting: "Animate elements visible on page load" (Settings → WP InView → Animation tab). When it is off, elements already visible when the page loads (for example a hero section) appear at once in their final state, and only the content further down animates when scrolled into view. This makes the largest element of the page show sooner (Largest Contentful Paint).
+* Sites updated from an earlier version: the new setting is on, so animations look exactly as before. Turn it off to show the first screen without waiting for the animation. New installs: the setting is off.
+* Performance: animated content is hidden only once the plugin script runs. If the script is blocked, fails, or is delayed by an optimisation plugin, the content shows in its final state instead of staying invisible.
+* Fixed: the root of a Cascade block was invisible until the script ran. Only the cascade items are now hidden; the section itself (background, border) shows immediately.
+* Accessibility: moving keyboard focus into an animated element that has not appeared yet (Tab) shows it at once, with its focus indicator. The same applies to the target of an anchor link (#section). prefers-reduced-motion still turns off animations and page transitions.
+* Page Transition: the next page starts loading when the link is clicked, while the outgoing animation plays, instead of after it.
+* Page Transition: on the incoming page, the content renders under the overlay instead of being hidden, and the overlay lock ends after at most 1 second (was 4 seconds) if the plugin script does not start the transition.
+* Fixed: Page Transition took over links that other plugins handle in JavaScript (modals, previews, toggles), so the page reloaded instead of opening them. A click handled by another script (preventDefault) is now always respected.
+* Fixed: a link to a section of the current page written as a full URL (/page/#section) reloaded the page with a transition instead of scrolling. Clicks with a button other than the left one and links with rel="external" no longer start a transition. data-no-transition works as before.
 
 = 1.0.3 =
 * Fixed: Page Transition "Curtain" with direction "Center" behaved like "Left". It now covers the page from the centre outwards and opens to both sides.
@@ -200,6 +211,9 @@ The plugin ships with its full, non-minified source code in the `src/` directory
 * Requires WordPress 6.2+, PHP 7.4+.
 
 == Upgrade Notice ==
+
+= 1.0.4 =
+New setting "Animate elements visible on page load" (Animation tab). It stays on after the update, so your site looks the same; turn it off for a faster first screen (LCP). Also fixes page transitions taking over links handled by other plugins.
 
 = 1.0.3 =
 Fixes Curtain "Center" page transition, content hidden without JavaScript and translated Rubber presets. Tested with WordPress 7.2.

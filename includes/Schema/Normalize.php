@@ -368,6 +368,14 @@ trait WP_InView_Schema_Normalize {
 
 		$out['animation']['settings']['enabled'] = $animEnabled;
 
+		// Same checkbox pattern. A missing key (settings saved before 1.0.4) keeps the default.
+		$animOnLoadDefault = (bool) ($animDefaults['animateOnLoad'] ?? true);
+		$animOnLoadRaw     = $animSettingsSrc['animateOnLoad'] ?? null;
+
+		$out['animation']['settings']['animateOnLoad'] = $animOnLoadRaw === null
+			? $animOnLoadDefault
+			: ((string) $animOnLoadRaw === '1');
+
 		// Presets
 		$presetsSrc = $src['animation']['presets'] ?? [];
 		if (! is_array($presetsSrc)) {

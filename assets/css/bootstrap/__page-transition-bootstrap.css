@@ -1,9 +1,19 @@
+/* Incoming page after a transition: until the runtime starts the intro, a cover
+   in the overlay colour sits above the page. The page itself renders and paints
+   underneath (the body is not hidden), and the lock ends after a short
+   limit even if the runtime never comes. */
 html.wp-inview-pt-pre {
 	background: var(--wp-inview-pt-pre-bg, #ffffff) !important;
 }
-html.wp-inview-pt-pre body {
-	visibility: hidden !important;
-	opacity: 0 !important;
+html.wp-inview-pt-pre::after {
+	content: "";
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 2147483647;
+	background: var(--wp-inview-pt-pre-bg, #ffffff);
 }
 html.wp-inview-pt-pre body * {
 	animation: none !important;

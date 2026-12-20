@@ -41,6 +41,7 @@ final class WP_InView_Assets {
 		// After all render_block filters have run, enqueue if anything was marked.
 		add_action('wp_footer', [self::class, 'enqueue_frontend_if_needed'], 1);
 		add_action('wp_footer', [self::class, 'print_noscript_fallback'], 1);
+		add_action('wp_head', [self::class, 'output_animation_prehide'], 1);
 
 		add_action('wp_enqueue_scripts', [self::class, 'enqueue_page_transition_bootstrap_style'], 1);
 		add_action('wp_head', [self::class, 'output_page_transition_bootstrap'], 0);
@@ -97,7 +98,7 @@ final class WP_InView_Assets {
 	}
 
 	/**
-	 * Pre-paint CSS for page transition (hides body while the bootstrap lock is active).
+	 * Pre-paint CSS for page transition (covers the page while the bootstrap lock is active).
 	 * Printed by core in wp_head (wp_print_styles, prio 8).
 	 */
 	public static function enqueue_page_transition_bootstrap_style(): void {
@@ -129,7 +130,7 @@ final class WP_InView_Assets {
 			'storageKey' => self::PAGE_TRANSITION_STORAGE_KEY,
 			'className'  => 'wp-inview-pt-pre',
 			'cssVarBg'   => '--wp-inview-pt-pre-bg',
-			'fallbackMs' => 4000,
+			'fallbackMs' => 1000,
 			'defaultBg'  => '#ffffff',
 		];
 
@@ -354,6 +355,42 @@ final class WP_InView_Assets {
 				'before'
 			);
 		}
+	}
+
+	/**
+	 * "Animate elements visible on page load" (animation.settings.animateOnLoad).
+	 *
+	 * style.css applies the hidden start states only under html.wp-inview-js, which
+	 * the runtime adds. When elements visible on load are to be animated, they must
+	 * not flash in their final state before the footer runtime runs, so this inline
+	 * script marks <html> with wp-inview-pre before the first paint and the inline
+	 * rule hides them (a cascade hides only its content, never the root). If the
+	 * runtime has not taken over by DOMContentLoaded (blocked, failed, or delayed by
+	 * an optimiser), the class is removed and the content shows in its final state.
+	 * With the setting off nothing is printed: those elements are never hidden.
+	 */
+	public static function output_animation_prehide(): void {
+		$settings = class_exists('WP_InView_Settings') ? (array) WP_InView_Settings::get() : [];
+		$anim     = is_array($settings['animation']['settings'] ?? null) ? $settings['animation']['settings'] : [];
+		$enabled  = (bool) ($anim['enabled'] ?? true);
+		$on_load  = (bool) ($anim['animateOnLoad'] ?? true);
+
+		if (! $enabled || ! $on_load) {
+			return;
+		}
+
+		echo '<style id="wp-inview-pre-css">'
+			. 'html.wp-inview-pre .wp-inview[data-wp-inview-preset]:not([data-wp-inview-cascade]){opacity:0!important}'
+			. 'html.wp-inview-pre [data-wp-inview-cascade][data-wp-inview-preset]>*{opacity:0!important}'
+			. '</style>' . "\n";
+
+		wp_print_inline_script_tag(
+			'(function(h){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){return;}'
+			. 'h.classList.add("wp-inview-pre");'
+			. 'document.addEventListener("DOMContentLoaded",function(){if(!h.classList.contains("wp-inview-js")){h.classList.remove("wp-inview-pre");}});'
+			. '})(document.documentElement);',
+			['id' => 'wp-inview-pre']
+		);
 	}
 
 	/**

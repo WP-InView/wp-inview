@@ -48,6 +48,12 @@ msgstr ""
 msgid "Enable animations"
 msgstr ""
 
+msgid "Animate elements visible on page load"
+msgstr ""
+
+msgid "When off, elements visible in the first screen on page load appear at once in their final state, which helps Largest Contentful Paint. Elements further down still animate when scrolled into view."
+msgstr ""
+
 msgid "Enable page transitions"
 msgstr ""
 

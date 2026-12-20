@@ -20,6 +20,7 @@ function wpinview_uninstall(): void {
 
 	// Options
 	delete_option('wp_inview_settings');
+	delete_option('wp_inview_install_version');
 	delete_option('_wp_inview_debug_last_posted');
 	delete_option('_wp_inview_debug_last_sanitized');
 

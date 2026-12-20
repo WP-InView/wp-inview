@@ -352,17 +352,14 @@ final class WP_InView_ViewHelpers {
 				$classes[] = self::CLASS_MARKER;
 			}
 
-			if (! in_array('wp-inview--ready', $classes, true)) {
-				$classes[] = 'wp-inview--ready';
-			}
-
 			$presetClass = 'wp-inview--preset-' . $preset;
 			if (! in_array($presetClass, $classes, true)) {
 				$classes[] = $presetClass;
 			}
 
-			// Important: never add wp-inview--inview here. If it exists in HTML, remove it.
-			$classes = array_values(array_diff($classes, ['wp-inview--inview']));
+			// Never add wp-inview--inview or wp-inview--ready here (remove them if present):
+			// the runtime adds --ready (transitions) itself, after the start state applied.
+			$classes = array_values(array_diff($classes, ['wp-inview--inview', 'wp-inview--ready']));
 
 			if ($preset === 'blur' && ! in_array('wp-inview--preset-blur', $classes, true)) {
 				$classes[] = 'wp-inview--preset-blur';

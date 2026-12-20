@@ -15,3 +15,26 @@
 	transform: none;
 	will-change: auto;
 }
+
+// Hidden start states apply only once the runtime runs (html.wp-inview-js).
+// Without it (no JS, JS blocked or delayed by an optimiser, runtime failed)
+// every animated element shows in its final state, so nothing waits for JS.
+// Elements visible on load are hidden before the first paint only by the
+// inline <head> rule (html.wp-inview-pre), printed when "Animate elements
+// visible on page load" is on.
+html:not(.wp-inview-js) .wp-inview {
+	opacity: 1 !important;
+	transform: none !important;
+	filter: none !important;
+	-webkit-clip-path: none !important;
+	clip-path: none !important;
+	-webkit-mask-image: none !important;
+	mask-image: none !important;
+}
+
+// Shown at once (visible on load with the setting off, keyboard focus, anchor
+// target): final state without transition, delay or keyframes.
+.wp-inview.wp-inview--instant {
+	transition: none !important;
+	animation: none !important;
+}

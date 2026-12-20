@@ -3,7 +3,7 @@
  * Plugin Name: WP InView
  * Description: Lightweight animation plugin that adds modern scroll and page transition effects to WordPress blocks. Configure animations directly from the block sidebar, with precise control over triggers, timing, easing and global settings.
  * Plugin URI: https://wpinview.com
- * Version: 1.0.3
+ * Version: 1.0.4
  * Author: WP InSuite
  * Author URI: https://wpinsuite.com
  * License: GPL-2.0-or-later
@@ -167,7 +167,7 @@ if (version_compare((string) get_bloginfo('version'), WP_INVIEW_MIN_WP, '<')) {
  */
 if (! defined('WP_INVIEW_VERSION')) {
 	// Musi być zsynchronizowane z nagłówkiem "Version" powyżej.
-	define('WP_INVIEW_VERSION', '1.0.3');
+	define('WP_INVIEW_VERSION', '1.0.4');
 }
 
 if (! defined('WP_INVIEW_FILE')) {
@@ -185,5 +185,24 @@ if (! defined('WP_INVIEW_URL')) {
 if (! defined('WP_INVIEW_BASENAME')) {
 	define('WP_INVIEW_BASENAME', plugin_basename(__FILE__));
 }
+
+/**
+ * Activation: on a fresh install (no saved settings yet) remember the plugin
+ * version that installed it. Defaults that differ between new and existing
+ * installs (animation.settings.animateOnLoad, since 1.0.4) read this option.
+ * Updates do not run the activation hook, so existing sites never get it.
+ */
+function wpinview_activate(): void {
+	if (get_option('wp_inview_settings', null) !== null || get_option('wp_inview_install_version', null) !== null) {
+		return;
+	}
+
+	add_option('wp_inview_install_version', WP_INVIEW_VERSION);
+
+	if (class_exists('WP_InView_Settings')) {
+		WP_InView_Settings::flush_cache();
+	}
+}
+register_activation_hook(__FILE__, 'wpinview_activate');
 
 wpinview_boot();

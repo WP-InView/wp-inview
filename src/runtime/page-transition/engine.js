@@ -2,7 +2,7 @@
 // PageTransitionEngine: orchestrates outro (outgoing page) and intro (incoming
 // page) sequences, handles link interception and history/bfcache events.
 
-import { STORAGE_KEY, OVERLAY_ID } from "./constants.js";
+import { STORAGE_KEY, OVERLAY_ID, PRE_CLASS } from "./constants.js";
 import { sanitizeDuration, sanitizeEasing, sanitizeColor, sanitizeOpacity, sanitizeVariant, sanitizeDirection, sanitizeBlurAmount, parseSafeState } from "./validators.js";
 import { ensureOverlay, unlockBody, setVariantClass, setDirection, setState, clearAll, applyCssVars } from "./overlay.js";
 import { introFade, introBlur, introCurtain } from "./intros.js";
@@ -40,26 +40,29 @@ export class PageTransitionEngine {
 
 	// ── Link / history binding ───────────────────────────────────────────────
 
-	_shouldSkipTransition(link, href) {
+	_shouldSkipTransition(link, href, url) {
 		if (href.startsWith("#")) return true;
 		if (href.startsWith("mailto:") || href.startsWith("tel:") || href.startsWith("javascript:")) return true;
 		if (link.hostname && link.hostname !== window.location.hostname) return true;
 		if (link.hasAttribute("download")) return true;
 		if (link.target === "_blank") return true;
 		if (link.hasAttribute("data-no-transition")) return true;
+		if (link.relList && link.relList.contains("external")) return true;
 		if (href.includes("/wp-admin/") || href.includes("/wp-login.php")) return true;
 		if (href === window.location.href) return true;
 
-		// Lightbox libraries
+		// Same document, only the fragment differs (/page/#section clicked on
+		// /page/): the browser scrolls, there is no navigation to animate.
+		if (url.origin === location.origin && url.pathname === location.pathname && url.search === location.search && url.hash !== "") return true;
+
+		// Lightbox libraries (extra safety: they normally call preventDefault(),
+		// which the bubbling listener below already respects).
 		const lightboxClasses = ["glightbox", "lightbox", "fancybox", "pswp", "venobox"];
 		if (lightboxClasses.some((cls) => link.classList.contains(cls))) return true;
 		if (link.hasAttribute("data-fancybox") || link.hasAttribute("data-gallery") || link.hasAttribute("data-lightbox")) return true;
 
 		// Direct links to media files
-		try {
-			const path = new URL(href, location.href).pathname;
-			if (/\.(jpe?g|png|gif|webp|svg|mp4|mov|webm|pdf)$/i.test(path)) return true;
-		} catch (_) {}
+		if (/\.(jpe?g|png|gif|webp|svg|mp4|mov|webm|pdf)$/i.test(url.pathname)) return true;
 
 		return false;
 	}
@@ -79,28 +82,52 @@ export class PageTransitionEngine {
 	}
 
 	_bindLinks() {
-		document.addEventListener(
-			"click",
-			(e) => {
-				if (this.isTransitioning) return;
-				if (e.defaultPrevented) return;
-				if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		// Bubbling phase on window: runs after every handler on the target and on
+		// document (also ones added later than this), so a script that handles the
+		// click itself (modal, preview, toggle) and calls preventDefault() or
+		// stopPropagation() keeps it.
+		window.addEventListener("click", (e) => {
+			if (this.isTransitioning) return;
+			if (e.defaultPrevented) return;
+			if (e.button !== 0) return;
+			if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 
-				const link = e.target.closest("a");
-				if (!link) return;
-				const href = link.getAttribute("href");
-				if (!href) return;
-				if (this._shouldSkipTransition(link, href)) return;
+			const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
+			if (!link) return;
+			const href = link.getAttribute("href");
+			if (!href) return;
 
-				const url = new URL(href, location.href);
-				if (url.origin !== location.origin) return;
-				if (url.href === location.href) return;
+			let url;
+			try {
+				url = new URL(href, location.href);
+			} catch (_) {
+				return;
+			}
+			if (url.origin !== location.origin) return;
+			if (url.href === location.href) return;
+			if (this._shouldSkipTransition(link, href, url)) return;
 
-				e.preventDefault();
-				this.outro(url.href);
-			},
-			true,
-		);
+			e.preventDefault();
+			this.outro(url.href);
+		});
+	}
+
+	// Start fetching the next page now, while the outro plays, instead of after it.
+	_prefetch(url) {
+		try {
+			if (window.HTMLScriptElement && typeof HTMLScriptElement.supports === "function" && HTMLScriptElement.supports("speculationrules")) {
+				const s = document.createElement("script");
+				s.type = "speculationrules";
+				s.textContent = JSON.stringify({ prefetch: [{ source: "list", urls: [url] }] });
+				document.head.appendChild(s);
+				return;
+			}
+			const l = document.createElement("link");
+			l.rel = "prefetch";
+			l.as = "document";
+			l.href = url;
+			document.head.appendChild(l);
+		} catch (_) {}
 	}
 
 	// ── Outro (outgoing page) ────────────────────────────────────────────────
@@ -108,6 +135,8 @@ export class PageTransitionEngine {
 	async outro(url) {
 		if (this.isTransitioning) return;
 		this.isTransitioning = true;
+
+		this._prefetch(url);
 
 		const { key: variantKey, config: cfg } = this._getActiveVariant();
 		const duration = sanitizeDuration(cfg.duration, 450);
@@ -183,6 +212,14 @@ export class PageTransitionEngine {
 		} catch (_) {}
 
 		if (!state) {
+			unlockBody();
+			return;
+		}
+
+		// The <head> bootstrap lock already ended (its short safety limit passed
+		// before this footer script ran, or it never ran): the page is on screen,
+		// so playing the intro now would cover it again.
+		if (!document.documentElement.classList.contains(PRE_CLASS)) {
 			unlockBody();
 			return;
 		}

@@ -6,51 +6,17 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-final class WP_InView_Admin_Tab_Animation {
+final class WP_InView_Admin_Tab_Animation extends WP_InView_Admin_Tab_Base {
 
-	private static function safe_settings(): array {
-		try {
-			$s = WP_InView_Settings::get();
-			return is_array($s) ? $s : [];
-		} catch (\Throwable $e) {
-			if (class_exists('WP_InView_Debug')) {
-				WP_InView_Debug::error('Failed to load settings in Animation tab', [
-					'message' => $e->getMessage(),
-				]);
-			}
-			return [];
-		}
-	}
 
-	private static function safe_schema_ui(): array {
-		try {
-			$ui = WP_InView_Schema::ui_schema();
-			return is_array($ui) ? $ui : [];
-		} catch (\Throwable $e) {
-			if (class_exists('WP_InView_Debug')) {
-				WP_InView_Debug::error('Failed to load schema UI in Animation tab', [
-					'message' => $e->getMessage(),
-				]);
-			}
-			return [];
-		}
-	}
 
-	private static function arr($v): array {
-		return is_array($v) ? $v : [];
-	}
 
-	private static function notice_missing_view(): void {
-		echo '<div class="notice notice-error"><p>';
-		echo esc_html(__('Animation tab view file is missing. Check plugin deployment.', 'wp-inview'));
-		echo '</p></div>';
-	}
 
 	public static function render(): void {
 
 		// ── Data ────────────────────────────────────────────────────────────
-		$settings = self::safe_settings();
-		$ui       = self::safe_schema_ui();
+		$settings = self::safe_settings('Animation');
+		$ui       = self::safe_schema_ui('Animation');
 
 		$animation = self::arr($settings['animation'] ?? null);
 		$presets   = self::arr($animation['presets'] ?? null);
@@ -96,15 +62,11 @@ final class WP_InView_Admin_Tab_Animation {
 			'view_base'            => WP_InView_Helpers::path('includes/Admin/Views/tabs/animation/'),
 		];
 
-		$view_path = WP_InView_Helpers::path('includes/Admin/Views/tabs/animation/layout.php');
-		if (! file_exists($view_path)) {
-			if (class_exists('WP_InView_Debug')) {
-				WP_InView_Debug::error('Missing animation tab view file', ['path' => $view_path]);
-			}
-			self::notice_missing_view();
-			return;
-		}
-
-		require $view_path;
+		self::render_view(
+			'includes/Admin/Views/tabs/animation/layout.php',
+			$ctx,
+			__('Animation tab view file is missing. Check plugin deployment.', 'wp-inview'),
+			'Missing animation tab view file'
+		);
 	}
 }

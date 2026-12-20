@@ -25,6 +25,7 @@ final class WP_InView_Loader {
 		// NEW: admin routing + view
 		require_once WP_INVIEW_DIR . 'includes/Admin/PageController.php';
 
+		require_once WP_INVIEW_DIR . 'includes/Admin/Tabs/Base.php';
 		require_once WP_INVIEW_DIR . 'includes/Admin/Tabs/Animation.php';
 		require_once WP_INVIEW_DIR . 'includes/Admin/Tabs/Cascade.php';
 		require_once WP_INVIEW_DIR . 'includes/Admin/Tabs/Settings.php';

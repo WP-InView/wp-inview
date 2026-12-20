@@ -6,7 +6,7 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-final class WP_InView_Admin_Tab_Settings {
+final class WP_InView_Admin_Tab_Settings extends WP_InView_Admin_Tab_Base {
 
 	private const TAB_KEY    = 'settings';
 	private const PAGE_SLUG  = 'wp-inview';
@@ -27,11 +27,6 @@ final class WP_InView_Admin_Tab_Settings {
 		add_action('admin_post_' . self::ACTION_RESET, [self::class, 'handle_reset']);
 	}
 
-	private static function notice_missing_view(): void {
-		echo '<div class="notice notice-error"><p>';
-		echo esc_html__('Settings tab view file is missing. Check plugin deployment.', 'wp-inview');
-		echo '</p></div>';
-	}
 
 	public static function render(): void {
 		$raw            = get_option(self::OPTION_KEY, []);
@@ -59,16 +54,12 @@ final class WP_InView_Admin_Tab_Settings {
 			'view_base'      => WP_InView_Helpers::path('includes/Admin/Views/tabs/settings/'),
 		];
 
-		$view_path = WP_InView_Helpers::path('includes/Admin/Views/tabs/settings/layout.php');
-		if (! file_exists($view_path)) {
-			if (class_exists('WP_InView_Debug')) {
-				WP_InView_Debug::error('Missing settings tab view file', ['path' => $view_path]);
-			}
-			self::notice_missing_view();
-			return;
-		}
-
-		require $view_path;
+		self::render_view(
+			'includes/Admin/Views/tabs/settings/layout.php',
+			$ctx,
+			__('Settings tab view file is missing. Check plugin deployment.', 'wp-inview'),
+			'Missing settings tab view file'
+		);
 	}
 
 	public static function handle_reset(): void {

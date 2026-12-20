@@ -6,49 +6,15 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-final class WP_InView_Admin_Tab_Cascade {
+final class WP_InView_Admin_Tab_Cascade extends WP_InView_Admin_Tab_Base {
 
-	private static function safe_settings(): array {
-		try {
-			$s = WP_InView_Settings::get();
-			return is_array($s) ? $s : [];
-		} catch (\Throwable $e) {
-			if (class_exists('WP_InView_Debug')) {
-				WP_InView_Debug::error('Failed to load settings in Cascade tab', [
-					'message' => $e->getMessage(),
-				]);
-			}
-			return [];
-		}
-	}
 
-	private static function safe_schema_ui(): array {
-		try {
-			$ui = WP_InView_Schema::ui_schema();
-			return is_array($ui) ? $ui : [];
-		} catch (\Throwable $e) {
-			if (class_exists('WP_InView_Debug')) {
-				WP_InView_Debug::error('Failed to load schema UI in Cascade tab', [
-					'message' => $e->getMessage(),
-				]);
-			}
-			return [];
-		}
-	}
 
-	private static function arr($v): array {
-		return is_array($v) ? $v : [];
-	}
 
-	private static function notice_missing_view(): void {
-		echo '<div class="notice notice-error"><p>';
-		echo esc_html(__('Cascade tab view file is missing. Check plugin deployment.', 'wp-inview'));
-		echo '</p></div>';
-	}
 
 	public static function render(): void {
-		$settings = self::safe_settings();
-		$ui       = self::safe_schema_ui();
+		$settings = self::safe_settings('Cascade');
+		$ui       = self::safe_schema_ui('Cascade');
 
 		$animation = self::arr($settings['animation'] ?? null);
 		$cascade   = self::arr($animation['cascade'] ?? null);
@@ -82,15 +48,11 @@ final class WP_InView_Admin_Tab_Cascade {
 			'ui_cascade_copy' => $ui_cascade_copy,
 		];
 
-		$view_path = WP_InView_Helpers::path('includes/Admin/Views/tabs/cascade/layout.php');
-		if (! file_exists($view_path)) {
-			if (class_exists('WP_InView_Debug')) {
-				WP_InView_Debug::error('Missing cascade tab view file', ['path' => $view_path]);
-			}
-			self::notice_missing_view();
-			return;
-		}
-
-		require $view_path;
+		self::render_view(
+			'includes/Admin/Views/tabs/cascade/layout.php',
+			$ctx,
+			__('Cascade tab view file is missing. Check plugin deployment.', 'wp-inview'),
+			'Missing cascade tab view file'
+		);
 	}
 }

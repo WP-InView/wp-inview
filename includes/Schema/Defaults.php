@@ -17,7 +17,7 @@ trait WP_InView_Schema_Defaults {
 			'schemaVersion'  => (int) self::SCHEMA_VERSION,
 			'ui'             => [
 				'language'           => 'auto',    // 'auto' | 'en' | 'pl'
-				'editorPanelMode'    => 'sidebar', // 'popup' | 'sidebar'
+				'editorPanelMode'    => 'popup', // 'popup' | 'sidebar' — popup is the documented default (readme, Assets, Tab_Settings)
 				'showListViewBadges' => true,      // show preset badge in List View sidebar
 			],
 

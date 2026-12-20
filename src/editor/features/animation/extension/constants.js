@@ -1,1 +1,0 @@
-export const ANIM_OVERRIDE_KEYS = ["once", "direction", "distance", "zoomMode", "scaleFrom", "rubberMode", "rubberAmp", "opacityFrom", "duration", "delay", "maskVariant", "maskDirection", "maskFeather", "maskInset", "easing", "threshold", "rootMargin"];

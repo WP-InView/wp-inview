@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Template included from a class method: its variables are local to that method, not globals.
 
 	declare (strict_types = 1);
 
@@ -61,7 +62,7 @@
         </div>
         <div>
           <input name="wp_inview_settings[animation][cascade][selector]" type="text"
-            <?php echo WP_InView_Admin_ViewHelpers::text_attrs($ui_selector); ?>
+            <?php WP_InView_Admin_ViewHelpers::print_text_attrs($ui_selector); ?>
             value="<?php echo esc_attr($selector); ?>" placeholder="<?php echo esc_attr($selector_placeholder); ?>" />
         </div>
       </div>
@@ -72,7 +73,7 @@
         </div>
         <div>
           <input name="wp_inview_settings[animation][cascade][limit]" type="number"
-            <?php echo WP_InView_Admin_ViewHelpers::num_attrs($ui_limit); ?>
+            <?php WP_InView_Admin_ViewHelpers::print_num_attrs($ui_limit); ?>
             value="<?php echo esc_attr((string) $limit); ?>" />
         </div>
       </div>
@@ -83,7 +84,7 @@
         </div>
         <div>
           <input name="wp_inview_settings[animation][cascade][step]" type="number"
-            <?php echo WP_InView_Admin_ViewHelpers::num_attrs($ui_step); ?>
+            <?php WP_InView_Admin_ViewHelpers::print_num_attrs($ui_step); ?>
             value="<?php echo esc_attr((string) $step); ?>" />
         </div>
       </div>

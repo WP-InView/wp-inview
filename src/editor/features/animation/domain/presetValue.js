@@ -1,8 +1,5 @@
 export const getWpInViewGlobals = () => window.WP_INVIEW_GLOBALS || {};
 
-// Convenience accessors for schema-driven UI.
-export const getUI = () => getWpInViewGlobals()?.ui || {};
-
 export const getPresetDefaults = (presetKey) => {
 	const g = getWpInViewGlobals();
 	return g?.defaults?.animation?.presets?.[presetKey] || {};
@@ -13,17 +10,6 @@ export const getPresetGlobals = (presetKey) => {
 	const def = g?.defaults?.animation?.presets?.[presetKey] || {};
 	const cur = g?.animation?.presets?.[presetKey] || {};
 	return { ...def, ...cur };
-};
-
-export const resolvePresetField = ({ cfg, presetKey, field }) => {
-	if (cfg && cfg[field] !== undefined && cfg[field] !== null) {
-		return cfg[field];
-	}
-
-	const fromGlobals = getPresetGlobals(presetKey)[field];
-	const fromDefaults = getPresetDefaults(presetKey)[field];
-
-	return typeof fromGlobals !== "undefined" ? fromGlobals : fromDefaults;
 };
 
 export const seedPresetMissingFromGlobals = (presetKey, cfg) => {

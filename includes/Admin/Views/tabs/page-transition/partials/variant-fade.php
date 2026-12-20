@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Template included from a class method: its variables are local to that method, not globals.
 	// includes/Admin/Views/tabs/page-transition/partials/variant-fade.php
 	// v1: FADE variant settings (PRODUCTION READY)
 
@@ -86,7 +87,7 @@
       </p>
     </div>
     <div>
-      <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($duration_ui); ?>
+      <input type="number" <?php WP_InView_Admin_ViewHelpers::print_num_attrs($duration_ui); ?>
         name="<?php echo esc_attr("wp_inview_settings[pageTransition][variants][$variant_key][duration]"); ?>"
         value="<?php echo esc_attr((string) $duration); ?>" />
     </div>
@@ -196,7 +197,7 @@
             <p class="wp-inview-field__help"><?php echo esc_html($lbl_c_op_help); ?></p>
           </div>
           <div>
-            <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($opacity_ui); ?>
+            <input type="number" <?php WP_InView_Admin_ViewHelpers::print_num_attrs($opacity_ui); ?>
               data-wp-inview-custom-input="1" value="<?php echo esc_attr((string) $overlayOpacity); ?>" />
           </div>
         </div>

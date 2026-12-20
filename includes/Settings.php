@@ -154,7 +154,11 @@ final class WP_InView_Settings {
 			? (int) WP_InView_Schema::SCHEMA_VERSION
 			: 1;
 
-		return self::CACHE_KEY_PREFIX . 'v' . $schema_version;
+		// Plugin version in the key: after an update the cache from the previous
+		// version (sanitized against the old schema) is not reused.
+		$plugin_version = defined('WP_INVIEW_VERSION') ? (string) WP_INVIEW_VERSION : '0';
+
+		return self::CACHE_KEY_PREFIX . 'v' . $schema_version . '_' . $plugin_version;
 	}
 
 	private static function is_development(): bool {

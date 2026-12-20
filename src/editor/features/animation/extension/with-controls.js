@@ -136,8 +136,15 @@ const withControls = createHigherOrderComponent((BlockEdit) => {
 		// A real child element portalled into the block node has no such conflict.
 		const presetLabel = getPresetLabel(preset);
 		const [blockNode, setBlockNode] = useState(null);
+		const showBadges = getShowListViewBadges();
+		const wantsBadge = enabled && showBadges;
 
 		useEffect(() => {
+			// The badge renders only for enabled blocks with badges on: do not
+			// look for the node (or keep a MutationObserver on the whole body)
+			// for every other block in the editor.
+			if (!wantsBadge) return;
+
 			const node = document.querySelector(`[data-block="${clientId}"]`);
 			if (node) {
 				setBlockNode(node);
@@ -154,9 +161,8 @@ const withControls = createHigherOrderComponent((BlockEdit) => {
 			});
 			observer.observe(document.body, { childList: true, subtree: true });
 			return () => observer.disconnect();
-		}, [clientId, enabled]);
+		}, [clientId, wantsBadge]);
 
-		const showBadges = getShowListViewBadges();
 		const canvasBadge =
 			enabled && blockNode && showBadges
 				? createPortal(

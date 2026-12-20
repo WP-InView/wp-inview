@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Template included from a class method: its variables are local to that method, not globals.
 	// includes/Admin/Views/tabs/animation/partials/preset-move.php
 
 	if (! defined('ABSPATH')) {exit;}
@@ -68,7 +69,7 @@
     <?php endif; ?>
   </div>
   <div class="wp-inview-inline">
-    <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($dst_ui); ?>
+    <input type="number" <?php WP_InView_Admin_ViewHelpers::print_num_attrs($dst_ui); ?>
       name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][distance]"); ?>"
       value="<?php echo esc_attr($distance_val); ?>" />
     <span class="wp-inview-suffix"><?php echo esc_html($dst_unit); ?></span>

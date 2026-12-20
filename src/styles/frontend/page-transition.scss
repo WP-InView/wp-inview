@@ -5,7 +5,7 @@
  * Klasy ustawiane przez JS (page-transition.js):
  *   #wp-inview-pt-overlay
  *     .wp-inview-pt-fade | .wp-inview-pt-curtain   ← wariant
- *     .wp-inview-pt-from-{left|right|top|bottom}   ← kierunek (curtain)
+ *     .wp-inview-pt-from-{left|right|top|bottom|center} ← kierunek (curtain)
  *     .wp-inview-pt-active                          ← blokuje kliknięcia
  *     .wp-inview-pt-out                             ← overlay wjeżdża (zasłania)
  *     .wp-inview-pt-in                              ← overlay wyjeżdża (odsłania)
@@ -157,6 +157,28 @@
 }
 #wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-bottom.wp-inview-pt-in {
 	transform: translateY(-100%);
+}
+
+/* CENTER — rośnie od środka na boki (zasłania), rozchodzi się na boki (odsłania).
+   Dwa panele w jednym polygonie: punkty L1 L2 (lewy panel) i R1 R2 (prawy),
+   w każdym stanie ta sama liczba punktów, więc clip-path się interpoluje.
+   Transform zostaje wyłączony — animujemy tylko clip-path. */
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-center {
+	transform: none;
+	-webkit-clip-path: polygon(50% 0, 50% 0, 50% 100%, 50% 100%, 50% 0, 50% 0, 50% 100%, 50% 100%, 50% 0);
+	clip-path: polygon(50% 0, 50% 0, 50% 100%, 50% 100%, 50% 0, 50% 0, 50% 100%, 50% 100%, 50% 0);
+	transition:
+		clip-path var(--wp-inview-pt-duration) var(--wp-inview-pt-easing),
+		-webkit-clip-path var(--wp-inview-pt-duration) var(--wp-inview-pt-easing);
+	will-change: clip-path;
+}
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-center.wp-inview-pt-out {
+	-webkit-clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%, 0 0, 50% 0, 50% 100%, 100% 100%, 100% 0);
+	clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%, 0 0, 50% 0, 50% 100%, 100% 100%, 100% 0);
+}
+#wp-inview-pt-overlay.wp-inview-pt-curtain.wp-inview-pt-from-center.wp-inview-pt-in {
+	-webkit-clip-path: polygon(0 0, 0 0, 0 100%, 0 100%, 0 0, 100% 0, 100% 100%, 100% 100%, 100% 0);
+	clip-path: polygon(0 0, 0 0, 0 100%, 0 100%, 0 0, 100% 0, 100% 100%, 100% 100%, 100% 0);
 }
 
 /* ============================================

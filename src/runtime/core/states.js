@@ -3,12 +3,6 @@ import { applyCssVars } from "./css-vars.js";
 
 const isOnce = (cfg) => cfg?.once === true;
 
-const forceReflow = (el) => {
-	// Intentionally force a reflow to restart CSS transitions when we toggle classes.
-	// Keep it isolated so it's easy to audit.
-	void el.offsetHeight;
-};
-
 /**
  * @param {Element} el
  * @param {object}  cfg
@@ -20,21 +14,6 @@ export const prepareElementWrite = (el, cfg, globals) => {
 
 	applyCssVars(el, cfg, globals);
 	el.classList.remove(CLASS_INVIEW, CLASS_READY);
-};
-
-/**
- *
- * @param {Element} el
- * @param {object}  cfg
- * @param {object}  [globals]  window.WP_INVIEW_GLOBALS — forwarded to applyCssVars.
- */
-export const prepareElement = (el, cfg, globals) => {
-	if (!el) return;
-
-	applyCssVars(el, cfg, globals);
-	el.classList.remove(CLASS_INVIEW, CLASS_READY);
-	forceReflow(el);
-	el.classList.add(CLASS_READY);
 };
 
 export const enterView = (el, cfg, observer) => {

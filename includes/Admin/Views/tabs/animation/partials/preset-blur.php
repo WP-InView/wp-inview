@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Template included from a class method: its variables are local to that method, not globals.
 	// includes/Admin/Views/tabs/animation/partials/preset-blur.php
 
 	if (! defined('ABSPATH')) {exit;}
@@ -24,7 +25,7 @@
     <div>
       <input type="number"
         name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][blurFrom]"); ?>"
-        <?php echo WP_InView_Admin_ViewHelpers::num_attrs($ui_blurFrom); ?>
+        <?php WP_InView_Admin_ViewHelpers::print_num_attrs($ui_blurFrom); ?>
         value="<?php echo esc_attr((string) $blurFrom); ?>" />
     </div>
   </div>

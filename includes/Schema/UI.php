@@ -166,9 +166,10 @@ trait WP_InView_Schema_UI {
 						'max'         => 0.1,
 						'step'        => 0.005,
 						'chips'       => [
-							['label' => __('Soft', 'wp-inview'), 'value' => '0.02'],
-							['label' => __('Medium', 'wp-inview'), 'value' => '0.035'],
-							['label' => __('Hard', 'wp-inview'), 'value' => '0.055'],
+							// key = rubberMode value; the runtime matches on it (labels are translated).
+							['key' => 'soft', 'label' => __('Soft', 'wp-inview'), 'value' => '0.02'],
+							['key' => 'medium', 'label' => __('Medium', 'wp-inview'), 'value' => '0.035'],
+							['key' => 'hard', 'label' => __('Hard', 'wp-inview'), 'value' => '0.055'],
 						],
 						'example'     => '0.035',
 						'placeholder' => '0.035',
@@ -416,7 +417,8 @@ trait WP_InView_Schema_UI {
 						'label' => __('Blur amount', 'wp-inview'),
 						'help'  => __('Blur intensity in pixels (for blur variant).', 'wp-inview'),
 						'min'   => 0,
-						'max'   => 500,
+						// Must match sanitizeBlurAmount() in src/runtime/page-transition/validators.js.
+						'max'   => 100,
 						'step'  => 1,
 						'unit'  => 'px',
 					],

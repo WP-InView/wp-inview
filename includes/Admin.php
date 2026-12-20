@@ -56,17 +56,14 @@ final class WP_InView_Admin {
 			return $location;
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification
-		$option_page = isset($_POST['option_page']) ? sanitize_key($_POST['option_page']) : '';
+		// Nonce was already verified by options.php (check_admin_referer) before this redirect.
+		$option_page = isset($_POST['option_page']) ? sanitize_key(wp_unslash($_POST['option_page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ($option_page !== 'wp_inview') {
 			return $location;
 		}
 
 		// Odczytaj aktywny tab z ukrytego pola formularza.
-		// phpcs:ignore WordPress.Security.NonceVerification
-		$tab = isset($_POST['_wp_inview_current_tab'])
-			? sanitize_key($_POST['_wp_inview_current_tab'])
-			: 'animation';
+		$tab = isset($_POST['_wp_inview_current_tab']) ? sanitize_key(wp_unslash($_POST['_wp_inview_current_tab'])) : 'animation'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
 		$valid_tabs = ['animation', 'cascade', 'transition', 'settings'];
 		if (! in_array($tab, $valid_tabs, true)) {
@@ -127,14 +124,12 @@ final class WP_InView_Admin {
 			'animation'  => [
 				'dirty'    => ['file' => 'dirty.js', 'deps' => ['wp-inview-admin-core']],
 				'chips'    => ['file' => 'chips.js', 'deps' => ['wp-inview-admin-core']],
-				'duration' => ['file' => 'duration.js', 'deps' => ['wp-inview-admin-core']],
 				'switches' => ['file' => 'switches.js', 'deps' => ['wp-inview-admin-core']],
 				'preview'  => ['file' => 'preview.js', 'deps' => ['wp-inview-admin-core']],
 			],
 			'cascade'    => [
 				'dirty'    => ['file' => 'dirty.js', 'deps' => ['wp-inview-admin-core']],
 				'chips'    => ['file' => 'chips.js', 'deps' => ['wp-inview-admin-core']],
-				'duration' => ['file' => 'duration.js', 'deps' => ['wp-inview-admin-core']],
 			],
 			'transition' => [
 				'dirty'        => ['file' => 'dirty.js', 'deps' => ['wp-inview-admin-core']],

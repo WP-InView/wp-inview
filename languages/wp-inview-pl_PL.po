@@ -191,9 +191,6 @@ msgstr "Sprężyna"
 msgid "Adds a small overshoot at the end. Custom unlocks amplitude."
 msgstr "Dodaje małe wybicie na końcu. Własny odblokowuje amplitudę."
 
-msgid "Off"
-msgstr "Wył."
-
 msgid "Soft"
 msgstr "Delikatna"
 
@@ -341,9 +338,6 @@ msgstr "Efekt przejścia"
 
 msgid "Choose the animation style for page transitions."
 msgstr "Wybierz styl animacji dla przejść między stronami."
-
-msgid "Settings"
-msgstr "Ustawienia"
 
 # === PAGE TRANSITION FIELDS ===
 msgid "Active transition"
@@ -494,8 +488,8 @@ msgstr "Ustawienia globalne"
 msgid "When off you can customize your animation."
 msgstr "Gdy wyłączone, możesz dostosować swoją animację."
 
-msgid "Replay the animation when the block re-enters the viewport."
-msgstr "Odtwarza animację gdy blok ponownie wchodzi w widok."
+msgid "When off, the animation replays every time the block re-enters the viewport."
+msgstr "Gdy wyłączone, animacja odtwarza się za każdym razem, gdy blok ponownie wchodzi w widok."
 
 msgid "Distance (px)"
 msgstr "Dystans (px)"
@@ -515,17 +509,11 @@ msgstr "Rozmycie krawędzi (px)"
 msgid "Inset (%)"
 msgstr "Wcięcie (%)"
 
-msgid "Opacity from"
-msgstr "Krycie startowe"
-
 msgid "Duration (ms)"
 msgstr "Czas trwania (ms)"
 
 msgid "Delay (ms)"
 msgstr "Opóźnienie (ms)"
-
-msgid "Root margin"
-msgstr "Margines rootowy"
 
 # === SECURITY / SYSTEM ===
 msgid "You do not have sufficient permissions to access this page."
@@ -591,3 +579,68 @@ msgstr "Nie masz uprawnień do resetowania ustawień."
 
 msgid "Forbidden"
 msgstr "Zabronione"
+
+msgid "Example:"
+msgstr "Przykład:"
+
+# === EDITOR (block panel) ===
+
+msgid "Enable animation"
+msgstr "Włącz animację"
+
+msgid "Disable animation"
+msgstr "Wyłącz animację"
+
+msgid "Mask"
+msgstr "Maska"
+
+msgid "Adds a small overshoot at the end."
+msgstr "Dodaje małe wybicie na końcu."
+
+msgid "Close WP InView panel"
+msgstr "Zamknij panel WP InView"
+
+msgid "Nested cascade detected."
+msgstr "Wykryto zagnieżdżoną kaskadę."
+
+msgid "This may cause timing conflicts."
+msgstr "Może to powodować konflikty w czasie animacji."
+
+msgid "Learn how to set it up correctly →"
+msgstr "Dowiedz się, jak to poprawnie skonfigurować →"
+
+msgid "Zoom In"
+msgstr "Przybliż"
+
+msgid "Zoom Out"
+msgstr "Oddal"
+
+msgid "WP InView"
+msgstr "WP InView"
+
+msgid "The master switch in WP InView settings is turned off. All animations are suppressed site-wide regardless of per-block settings."
+msgstr "Główny przełącznik w ustawieniach WP InView jest wyłączony. Wszystkie animacje są wstrzymane w całej witrynie, niezależnie od ustawień bloków."
+
+msgid "Active effect"
+msgstr "Aktywny efekt"
+
+msgid "WP InView — animation settings"
+msgstr "WP InView — ustawienia animacji"
+
+msgid "CSS easing value or cubic-bezier()"
+msgstr "Wartość przebiegu CSS lub cubic-bezier()"
+
+msgid "Enable animations in Settings →"
+msgstr "Włącz animacje w ustawieniach →"
+
+msgid "Click to enable animation"
+msgstr "Kliknij, aby włączyć animację"
+
+msgid "Animations are disabled"
+msgstr "Animacje są wyłączone"
+
+msgid "Example: 3.5% = 0.035"
+msgstr "Przykład: 3.5% = 0.035"
+
+msgid "Threshold"
+msgstr "Próg"

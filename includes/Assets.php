@@ -40,6 +40,7 @@ final class WP_InView_Assets {
 
 		// After all render_block filters have run, enqueue if anything was marked.
 		add_action('wp_footer', [self::class, 'enqueue_frontend_if_needed'], 1);
+		add_action('wp_footer', [self::class, 'print_noscript_fallback'], 1);
 
 		add_action('wp_enqueue_scripts', [self::class, 'enqueue_page_transition_bootstrap_style'], 1);
 		add_action('wp_head', [self::class, 'output_page_transition_bootstrap'], 0);
@@ -353,6 +354,20 @@ final class WP_InView_Assets {
 				'before'
 			);
 		}
+	}
+
+	/**
+	 * Without JavaScript the runtime never reveals animated blocks, and the
+	 * stylesheet starts them hidden (opacity 0, offset, blur, mask). This
+	 * <noscript> style shows them in their final state instead. It is static
+	 * CSS (no variables) and is printed only when an animated block rendered.
+	 */
+	public static function print_noscript_fallback(): void {
+		if (! self::$frontend_needed) {
+			return;
+		}
+
+		echo '<noscript><style id="wp-inview-noscript">.wp-inview{opacity:1!important;transform:none!important;filter:none!important;-webkit-clip-path:none!important;clip-path:none!important;-webkit-mask-image:none!important;mask-image:none!important}</style></noscript>' . "\n";
 	}
 
 	/**

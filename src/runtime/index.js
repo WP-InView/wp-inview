@@ -4,7 +4,6 @@ import { resolveElementConfig } from "./core/config.js";
 import { prepareElementWrite } from "./core/states.js";
 import { initObservers } from "./core/observer.js";
 import { prepareCascade } from "./core/cascade.js";
-import { registerPresets } from "./presets/index.js";
 import { initPageTransitions } from "./page-transition/index.js";
 
 (function boot() {
@@ -29,8 +28,6 @@ import { initPageTransitions } from "./page-transition/index.js";
 		console.warn(`[WP InView] ${msg}`, meta || {});
 	};
 
-	registerPresets(globals);
-
 	if (!globals.animation?.presets) {
 		logWarn("Missing globals.animation.presets. Falling back to defaults.", {
 			hasGlobals: !!window.WP_INVIEW_GLOBALS,
@@ -43,7 +40,7 @@ import { initPageTransitions } from "./page-transition/index.js";
 	const items = [];
 
 	// Phase 1 — all writes: CSS vars, class additions, no reads.
-	// Replaces per-element prepareElement() which had offsetHeight inside.
+	// (Replaces the former per-element prepareElement(), which read offsetHeight each time.)
 	for (const el of elements) {
 		const cfg = resolveElementConfig(el, globals);
 		if (!cfg) continue;

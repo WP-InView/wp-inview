@@ -9,13 +9,62 @@ if (! defined('ABSPATH')) {
 final class WP_InView_Admin_ViewHelpers {
 	private function __construct() {}
 
-/**
- * @param array $field UI schema field definition
- * @param bool $extended Use extendedMax if available
- * @return string Safe HTML attributes string
- */
-	public static function num_attrs(array $field, bool $extended = false): string {
+	/**
+	 * Prints min/max/step attributes of a number input (leading space included).
+	 * Every value is escaped here, at output time.
+	 *
+	 * @param array<string,mixed> $field    UI schema field definition.
+	 * @param bool                $extended Use extendedMax if available.
+	 */
+	public static function print_num_attrs(array $field, bool $extended = false): void {
+		foreach (self::num_attr_values($field, $extended) as $name => $value) {
+			printf(' %s="%s"', esc_attr($name), esc_attr((string) $value));
+		}
+	}
 
+	/**
+	 * Prints the maxlength attribute of a text input (leading space included),
+	 * escaped at output time. Prints nothing when the schema has no maxLen.
+	 *
+	 * @param array<string,mixed> $field UI schema field definition.
+	 */
+	public static function print_text_attrs(array $field): void {
+		$max_len = 0;
+
+		if (array_key_exists('maxLen', $field)) {
+			$val = $field['maxLen'];
+			if (is_numeric($val) && $val > 0) {
+				$max_len = (int) $val;
+			} else {
+				WP_InView_Debug::warn('Invalid maxLen in UI schema', [
+					'field'  => $field,
+					'maxLen' => $val,
+				]);
+			}
+		}
+
+		if ($max_len > 0) {
+			printf(' maxlength="%s"', esc_attr((string) $max_len));
+		}
+	}
+
+	/**
+	 * Field label with optional help text.
+	 */
+	public static function label_help(string $label, string $help = ''): void {
+		echo '<div class="wp-inview-field__label">' . esc_html($label) . '</div>';
+		if ($help !== '') {
+			echo '<p class="wp-inview-field__help">' . esc_html($help) . '</p>';
+		}
+	}
+
+	/**
+	 * Validated min/max/step values of a number field, in output order.
+	 *
+	 * @param array<string,mixed> $field
+	 * @return array<string,float>
+	 */
+	private static function num_attr_values(array $field, bool $extended): array {
 		$min = null;
 		if (array_key_exists('min', $field)) {
 			$val = $field['min'];
@@ -62,52 +111,20 @@ final class WP_InView_Admin_ViewHelpers {
 			}
 		}
 
-		// Build attributes string
-		$out = '';
-
+		$out = [];
 		if ($min !== null) {
-			$out .= ' min="' . esc_attr((string) $min) . '"';
+			$out['min'] = $min;
 		}
-
 		if ($max !== null) {
-			$out .= ' max="' . esc_attr((string) $max) . '"';
+			$out['max'] = $max;
 		}
-
 		if ($step !== null) {
-			$out .= ' step="' . esc_attr((string) $step) . '"';
+			$out['step'] = $step;
 		}
 
 		return $out;
 	}
 
-/**
- * @param array $field UI schema field definition
- * @return string Safe HTML attributes string
- */public static function label_help(string $label, string $help = ''): void {
-		echo '<div class="wp-inview-field__label">' . esc_html($label) . '</div>';
-		if ($help !== '') {
-			echo '<p class="wp-inview-field__help">' . esc_html($help) . '</p>';
-		}
-	}
-	public static function text_attrs(array $field): string {
-		$maxLen = 0;
-
-		if (array_key_exists('maxLen', $field)) {
-			$val = $field['maxLen'];
-			if (is_numeric($val) && $val > 0) {
-				$maxLen = (int) $val;
-			} else {
-				WP_InView_Debug::warn('Invalid maxLen in UI schema', [
-					'field'  => $field,
-					'maxLen' => $val,
-				]);
-			}
-		}
-
-		return $maxLen > 0
-			? ' maxlength="' . esc_attr((string) $maxLen) . '"'
-			: '';
-	}
 	/**
 	 * Hidden input used by chips.js to store the selected value.
 	 */

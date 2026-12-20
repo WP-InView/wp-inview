@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Template included from a class method: its variables are local to that method, not globals.
 
 	if (! defined('ABSPATH')) {exit;}
 
@@ -84,7 +85,7 @@
     <div>
       <input type="number"
         name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][maskFeather]"); ?>"
-        <?php echo WP_InView_Admin_ViewHelpers::num_attrs($ui_maskFeather); ?>
+        <?php WP_InView_Admin_ViewHelpers::print_num_attrs($ui_maskFeather); ?>
         value="<?php echo esc_attr((string) $maskFeather); ?>" />
     </div>
   </div>
@@ -96,7 +97,7 @@
     <div>
       <input type="number"
         name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][maskInset]"); ?>"
-        <?php echo WP_InView_Admin_ViewHelpers::num_attrs($ui_maskInset); ?>
+        <?php WP_InView_Admin_ViewHelpers::print_num_attrs($ui_maskInset); ?>
         value="<?php echo esc_attr((string) $maskInset); ?>" />
     </div>
   </div>

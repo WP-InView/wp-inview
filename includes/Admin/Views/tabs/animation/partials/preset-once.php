@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Template included from a class method: its variables are local to that method, not globals.
 	// includes/Admin/Views/tabs/animation/partials/preset-once.php
 
 	if (! defined('ABSPATH')) {exit;}

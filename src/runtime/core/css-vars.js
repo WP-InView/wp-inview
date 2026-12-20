@@ -40,9 +40,10 @@ const resolveRubberAmp = (cfg, globals) => {
 	}
 
 	// Named modes: read from UI schema chips (Schema/UI.php → rubberAmp.chips).
-	// chip.label is lowercase ('soft' | 'medium' | 'hard'), chip.value is a string float.
+	// chip.key is the mode ('soft' | 'medium' | 'hard'), chip.value is a string float.
+	// chip.label is translated, so it is only a fallback for globals without `key`.
 	const chips = globals?.ui?.animation?.fields?.rubberAmp?.chips ?? [];
-	const chip = chips.find((c) => typeof c.label === "string" && c.label.toLowerCase() === cfg.rubberMode);
+	const chip = chips.find((c) => (typeof c.key === "string" ? c.key : typeof c.label === "string" ? c.label.toLowerCase() : "") === cfg.rubberMode);
 
 	if (chip !== undefined) {
 		const parsed = Number(chip.value);

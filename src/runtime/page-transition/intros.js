@@ -3,8 +3,6 @@
 // Each function receives a fully-sanitized `state` object (from parseSafeState)
 // and the overlay element — no raw sessionStorage data reaches this layer.
 
-import { OPPOSITE } from "./constants.js";
-import { sanitizeDirection } from "./validators.js";
 import { setState, setDirection, clearAll, unlockBody } from "./overlay.js";
 
 function wait(ms) {
@@ -93,25 +91,23 @@ export async function introBlur(overlay, state, duration, overlayId) {
 }
 
 /**
- * Curtain intro: the curtain (already covering the screen from outro) slides
- * out in the opposite direction, revealing the new page.
+ * Curtain intro: the curtain (already covering the screen from outro) keeps
+ * moving the same way and leaves on the opposite side, revealing the new page.
+ * The exit movement comes from the CSS `.wp-inview-pt-in` rule of the same
+ * direction class (e.g. from-left exits to the right, from-center splits to
+ * both sides), so the direction class does not change here.
  */
 export async function introCurtain(overlay, state, duration) {
-	const entryDir = state.direction;
-	const exitDir = state.direction;
+	const dir = state.direction;
 
-	// The exit direction is the opposite of the entry (curtain slides in from the same side it slid out to).
-	//const exitDir = sanitizeDirection(OPPOSITE[entryDir], "right");
-
-	// Start at the covering "out" position, then flip direction so it exits.
-	setDirection(overlay, entryDir);
+	// Start at the covering "out" position, then switch to "in" so it exits.
+	setDirection(overlay, dir);
 	setState(overlay, "out");
 	unlockBody();
 
 	void overlay.offsetHeight; // force reflow — commit covering position
 	await raf();
 
-	setDirection(overlay, exitDir);
 	setState(overlay, "in");
 
 	await wait(duration);

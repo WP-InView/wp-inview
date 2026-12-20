@@ -28,7 +28,7 @@ final class WP_InView_Debug {
 			return;
 		}
 
-		error_log(self::format('LOG', $message, $context));
+		self::write(self::format('LOG', $message, $context));
 	}
 
 	/**
@@ -39,7 +39,7 @@ final class WP_InView_Debug {
 			return;
 		}
 
-		error_log(self::format('WARN', $message, $context));
+		self::write(self::format('WARN', $message, $context));
 	}
 
 	/**
@@ -50,7 +50,15 @@ final class WP_InView_Debug {
 			return;
 		}
 
-		error_log(self::format('ERROR', $message, $context));
+		self::write(self::format('ERROR', $message, $context));
+	}
+
+	/**
+	 * Single sink for all log lines. Only reached when enabled() is true
+	 * (WP_DEBUG or WP_INVIEW_DEBUG), so nothing is logged on production sites.
+	 */
+	private static function write(string $line): void {
+		error_log($line); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug-only, gated by enabled().
 	}
 
 	/**

@@ -2,8 +2,8 @@
 Contributors: wpinsuite
 Tags: animation, scroll animation, block editor, gutenberg, page transition
 Requires at least: 6.6
-Tested up to: 7.1
-Stable tag: 1.0.2
+Tested up to: 7.2
+Stable tag: 1.0.3
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -152,6 +152,19 @@ The plugin ships with its full, non-minified source code in the `src/` directory
 
 == Changelog ==
 
+= 1.0.3 =
+* Fixed: Page Transition "Curtain" with direction "Center" behaved like "Left". It now covers the page from the centre outwards and opens to both sides.
+* Fixed: with JavaScript disabled, animated blocks stayed invisible. They are now shown in their final state.
+* Fixed: Zoom "Rubber" presets (Soft / Medium / Hard) used the wrong strength when the plugin interface was translated (e.g. Polish).
+* Fixed: "Reset settings" switched the editor panel mode to the sidebar, while a fresh install uses the floating popup. Both now use the popup.
+* Fixed: the Page Transition "Blur amount" field accepted values up to 500 px, but the transition never used more than 100 px. The field now stops at 100 px.
+* Fixed: after a plugin update, settings cached by the previous version could be used for up to a day.
+* Fixed: Polish translation: missing translations in the block editor panel and in the settings page; the "Animate once" help text described the opposite setting.
+* Security / coding standards: output is escaped at the point of printing, request input is unslashed and sanitized, no plugin variables or functions in the global namespace use reserved prefixes.
+* Performance: in the block editor, blocks without animation no longer keep a DOM observer running.
+* Removed: unused code.
+* Tested with WordPress 7.2.
+
 = 1.0.2 =
 * Fixed: blocks rendered on the server in the editor (ServerSideRender) failed to load with "Error loading block: Invalid parameter(s): attributes" (wpInView is not a valid property). This affected dynamic blocks from WordPress core (e.g. Archives, Calendar, Latest Comments) and from other plugins. The attribute is now registered on the server for all blocks.
 * Changed: server-rendered block previews in the editor no longer receive animation markup, matching the other blocks in the editor. The front end is unchanged.
@@ -187,6 +200,9 @@ The plugin ships with its full, non-minified source code in the `src/` directory
 * Requires WordPress 6.2+, PHP 7.4+.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Fixes Curtain "Center" page transition, content hidden without JavaScript and translated Rubber presets. Tested with WordPress 7.2.
 
 = 1.0.2 =
 Fixes "Error loading block" in the editor for dynamic blocks (e.g. Archives, Calendar, Latest Comments and blocks from other plugins).

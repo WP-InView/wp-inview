@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Template included from a class method: its variables are local to that method, not globals.
 	// includes/Admin/Views/tabs/animation/partials/preset-common.php
 
 	if (! defined('ABSPATH')) {exit;}
@@ -87,7 +88,7 @@ $render_label_help = static function (string $label, string $help): void {?>
 <div class="wp-inview-field">
   <div><?php $render_label_help($du_label, $du_help); ?></div>
   <div>
-    <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($du_ui); ?>
+    <input type="number" <?php WP_InView_Admin_ViewHelpers::print_num_attrs($du_ui); ?>
       name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][duration]"); ?>"
       value="<?php echo esc_attr((string) $duration); ?>" />
   </div>
@@ -95,7 +96,7 @@ $render_label_help = static function (string $label, string $help): void {?>
 <div class="wp-inview-field">
   <div><?php $render_label_help($de_label, $de_help); ?></div>
   <div>
-    <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($de_ui); ?>
+    <input type="number" <?php WP_InView_Admin_ViewHelpers::print_num_attrs($de_ui); ?>
       name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][delay]"); ?>"
       value="<?php echo esc_attr((string) $delay); ?>" />
   </div>
@@ -113,7 +114,7 @@ $render_label_help = static function (string $label, string $help): void {?>
       <div class="wp-inview-field">
         <div><?php $render_label_help($op_label, $op_help); ?></div>
         <div>
-          <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($op_ui); ?>
+          <input type="number" <?php WP_InView_Admin_ViewHelpers::print_num_attrs($op_ui); ?>
             data-wp-inview-custom-input="1" value="<?php echo esc_attr((string) $opacityFrom); ?>" />
         </div>
       </div>
@@ -132,7 +133,7 @@ $render_label_help = static function (string $label, string $help): void {?>
       <div class="wp-inview-field">
         <div><?php $render_label_help($ea_label, $ea_help); ?></div>
         <div>
-          <input type="text" <?php echo WP_InView_Admin_ViewHelpers::text_attrs($ea_ui); ?>
+          <input type="text" <?php WP_InView_Admin_ViewHelpers::print_text_attrs($ea_ui); ?>
             data-wp-inview-custom-input="1" value="<?php echo esc_attr($easing_val); ?>"
             placeholder="<?php echo esc_attr((string) ($ea_ui['placeholder'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)')); ?>" />
         </div>
@@ -161,7 +162,7 @@ $render_label_help = static function (string $label, string $help): void {?>
           <p class="wp-inview-field__help"><?php echo esc_html($thr_help); ?></p>
         </div>
         <div>
-          <input type="number" <?php echo WP_InView_Admin_ViewHelpers::num_attrs($thr_ui); ?>
+          <input type="number" <?php WP_InView_Admin_ViewHelpers::print_num_attrs($thr_ui); ?>
             data-wp-inview-trigger-threshold="1"
             name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][threshold]"); ?>"
             value="<?php echo esc_attr((string) $threshold); ?>" />
@@ -172,11 +173,11 @@ $render_label_help = static function (string $label, string $help): void {?>
           <div class="wp-inview-field__label"><?php echo esc_html($rm_label); ?></div>
           <p class="wp-inview-field__help">
             <?php echo esc_html($rm_help); ?>
-            <span>Example: <code><?php echo esc_html($rm_ex); ?></code>.</span>
+            <span><?php esc_html_e('Example:', 'wp-inview'); ?> <code><?php echo esc_html($rm_ex); ?></code>.</span>
           </p>
         </div>
         <div>
-          <input type="text" <?php echo WP_InView_Admin_ViewHelpers::text_attrs($rm_ui); ?>
+          <input type="text" <?php WP_InView_Admin_ViewHelpers::print_text_attrs($rm_ui); ?>
             data-wp-inview-trigger-rootMargin="1"
             name="<?php echo esc_attr("wp_inview_settings[animation][presets][$preset_key][rootMargin]"); ?>"
             value="<?php echo esc_attr((string) $rootMargin); ?>" placeholder="<?php echo esc_attr($rm_ex); ?>" />

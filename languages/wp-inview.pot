@@ -190,9 +190,6 @@ msgstr ""
 msgid "Adds a small overshoot at the end. Custom unlocks amplitude."
 msgstr ""
 
-msgid "Off"
-msgstr ""
-
 msgid "Soft"
 msgstr ""
 
@@ -350,9 +347,6 @@ msgstr ""
 msgid "Choose the animation style for page transitions."
 msgstr ""
 
-msgid "Settings"
-msgstr ""
-
 # === PAGE TRANSITION FIELDS ===
 msgid "Active transition"
 msgstr ""
@@ -502,7 +496,7 @@ msgstr ""
 msgid "When off you can customize your animation."
 msgstr ""
 
-msgid "Replay the animation when the block re-enters the viewport."
+msgid "When off, the animation replays every time the block re-enters the viewport."
 msgstr ""
 
 msgid "Distance (px)"
@@ -521,9 +515,6 @@ msgid "Feather (px)"
 msgstr ""
 
 msgid "Inset (%)"
-msgstr ""
-
-msgid "Opacity from"
 msgstr ""
 
 msgid "Duration (ms)"
@@ -552,4 +543,69 @@ msgid "Template Error"
 msgstr ""
 
 msgid "Critical plugin file missing: %s. Please reinstall the plugin."
+msgstr ""
+
+msgid "Example:"
+msgstr ""
+
+# === EDITOR (block panel) ===
+
+msgid "Enable animation"
+msgstr ""
+
+msgid "Disable animation"
+msgstr ""
+
+msgid "Mask"
+msgstr ""
+
+msgid "Adds a small overshoot at the end."
+msgstr ""
+
+msgid "Close WP InView panel"
+msgstr ""
+
+msgid "Nested cascade detected."
+msgstr ""
+
+msgid "This may cause timing conflicts."
+msgstr ""
+
+msgid "Learn how to set it up correctly →"
+msgstr ""
+
+msgid "Zoom In"
+msgstr ""
+
+msgid "Zoom Out"
+msgstr ""
+
+msgid "WP InView"
+msgstr ""
+
+msgid "The master switch in WP InView settings is turned off. All animations are suppressed site-wide regardless of per-block settings."
+msgstr ""
+
+msgid "Active effect"
+msgstr ""
+
+msgid "WP InView — animation settings"
+msgstr ""
+
+msgid "CSS easing value or cubic-bezier()"
+msgstr ""
+
+msgid "Enable animations in Settings →"
+msgstr ""
+
+msgid "Click to enable animation"
+msgstr ""
+
+msgid "Animations are disabled"
+msgstr ""
+
+msgid "Example: 3.5% = 0.035"
+msgstr ""
+
+msgid "Threshold"
 msgstr ""

@@ -40,7 +40,7 @@ final class WP_InView_Admin_PageController {
 		} // Optional: Verify nonce if present (for future enhancement)
 		if (isset($_GET['_wpnonce'])) {
 			$nonce_action = 'wp_inview_tab_' . $tab_raw;
-			if (! wp_verify_nonce(wp_unslash($_GET['_wpnonce']), $nonce_action)) {
+			if (! wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), $nonce_action)) {
 				wp_die(
 					esc_html__('Security check failed. Please try again.', 'wp-inview'),
 					esc_html__('Security Error', 'wp-inview'),

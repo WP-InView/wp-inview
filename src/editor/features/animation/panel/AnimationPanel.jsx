@@ -384,7 +384,7 @@ export default function AnimationPanel({ value, onChange, clientId, hideEnableTo
 							<>
 								<Divider />
 
-								<IvToggle label={__("Animate once", "wp-inview")} checked={typeof v.once === "boolean" ? v.once : !!defaults.once} onChange={(next) => onChange({ once: !!next })} help={__("Replay the animation when the block re-enters the viewport.", "wp-inview")} />
+								<IvToggle label={__("Animate once", "wp-inview")} checked={typeof v.once === "boolean" ? v.once : !!defaults.once} onChange={(next) => onChange({ once: !!next })} help={__("When off, the animation replays every time the block re-enters the viewport.", "wp-inview")} />
 
 								{/* ── Move ── */}
 								{isMove && (

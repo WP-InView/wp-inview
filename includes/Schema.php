@@ -6,49 +6,58 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-$__wp_inview_schema_files = [
-	__DIR__ . '/Schema/Registry.php',
-	__DIR__ . '/Schema/UI.php',
-	__DIR__ . '/Schema/Defaults.php',
-	__DIR__ . '/Schema/Helpers.php',
-	__DIR__ . '/Schema/Normalize.php',
-];
+/**
+ * Requires the schema part files. Returns false (after showing a notice or
+ * logging) when one is missing, so this file stops before declaring the class.
+ * Wrapped in a function so that no variables leak into the global scope.
+ */
+function wpinview_require_schema_files(): bool {
+	$files = [
+		__DIR__ . '/Schema/Registry.php',
+		__DIR__ . '/Schema/UI.php',
+		__DIR__ . '/Schema/Defaults.php',
+		__DIR__ . '/Schema/Helpers.php',
+		__DIR__ . '/Schema/Normalize.php',
+	];
 
-// Prevent Fatal Errors
-foreach ($__wp_inview_schema_files as $__file) {
-	// Check if file exists BEFORE requiring
-	if (! file_exists($__file)) {
-		// Log the error
-		if (class_exists('WP_InView_Debug')) {
-			WP_InView_Debug::error('Missing required schema file', [
-				'path'     => $__file,
-				'exists'   => file_exists($__file),
-				'readable' => is_readable($__file),
-			]);
+	foreach ($files as $file) {
+		if (! file_exists($file)) {
+			if (class_exists('WP_InView_Debug')) {
+				WP_InView_Debug::error('Missing required schema file', [
+					'path'     => $file,
+					'exists'   => false,
+					'readable' => is_readable($file),
+				]);
+			}
+
+			if (is_admin()) {
+				add_action('admin_notices', function () use ($file) {
+					echo '<div class="notice notice-error"><p>';
+					echo '<strong>' . esc_html__('WP InView Error', 'wp-inview') . ':</strong> ';
+					echo esc_html(
+						sprintf(
+							/* translators: %s: file name of the missing plugin file. */
+							__('Critical plugin file missing: %s. Please reinstall the plugin.', 'wp-inview'),
+							basename($file)
+						)
+					);
+					echo '</p></div>';
+				});
+			} elseif (function_exists('wpinview_should_log') && wpinview_should_log()) {
+				error_log('[WP InView] CRITICAL: Missing schema file: ' . $file); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Only with WP_DEBUG / WP_INVIEW_DEBUG.
+			}
+			return false;
 		}
 
-		if (is_admin()) {
-			// In admin, show notice
-			add_action('admin_notices', function () use ($__file) {
-				$filename = basename($__file);
-				echo '<div class="notice notice-error"><p>';
-				echo '<strong>' . esc_html__('WP InView Error', 'wp-inview') . ':</strong> ';
-				echo sprintf(
-					esc_html__('Critical plugin file missing: %s. Please reinstall the plugin.', 'wp-inview'),
-					esc_html($filename)
-				);
-				echo '</p></div>';
-			});
-			return;
-		} else {
-			error_log('[WP InView] CRITICAL: Missing schema file: ' . $__file);
-			return;
-		}
+		require_once $file;
 	}
 
-	require_once $__file;
+	return true;
 }
-unset($__wp_inview_schema_files, $__file);
+
+if (! wpinview_require_schema_files()) {
+	return;
+}
 
 /* This file must be loaded before any Settings/Admin code. */
 

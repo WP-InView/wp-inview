@@ -62,7 +62,7 @@ const findCascadeElements = (rootEl, selector) => {
  * Handles elements pre-marked by PHP's render_block filter — e.g. Kadence
  * Advanced Buttons, where each child <a> is a separate WP block and arrives
  * with wp-inview / wp-inview--inview already applied by PHP. Those children
- * are adopted into the cascade and re-prepared by prepareElement(), which
+ * are adopted into the cascade and re-prepared by prepareElementWrite(), which
  * removes --inview/--ready and sets the correct stagger delay.
  *
  * Returns: Array<{ el: HTMLElement, cfg: Object }>

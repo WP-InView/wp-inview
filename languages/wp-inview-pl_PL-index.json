@@ -7,190 +7,612 @@
 			"": [
 				"Project-Id-Version: WP InView 0.9.0\\nReport-Msgid-Bugs-To: https://example.com/support\\nPOT-Creation-Date: 2026-02-20T00:00:00+00:00\\nPO-Revision-Date: 2026-02-20T00:00:00+00:00\\nLast-Translator: WP InView Team\\nLanguage-Team: Polish\\nLanguage: pl_PL\\nMIME-Version: 1.0\\nContent-Type: text/plain; charset=UTF-8\\nContent-Transfer-Encoding: 8bit\\nPlural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\\nX-Generator: WP InView manual\\nX-Domain: wp-inview\\n"
 			],
-			"Animation": ["Animacja"],
-			"Cascade": ["Kaskada"],
-			"Page transition": ["Przejście stron"],
-			"Settings": ["Ustawienia"],
-			"On": ["Wł."],
-			"Off": ["Wył."],
-			"Custom": ["Własny"],
-			"Custom…": ["Własny…"],
-			"Reset settings to defaults": ["Przywróć ustawienia domyślne"],
-			"Enable animations": ["Włącz animacje"],
-			"Enable page transitions": ["Włącz przejścia stron"],
-			"Animation dashboard": ["Panel animacji"],
-			"Global settings and presets for in-view animations.": ["Globalne ustawienia i presety dla animacji wejścia w widok."],
-			"Page transitions are unaffected.": ["Przejścia stron nie są zmieniane."],
-			"Cascade staggers child animations. Enable Cascade per-block in the sidebar, global settings define which children are affected.": ["Kaskada rozdziela w czasie animacje elementów potomnych. Włącz kaskadę per blok na pasku bocznym — globalne ustawienia decydują, które dzieci są animowane."],
-			"Animate once": ["Animuj raz"],
-			"If enabled, the animation runs only the first time the element enters the viewport.": ["Jeśli włączone, animacja uruchamia się tylko przy pierwszym wejściu elementu w widok."],
-			"Trigger": ["Wyzwalacz"],
-			"Pick a trigger profile. Custom lets you set threshold and root margin manually.": ["Wybierz profil wyzwalacza. Własny pozwala ustawić próg i margines ręcznie."],
-			"Direction": ["Kierunek"],
-			"Where the element comes from.": ["Skąd pojawia się element."],
-			"Up": ["Góra"],
-			"Down": ["Dół"],
-			"Left": ["Lewo"],
-			"Right": ["Prawo"],
-			"Distance": ["Dystans"],
-			"How far the element moves (px).": ["Jak daleko przesuwa się element (px)."],
-			"Opacity from": ["Krycie startowe"],
-			"Pick a start transparency. Custom unlocks manual value.": ["Wybierz startową przezroczystość. Własny odblokowuje ręczną wartość."],
-			"Invisible start": ["Niewidoczny start"],
-			"Soft fade": ["Delikatne fade"],
-			"Half ghost": ["Półprzezroczysty"],
-			"Almost there": ["Prawie gotowy"],
-			"Fully visible": ["W pełni widoczny"],
-			"Duration": ["Czas trwania"],
-			"Animation time (ms).": ["Czas trwania animacji (ms)."],
-			"Delay": ["Opóźnienie"],
-			"Wait before starting (ms).": ["Poczekaj przed startem (ms)."],
-			"Easing": ["Przebieg"],
-			"Pick a feel. Custom unlocks the curve input.": ["Wybierz charakter. Własny odblokowuje pole z krzywą."],
-			"Custom easing": ["Własny przebieg"],
-			"CSS cubic-bezier value, e.g. cubic-bezier(0.22, 1, 0.36, 1).": ["Wartość CSS cubic-bezier, np. cubic-bezier(0.22, 1, 0.36, 1)."],
-			"CSS cubic-bezier, e.g. cubic-bezier(0.22, 1, 0.36, 1)": ["CSS cubic-bezier, np. cubic-bezier(0.22, 1, 0.36, 1)"],
-			"Only if you know what you're doing. If not, pick a preset and save your future self.": ["Tylko jeśli wiesz co robisz. Jeśli nie — wybierz preset i oszczędź sobie kłopotów."],
-			"Trigger threshold": ["Próg wyzwalacza"],
-			"How much needs to be visible (0–1).": ["Ile elementu musi być widoczne (0–1)."],
-			"Root margin": ["Margines rootowy"],
-			"Adjusts how early the animation can trigger. Negative bottom starts earlier.": ["Dostosowuje jak wcześnie animacja może się uruchomić. Ujemny dolny margines uruchamia wcześniej."],
-			"Zoom mode": ["Tryb zoomu"],
-			"In starts below 1, Out starts above 1. Always ends at 1.": ["In startuje poniżej 1, Out powyżej 1. Zawsze kończy na 1."],
-			"Zoom in": ["Przybliż"],
-			"Zoom out": ["Oddal"],
-			"Scale start": ["Skala startowa"],
-			"Shown as percent. Stored as scale. Example: 92% equals 0.92.": ["Wyświetlane w procentach. Przechowywane jako skala. Przykład: 92% = 0.92."],
-			"Rubber": ["Sprężyna"],
-			"Adds a small overshoot at the end. Custom unlocks amplitude.": ["Dodaje małe wybicie na końcu. Własny odblokowuje amplitudę."],
-			"Soft": ["Delikatna"],
-			"Medium": ["Średnia"],
-			"Hard": ["Mocna"],
-			"Rubber amplitude": ["Amplituda sprężyny"],
-			"How strong the overshoot is. Example: 3.5% equals 0.035.": ["Jak silne jest wybicie. Przykład: 3.5% = 0.035."],
-			"Blur from": ["Rozmycie startowe"],
-			"Start blur strength (px). Ends at 0.": ["Startowa siła rozmycia (px). Kończy na 0."],
-			"Mask variant": ["Wariant maski"],
-			"Wipe reveals content in one direction. Radial reveals from center.": ["Wipe odsłania treść w jednym kierunku. Radial odsłania od środka."],
-			"Wipe": ["Wipe"],
-			"Reveal direction for wipe.": ["Kierunek odsłaniania dla wipe."],
-			"Horizontal": ["Poziomo"],
-			"Vertical": ["Pionowo"],
-			"Feather": ["Rozmycie krawędzi"],
-			"Softness of the mask edge in pixels.": ["Miękkość krawędzi maski w pikselach."],
-			"Inset": ["Wcięcie"],
-			"How much is hidden at start, in percent.": ["Ile jest ukryte na starcie, w procentach."],
-			"Smooth": ["Płynny"],
-			"Standard": ["Standardowy"],
-			"Ease out": ["Łagodne wyjście"],
-			"Ease in-out": ["Łagodne wejście-wyjście"],
-			"Linear": ["Liniowy"],
-			"Natural": ["Naturalny"],
-			"Clear entry into viewport, best default.": ["Wyraźne wejście w widok, najlepszy domyślny."],
-			"Early bird": ["Wczesny ptak"],
-			"Starts a bit earlier, feels snappier.": ["Startuje odrobinę wcześniej, wygląda żwawiej."],
-			"On focus": ["Na skupieniu"],
-			"Triggers when it is more in view.": ["Wyzwala gdy więcej elementu jest widoczne."],
-			"Just in time": ["W ostatniej chwili"],
-			"Triggers exactly on entry, very predictable.": ["Wyzwala dokładnie przy wejściu, bardzo przewidywalny."],
-			"Late entrance": ["Późne wejście"],
-			"Waits longer, more subtle.": ["Czeka dłużej, bardziej subtelny."],
-			"Set values manually.": ["Ustaw wartości ręcznie."],
-			"Fast": ["Szybki"],
-			"Regular": ["Zwykły"],
-			"Slow": ["Wolny"],
-			"Child selector": ["Selektor potomków"],
-			"Choose which child elements should animate. * animates every child element. Example: li animates only list items.": ["Wybierz, które elementy potomne mają być animowane. * animuje każde dziecko. Przykład: li animuje tylko pozycje listy."],
-			"Limit": ["Limit"],
-			"Limits how many children animate. Protects performance on very large containers.": ["Maksymalna liczba potomków do animowania."],
-			"Step mode": ["Tryb kroku"],
-			"Use the block delay as step, or set a fixed step value.": ["Użyj opóźnienia bloku jako kroku lub ustaw stałą wartość kroku."],
-			"Use block delay": ["Użyj opóźnienia bloku"],
-			"Fixed step": ["Stały krok"],
-			"Used only when Step mode is Fixed.": ["Używany tylko gdy tryb to Stały krok."],
-			"Page Transition": ["Przejście stron"],
-			"Your visitors will experience seamless navigation similar to modern single-page applications.": ["Twoi odwiedzający doświadczą płynnej nawigacji podobnej do nowoczesnych aplikacji jednostronicowych."],
-			"Smooth animated transitions between pages.": ["Płynne animowane przejścia między stronami."],
-			"Transition effect": ["Efekt przejścia"],
-			"Choose the animation style for page transitions.": ["Wybierz styl animacji dla przejść między stronami."],
-			"Active transition": ["Aktywne przejście"],
-			"Choose which transition effect to use.": ["Wybierz efekt przejścia do użycia."],
-			"Fade": ["Przenikanie"],
-			"Blur": ["Rozmycie"],
-			"Curtain": ["Kurtyna"],
-			"Transition time in milliseconds.": ["Czas trwania przejścia w milisekundach."],
-			"Choose the timing function or enter custom cubic-bezier.": ["Wybierz funkcję czasową lub wpisz własny cubic-bezier."],
-			"Overlay color": ["Kolor nakładki"],
-			"Color of the transition overlay.": ["Kolor nakładki podczas przejścia."],
-			"Overlay opacity": ["Krycie nakładki"],
-			"Opacity of the overlay (0–1).": ["Krycie nakładki (0–1)."],
-			"Blur amount": ["Poziom rozmycia"],
-			"Blur intensity in pixels (for blur variant).": ["Intensywność rozmycia w pikselach (dla wariantu blur)."],
-			"Curtain direction": ["Kierunek kurtyny"],
-			"Direction the curtain slides from.": ["Kierunek, z którego wsuwa się kurtyna."],
-			"Top": ["Góra"],
-			"Bottom": ["Dół"],
-			"Center": ["Środek"],
-			"Split mode": ["Tryb podziału"],
-			"Divide curtain into two panels from center.": ["Podziel kurtynę na dwa panele od środka."],
-			"Custom color": ["Własny kolor"],
-			"Custom opacity": ["Własne krycie"],
-			"Value between 0 (transparent) and 1 (solid).": ["Wartość między 0 (przezroczysty) a 1 (nieprzezroczysty)."],
-			"The curtain slides in from this side.": ["Kurtyna wsuwa się z tej strony."],
-			"Color of the curtain overlay.": ["Kolor nakładki kurtyny."],
-			"White": ["Biały"],
-			"Black": ["Czarny"],
-			"Transparent": ["Przezroczysty"],
-			"Light": ["Jasny"],
-			"Solid": ["Pełny"],
-			"Move": ["Ruch"],
-			"Move + fade-in (directional translate).": ["Ruch + przenikanie (translacja kierunkowa)."],
-			"Fade-in only (no translate).": ["Samo przenikanie (bez ruchu)."],
-			"Zoom": ["Zoom"],
-			"Zoom + fade-in with optional rubber finish.": ["Zoom + przenikanie z opcjonalnym efektem sprężyny."],
-			"Blur + fade-in (backdrop-filter blur).": ["Rozmycie + przenikanie (backdrop-filter blur)."],
-			"Mask reveal": ["Odsłonięcie maską"],
-			"Reveals content using a CSS mask. Looks modern and clean.": ["Odsłania treść za pomocą maski CSS. Wygląda nowocześnie i elegancko."],
-			"Smooth fade through custom color.": ["Płynne przenikanie przez wybrany kolor."],
-			"Fades through overlay color while blurring the page content.": ["Przenika przez kolor nakładki rozmywając przy tym zawartość strony."],
-			"Overlay slides in from chosen direction, then exits the opposite way.": ["Nakładka wsuwa się z wybranego kierunku, a następnie wysuwa w przeciwnym."],
-			"Animation Disabled": ["Animacja wyłączona"],
-			"Animation Enabled": ["Animacja włączona"],
-			"Effect": ["Efekt"],
-			"Cascade settings are available in the plugin settings.": ["Ustawienia kaskady są dostępne w ustawieniach wtyczki."],
-			"Animate inner elements in a cascade.": ["Animuj elementy wewnętrzne kaskadowo."],
-			"Global settings": ["Ustawienia globalne"],
-			"When off you can customize your animation.": ["Gdy wyłączone, możesz dostosować swoją animację."],
-			"Replay the animation when the block re-enters the viewport.": ["Odtwarza animację gdy blok ponownie wchodzi w widok."],
-			"Distance (px)": ["Dystans (px)"],
-			"Scale from": ["Skala startowa"],
-			"Subtle overshoot on finish. Looks nice once. Looks messy everywhere.": ["Delikatne wybicie na końcu. Wygląda świetnie raz. Wygląda chaotycznie wszędzie."],
-			"Blur from (px)": ["Rozmycie startowe (px)"],
-			"Feather (px)": ["Rozmycie krawędzi (px)"],
-			"Inset (%)": ["Wcięcie (%)"],
-			"Duration (ms)": ["Czas trwania (ms)"],
-			"Delay (ms)": ["Opóźnienie (ms)"],
-			"You do not have sufficient permissions to access this page.": ["Nie masz wystarczających uprawnień, aby uzyskać dostęp do tej strony."],
-			"Insufficient Permissions": ["Brak uprawnień"],
-			"Security check failed. Please try again.": ["Weryfikacja bezpieczeństwa nie powiodła się. Spróbuj ponownie."],
-			"Security Error": ["Błąd bezpieczeństwa"],
-			"Plugin template file is missing. Please reinstall the plugin.": ["Brakuje pliku szablonu wtyczki. Zainstaluj wtyczkę ponownie."],
-			"Template Error": ["Błąd szablonu"],
-			"Critical plugin file missing: %s. Please reinstall the plugin.": ["Brakuje krytycznego pliku wtyczki: %s. Zainstaluj wtyczkę ponownie."],
-			"UI language": ["Język interfejsu"],
-			"Auto (WordPress)": ["Automatycznie (WordPress)"],
-			"Override the plugin UI language. \"Auto\" follows your WordPress language setting.": ["Nadpisz język interfejsu wtyczki. \"Automatycznie\" używa ustawień językowych WordPress."],
-			"Reset settings": ["Przywróć ustawienia domyślne"],
-			"Restore default settings": ["Przywróć ustawienia domyślne"],
-			"Reset to global settings": ["Przywróć ustawienia globalne efektu"],
-			"Resets all plugin settings to defaults. This cannot be undone.": ["Resetuje wszystkie ustawienia wtyczki do wartości domyślnych. Tej operacji nie można cofnąć."],
-			"Settings have been restored to defaults.": ["Ustawienia zostały przywrócone do wartości domyślnych."],
-			"Are you sure you want to restore default settings? This cannot be undone.": ["Czy na pewno chcesz przywrócić domyślne ustawienia? Tej operacji nie można cofnąć."],
-			"Save changes": ["Zapisz zmiany"],
-			"Tab render failed.": ["Nie udało się wyrenderować zakładki."],
-			"Tab renderer not available.": ["Renderer zakładki niedostępny."],
-			"You do not have permission to reset settings.": ["Nie masz uprawnień do resetowania ustawień."],
-			"Forbidden": ["Zabronione"]
+			"Animation": [
+				"Animacja"
+			],
+			"Cascade": [
+				"Kaskada"
+			],
+			"Page transition": [
+				"Przejście stron"
+			],
+			"Settings": [
+				"Ustawienia"
+			],
+			"On": [
+				"Wł."
+			],
+			"Off": [
+				"Wył."
+			],
+			"Custom": [
+				"Własny"
+			],
+			"Custom…": [
+				"Własny…"
+			],
+			"Reset settings to defaults": [
+				"Przywróć ustawienia domyślne"
+			],
+			"Enable animations": [
+				"Włącz animacje"
+			],
+			"Enable page transitions": [
+				"Włącz przejścia stron"
+			],
+			"Animation dashboard": [
+				"Panel animacji"
+			],
+			"Global settings and presets for in-view animations.": [
+				"Globalne ustawienia i presety dla animacji wejścia w widok."
+			],
+			"Page transitions are unaffected.": [
+				"Przejścia stron nie są zmieniane."
+			],
+			"Cascade staggers child animations. Enable Cascade per-block in the sidebar, global settings define which children are affected.": [
+				"Kaskada rozdziela w czasie animacje elementów potomnych. Włącz kaskadę per blok na pasku bocznym — globalne ustawienia decydują, które dzieci są animowane."
+			],
+			"Animate once": [
+				"Animuj raz"
+			],
+			"If enabled, the animation runs only the first time the element enters the viewport.": [
+				"Jeśli włączone, animacja uruchamia się tylko przy pierwszym wejściu elementu w widok."
+			],
+			"Trigger": [
+				"Wyzwalacz"
+			],
+			"Pick a trigger profile. Custom lets you set threshold and root margin manually.": [
+				"Wybierz profil wyzwalacza. Własny pozwala ustawić próg i margines ręcznie."
+			],
+			"Direction": [
+				"Kierunek"
+			],
+			"Where the element comes from.": [
+				"Skąd pojawia się element."
+			],
+			"Up": [
+				"Góra"
+			],
+			"Down": [
+				"Dół"
+			],
+			"Left": [
+				"Lewo"
+			],
+			"Right": [
+				"Prawo"
+			],
+			"Distance": [
+				"Dystans"
+			],
+			"How far the element moves (px).": [
+				"Jak daleko przesuwa się element (px)."
+			],
+			"Opacity from": [
+				"Krycie startowe"
+			],
+			"Pick a start transparency. Custom unlocks manual value.": [
+				"Wybierz startową przezroczystość. Własny odblokowuje ręczną wartość."
+			],
+			"Invisible start": [
+				"Niewidoczny start"
+			],
+			"Soft fade": [
+				"Delikatne fade"
+			],
+			"Half ghost": [
+				"Półprzezroczysty"
+			],
+			"Almost there": [
+				"Prawie gotowy"
+			],
+			"Fully visible": [
+				"W pełni widoczny"
+			],
+			"Duration": [
+				"Czas trwania"
+			],
+			"Animation time (ms).": [
+				"Czas trwania animacji (ms)."
+			],
+			"Delay": [
+				"Opóźnienie"
+			],
+			"Wait before starting (ms).": [
+				"Poczekaj przed startem (ms)."
+			],
+			"Easing": [
+				"Przebieg"
+			],
+			"Pick a feel. Custom unlocks the curve input.": [
+				"Wybierz charakter. Własny odblokowuje pole z krzywą."
+			],
+			"Custom easing": [
+				"Własny przebieg"
+			],
+			"CSS cubic-bezier value, e.g. cubic-bezier(0.22, 1, 0.36, 1).": [
+				"Wartość CSS cubic-bezier, np. cubic-bezier(0.22, 1, 0.36, 1)."
+			],
+			"CSS cubic-bezier, e.g. cubic-bezier(0.22, 1, 0.36, 1)": [
+				"CSS cubic-bezier, np. cubic-bezier(0.22, 1, 0.36, 1)"
+			],
+			"Only if you know what you're doing. If not, pick a preset and save your future self.": [
+				"Tylko jeśli wiesz co robisz. Jeśli nie — wybierz preset i oszczędź sobie kłopotów."
+			],
+			"Trigger threshold": [
+				"Próg wyzwalacza"
+			],
+			"How much needs to be visible (0–1).": [
+				"Ile elementu musi być widoczne (0–1)."
+			],
+			"Root margin": [
+				"Margines rootowy"
+			],
+			"Adjusts how early the animation can trigger. Negative bottom starts earlier.": [
+				"Dostosowuje jak wcześnie animacja może się uruchomić. Ujemny dolny margines uruchamia wcześniej."
+			],
+			"Zoom mode": [
+				"Tryb zoomu"
+			],
+			"In starts below 1, Out starts above 1. Always ends at 1.": [
+				"In startuje poniżej 1, Out powyżej 1. Zawsze kończy na 1."
+			],
+			"Zoom in": [
+				"Przybliż"
+			],
+			"Zoom out": [
+				"Oddal"
+			],
+			"Scale start": [
+				"Skala startowa"
+			],
+			"Shown as percent. Stored as scale. Example: 92% equals 0.92.": [
+				"Wyświetlane w procentach. Przechowywane jako skala. Przykład: 92% = 0.92."
+			],
+			"Rubber": [
+				"Sprężyna"
+			],
+			"Adds a small overshoot at the end. Custom unlocks amplitude.": [
+				"Dodaje małe wybicie na końcu. Własny odblokowuje amplitudę."
+			],
+			"Soft": [
+				"Delikatna"
+			],
+			"Medium": [
+				"Średnia"
+			],
+			"Hard": [
+				"Mocna"
+			],
+			"Rubber amplitude": [
+				"Amplituda sprężyny"
+			],
+			"How strong the overshoot is. Example: 3.5% equals 0.035.": [
+				"Jak silne jest wybicie. Przykład: 3.5% = 0.035."
+			],
+			"Blur from": [
+				"Rozmycie startowe"
+			],
+			"Start blur strength (px). Ends at 0.": [
+				"Startowa siła rozmycia (px). Kończy na 0."
+			],
+			"Mask variant": [
+				"Wariant maski"
+			],
+			"Wipe reveals content in one direction. Radial reveals from center.": [
+				"Wipe odsłania treść w jednym kierunku. Radial odsłania od środka."
+			],
+			"Wipe": [
+				"Wipe"
+			],
+			"Reveal direction for wipe.": [
+				"Kierunek odsłaniania dla wipe."
+			],
+			"Horizontal": [
+				"Poziomo"
+			],
+			"Vertical": [
+				"Pionowo"
+			],
+			"Feather": [
+				"Rozmycie krawędzi"
+			],
+			"Softness of the mask edge in pixels.": [
+				"Miękkość krawędzi maski w pikselach."
+			],
+			"Inset": [
+				"Wcięcie"
+			],
+			"How much is hidden at start, in percent.": [
+				"Ile jest ukryte na starcie, w procentach."
+			],
+			"Smooth": [
+				"Płynny"
+			],
+			"Ease out": [
+				"Łagodne wyjście"
+			],
+			"Snappy": [
+				"Żwawy"
+			],
+			"Ease in-out": [
+				"Łagodne wejście-wyjście"
+			],
+			"Linear": [
+				"Liniowy"
+			],
+			"Natural": [
+				"Naturalny"
+			],
+			"Clear entry into viewport, best default.": [
+				"Wyraźne wejście w widok, najlepszy domyślny."
+			],
+			"Early bird": [
+				"Wczesny ptak"
+			],
+			"Starts a bit earlier, feels snappier.": [
+				"Startuje odrobinę wcześniej, wygląda żwawiej."
+			],
+			"On focus": [
+				"Na widoku"
+			],
+			"Triggers when it is more in view.": [
+				"Wyzwala gdy element jest wyraźnie widoczny."
+			],
+			"Just in time": [
+				"W ostatniej chwili"
+			],
+			"Triggers exactly on entry, very predictable.": [
+				"Wyzwala dokładnie przy wejściu, bardzo przewidywalny."
+			],
+			"Late entrance": [
+				"Późne wejście"
+			],
+			"Waits longer, more subtle.": [
+				"Czeka dłużej, bardziej subtelny."
+			],
+			"Set values manually.": [
+				"Ustaw wartości ręcznie."
+			],
+			"Fast": [
+				"Szybki"
+			],
+			"Regular": [
+				"Zwykły"
+			],
+			"Slow": [
+				"Wolny"
+			],
+			"Child selector": [
+				"Selektor potomków"
+			],
+			"Choose which child elements should animate. * animates every child element. Example: li animates only list items.": [
+				"Wybierz, które elementy potomne mają być animowane. * animuje każde dziecko. Przykład: li animuje tylko pozycje listy."
+			],
+			"Limit": [
+				"Limit"
+			],
+			"Limits how many children animate. Protects performance on very large containers.": [
+				"Ogranicza liczbę animowanych elementów. Chroni to wydajność w kontenerach z bardzo wieloma elementami."
+			],
+			"Step": [
+				"Krok"
+			],
+			"Delay between each child (ms). Overridden per block by its own delay value.": [
+				"Opóźnienie między kolejnymi elementami (ms). Nadpisywane przez własne opóźnienie bloku."
+			],
+			"Page Transition": [
+				"Przejście stron"
+			],
+			"Your visitors will experience seamless navigation similar to modern single-page applications.": [
+				"Twoi odwiedzający doświadczą płynnej nawigacji podobnej do nowoczesnych aplikacji jednostronicowych."
+			],
+			"Smooth animated transitions between pages.": [
+				"Płynne animowane przejścia między stronami."
+			],
+			"Transition effect": [
+				"Efekt przejścia"
+			],
+			"Choose the animation style for page transitions.": [
+				"Wybierz styl animacji dla przejść między stronami."
+			],
+			"Active transition": [
+				"Aktywne przejście"
+			],
+			"Choose which transition effect to use.": [
+				"Wybierz efekt przejścia do użycia."
+			],
+			"Fade": [
+				"Przenikanie"
+			],
+			"Blur": [
+				"Rozmycie"
+			],
+			"Curtain": [
+				"Kurtyna"
+			],
+			"Transition time in milliseconds.": [
+				"Czas trwania przejścia w milisekundach."
+			],
+			"Choose the timing function or enter custom cubic-bezier.": [
+				"Wybierz funkcję czasową lub wpisz własny cubic-bezier."
+			],
+			"Overlay color": [
+				"Kolor nakładki"
+			],
+			"Color of the transition overlay.": [
+				"Kolor nakładki podczas przejścia."
+			],
+			"Overlay opacity": [
+				"Krycie nakładki"
+			],
+			"Opacity of the overlay (0–1).": [
+				"Krycie nakładki (0–1)."
+			],
+			"Blur amount": [
+				"Poziom rozmycia"
+			],
+			"Blur intensity in pixels (for blur variant).": [
+				"Intensywność rozmycia w pikselach (dla wariantu blur)."
+			],
+			"Curtain direction": [
+				"Kierunek kurtyny"
+			],
+			"Direction the curtain slides from.": [
+				"Kierunek, z którego wsuwa się kurtyna."
+			],
+			"Top": [
+				"Góra"
+			],
+			"Bottom": [
+				"Dół"
+			],
+			"Center": [
+				"Środek"
+			],
+			"Split mode": [
+				"Tryb podziału"
+			],
+			"Divide curtain into two panels from center.": [
+				"Podziel kurtynę na dwa panele od środka."
+			],
+			"Custom color": [
+				"Własny kolor"
+			],
+			"Custom opacity": [
+				"Własne krycie"
+			],
+			"Value between 0 (transparent) and 1 (solid).": [
+				"Wartość między 0 (przezroczysty) a 1 (nieprzezroczysty)."
+			],
+			"The curtain slides in from this side.": [
+				"Kurtyna wsuwa się z tej strony."
+			],
+			"Color of the curtain overlay.": [
+				"Kolor nakładki kurtyny."
+			],
+			"White": [
+				"Biały"
+			],
+			"Black": [
+				"Czarny"
+			],
+			"Transparent": [
+				"Przezroczysty"
+			],
+			"Light": [
+				"Jasny"
+			],
+			"Solid": [
+				"Pełny"
+			],
+			"Move": [
+				"Ruch"
+			],
+			"Move + fade-in (directional translate).": [
+				"Ruch + przenikanie (translacja kierunkowa)."
+			],
+			"Fade-in only (no translate).": [
+				"Samo przenikanie (bez ruchu)."
+			],
+			"Zoom": [
+				"Zoom"
+			],
+			"Zoom + fade-in with optional rubber finish.": [
+				"Zoom + przenikanie z opcjonalnym efektem sprężyny."
+			],
+			"Blur + fade-in (backdrop-filter blur).": [
+				"Rozmycie + przenikanie (backdrop-filter blur)."
+			],
+			"Mask reveal": [
+				"Odsłonięcie maską"
+			],
+			"Reveals content using a CSS mask. Looks modern and clean.": [
+				"Odsłania treść za pomocą maski CSS. Wygląda nowocześnie i elegancko."
+			],
+			"Smooth fade through custom color.": [
+				"Płynne przenikanie przez wybrany kolor."
+			],
+			"Fades through overlay color while blurring the page content.": [
+				"Przenika przez kolor nakładki rozmywając przy tym zawartość strony."
+			],
+			"Overlay slides in from chosen direction, then exits the opposite way.": [
+				"Nakładka wsuwa się z wybranego kierunku, a następnie wysuwa w przeciwnym."
+			],
+			"Animation Disabled": [
+				"Animacja wyłączona"
+			],
+			"Animation Enabled": [
+				"Animacja włączona"
+			],
+			"Effect": [
+				"Efekt"
+			],
+			"Cascade settings are available in the plugin settings.": [
+				"Ustawienia kaskady są dostępne w ustawieniach wtyczki."
+			],
+			"Animate inner elements in a cascade.": [
+				"Animuj elementy wewnętrzne kaskadowo."
+			],
+			"Global settings": [
+				"Ustawienia globalne"
+			],
+			"When off you can customize your animation.": [
+				"Gdy wyłączone, możesz dostosować swoją animację."
+			],
+			"When off, the animation replays every time the block re-enters the viewport.": [
+				"Gdy wyłączone, animacja odtwarza się za każdym razem, gdy blok ponownie wchodzi w widok."
+			],
+			"Distance (px)": [
+				"Dystans (px)"
+			],
+			"Scale from": [
+				"Skala startowa"
+			],
+			"Subtle overshoot on finish. Looks nice once. Looks messy everywhere.": [
+				"Delikatne wybicie na końcu. Wygląda świetnie raz. Wygląda chaotycznie wszędzie."
+			],
+			"Blur from (px)": [
+				"Rozmycie startowe (px)"
+			],
+			"Feather (px)": [
+				"Rozmycie krawędzi (px)"
+			],
+			"Inset (%)": [
+				"Wcięcie (%)"
+			],
+			"Duration (ms)": [
+				"Czas trwania (ms)"
+			],
+			"Delay (ms)": [
+				"Opóźnienie (ms)"
+			],
+			"You do not have sufficient permissions to access this page.": [
+				"Nie masz wystarczających uprawnień, aby uzyskać dostęp do tej strony."
+			],
+			"Insufficient Permissions": [
+				"Brak uprawnień"
+			],
+			"Security check failed. Please try again.": [
+				"Weryfikacja bezpieczeństwa nie powiodła się. Spróbuj ponownie."
+			],
+			"Security Error": [
+				"Błąd bezpieczeństwa"
+			],
+			"Plugin template file is missing. Please reinstall the plugin.": [
+				"Brakuje pliku szablonu wtyczki. Zainstaluj wtyczkę ponownie."
+			],
+			"Template Error": [
+				"Błąd szablonu"
+			],
+			"Critical plugin file missing: %s. Please reinstall the plugin.": [
+				"Brakuje krytycznego pliku wtyczki: %s. Zainstaluj wtyczkę ponownie."
+			],
+			"UI language": [
+				"Język interfejsu"
+			],
+			"Auto (WordPress)": [
+				"Automatycznie (WordPress)"
+			],
+			"Override the plugin UI language. \"Auto\" follows your WordPress language setting.": [
+				"Nadpisz język interfejsu wtyczki. \"Automatycznie\" używa ustawień językowych WordPress."
+			],
+			"Reset settings": [
+				"Przywróć ustawienia"
+			],
+			"Restore default settings": [
+				"Przywróć ustawienia domyślne"
+			],
+			"Reset to global settings": [
+				"Przywróć ustawienia globalne efektu"
+			],
+			"Resets all plugin settings to defaults. This cannot be undone.": [
+				"Resetuje wszystkie ustawienia wtyczki do wartości domyślnych. Tej operacji nie można cofnąć."
+			],
+			"Settings have been restored to defaults.": [
+				"Ustawienia zostały przywrócone do wartości domyślnych."
+			],
+			"Are you sure you want to restore default settings? This cannot be undone.": [
+				"Czy na pewno chcesz przywrócić domyślne ustawienia? Tej operacji nie można cofnąć."
+			],
+			"Save changes": [
+				"Zapisz zmiany"
+			],
+			"Tab render failed.": [
+				"Nie udało się wyrenderować zakładki."
+			],
+			"Tab renderer not available.": [
+				"Renderer zakładki niedostępny."
+			],
+			"You do not have permission to reset settings.": [
+				"Nie masz uprawnień do resetowania ustawień."
+			],
+			"Forbidden": [
+				"Zabronione"
+			],
+			"Example:": [
+				"Przykład:"
+			],
+			"Enable animation": [
+				"Włącz animację"
+			],
+			"Disable animation": [
+				"Wyłącz animację"
+			],
+			"Mask": [
+				"Maska"
+			],
+			"Adds a small overshoot at the end.": [
+				"Dodaje małe wybicie na końcu."
+			],
+			"Close WP InView panel": [
+				"Zamknij panel WP InView"
+			],
+			"Nested cascade detected.": [
+				"Wykryto zagnieżdżoną kaskadę."
+			],
+			"This may cause timing conflicts.": [
+				"Może to powodować konflikty w czasie animacji."
+			],
+			"Learn how to set it up correctly →": [
+				"Dowiedz się, jak to poprawnie skonfigurować →"
+			],
+			"Zoom In": [
+				"Przybliż"
+			],
+			"Zoom Out": [
+				"Oddal"
+			],
+			"WP InView": [
+				"WP InView"
+			],
+			"The master switch in WP InView settings is turned off. All animations are suppressed site-wide regardless of per-block settings.": [
+				"Główny przełącznik w ustawieniach WP InView jest wyłączony. Wszystkie animacje są wstrzymane w całej witrynie, niezależnie od ustawień bloków."
+			],
+			"Active effect": [
+				"Aktywny efekt"
+			],
+			"WP InView — animation settings": [
+				"WP InView — ustawienia animacji"
+			],
+			"CSS easing value or cubic-bezier()": [
+				"Wartość przebiegu CSS lub cubic-bezier()"
+			],
+			"Enable animations in Settings →": [
+				"Włącz animacje w ustawieniach →"
+			],
+			"Click to enable animation": [
+				"Kliknij, aby włączyć animację"
+			],
+			"Animations are disabled": [
+				"Animacje są wyłączone"
+			],
+			"Example: 3.5% = 0.035": [
+				"Przykład: 3.5% = 0.035"
+			],
+			"Threshold": [
+				"Próg"
+			]
 		}
 	}
 }

@@ -13,10 +13,6 @@
 			}
 			Admin.__dirtyMounted = true;
 
-			if (!Admin.state) Admin.state = {};
-			if (typeof Admin.state.isDirty !== "boolean") Admin.state.isDirty = false;
-			if (typeof Admin.state.isSaving !== "boolean") Admin.state.isSaving = false;
-
 			// ============================================
 			// CRITICAL FIX #4: Memory Leak Prevention
 			// Track all event listeners for cleanup
@@ -24,24 +20,14 @@
 			const listeners = [];
 			let isArmed = false;
 
+			// State and helpers live in core.js (Admin.setDirty / isDirty / setSaving).
 			const markDirty = (ev) => {
 				if (!isArmed) return;
-				if (Admin.state.isSaving) return;
 				if (ev && ev.isTrusted === false) return;
-				Admin.state.isDirty = true;
+				Admin.setDirty(true);
 			};
 
-			const clearDirty = () => {
-				Admin.state.isDirty = false;
-			};
-
-			const setSaving = () => {
-				Admin.state.isSaving = true;
-				clearDirty();
-				w.setTimeout(() => {
-					Admin.state.isSaving = false;
-				}, 1500);
-			};
+			const setSaving = () => Admin.setSaving();
 
 			// Mark dirty on any input/select/textarea change
 			api.qsa("input, select, textarea", root).forEach((el) => {
@@ -79,7 +65,7 @@
 			// Beforeunload warning
 			const handleBeforeUnload = (e) => {
 				if (Admin.state.isSaving) return;
-				if (!Admin.state.isDirty) return;
+				if (!Admin.isDirty()) return;
 				e.preventDefault();
 				e.returnValue = "";
 			};
@@ -93,15 +79,6 @@
 					isArmed = true;
 				});
 			});
-
-			// Expose helpers
-			Admin.setDirty = () => {
-				if (Admin.state.isSaving) return;
-				Admin.state.isDirty = true;
-			};
-			Admin.clearDirty = () => clearDirty();
-			Admin.isDirty = () => !!Admin.state.isDirty;
-			Admin.setSaving = () => setSaving();
 
 			return () => {
 				// Remove all tracked event listeners
@@ -118,12 +95,6 @@
 
 				// Reset mounted flag
 				Admin.__dirtyMounted = false;
-
-				// Clear state helpers
-				delete Admin.setDirty;
-				delete Admin.clearDirty;
-				delete Admin.isDirty;
-				delete Admin.setSaving;
 			};
 		},
 	};

@@ -28,6 +28,14 @@ const clampByUi = (globals, key, value, fallbackMin, fallbackMax) => {
 	return clamp(value, min, max);
 };
 
+// scaleFrom range depends on zoom mode (ui.animation.fields.scaleFrom.modes).
+const clampScaleByUi = (globals, mode, value, fallbackMin, fallbackMax) => {
+	const range = getUiField(globals, "scaleFrom")?.modes?.[mode];
+	const min = Number.isFinite(range?.min) ? range.min : fallbackMin;
+	const max = Number.isFinite(range?.max) ? range.max : fallbackMax;
+	return clamp(value, min, max);
+};
+
 // Base config (from globals preset)
 const buildBaseCfg = (preset, base, globals, el) => {
 	return {
@@ -99,10 +107,10 @@ const applyElementOverrides = (el, cfg, globals) => {
 	if (maskDirectionAttr) cfg.maskDirection = normalizeEnum(maskDirectionAttr, MASK_DIRECTIONS, cfg.maskDirection);
 
 	const maskFeatherAttr = num(attr(el, "mask-feather"));
-	if (maskFeatherAttr !== undefined) cfg.maskFeather = clamp(maskFeatherAttr, 0, 250);
+	if (maskFeatherAttr !== undefined) cfg.maskFeather = clampByUi(globals, "maskFeather", maskFeatherAttr, 0, 250);
 
 	const maskInsetAttr = num(attr(el, "mask-inset"));
-	if (maskInsetAttr !== undefined) cfg.maskInset = clamp(maskInsetAttr, 0, 100);
+	if (maskInsetAttr !== undefined) cfg.maskInset = clampByUi(globals, "maskInset", maskInsetAttr, 0, 100);
 
 	// zoom
 	const zoomModeAttr = attr(el, "zoom-mode");
@@ -113,7 +121,7 @@ const applyElementOverrides = (el, cfg, globals) => {
 
 	const scaleFromAttr = num(attr(el, "scale-from"));
 	if (scaleFromAttr !== undefined) {
-		cfg.scaleFrom = cfg.zoomMode === "out" ? clamp(scaleFromAttr, 1.01, 3.0) : clamp(scaleFromAttr, 0.05, 0.99);
+		cfg.scaleFrom = cfg.zoomMode === "out" ? clampScaleByUi(globals, "out", scaleFromAttr, 1.01, 3.0) : clampScaleByUi(globals, "in", scaleFromAttr, 0.05, 0.99);
 	}
 
 	const rubberAttr = bool(attr(el, "rubber"));
@@ -132,7 +140,7 @@ const applyElementOverrides = (el, cfg, globals) => {
 	}
 
 	const rubberAmpAttr = num(attr(el, "rubber-amp"));
-	if (rubberAmpAttr !== undefined) cfg.rubberAmp = clamp(rubberAmpAttr, 0, 0.1);
+	if (rubberAmpAttr !== undefined) cfg.rubberAmp = clampByUi(globals, "rubberAmp", rubberAmpAttr, 0, 0.1);
 
 	// shared
 	const opacityFromAttr = num(attr(el, "opacity-from"));

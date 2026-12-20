@@ -5,16 +5,21 @@
 		_cleanups: [],
 		_isMounted: false,
 
+		// "Unsaved changes" state: the only implementation (dirty.js wires the
+		// form events and the beforeunload warning to it).
 		state: {
 			dirty: false,
+			isSaving: false,
 		},
 
 		isDirty() {
 			return !!this.state.dirty;
 		},
 
-		setDirty(flag) {
+		setDirty(flag = true) {
 			const next = !!flag;
+			// While the form is being submitted, nothing can make it dirty again.
+			if (next && this.state.isSaving) return;
 			if (this.state.dirty === next) return;
 			this.state.dirty = next;
 
@@ -25,6 +30,16 @@
 
 		clearDirty() {
 			this.setDirty(false);
+		},
+
+		// Called on save/reset: drop the dirty flag and ignore changes for 1.5 s
+		// (the page is about to navigate away).
+		setSaving() {
+			this.state.isSaving = true;
+			this.clearDirty();
+			w.setTimeout(() => {
+				this.state.isSaving = false;
+			}, 1500);
 		},
 
 		register(mod) {

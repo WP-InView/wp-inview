@@ -131,11 +131,17 @@ final class WP_InView_ViewHelpers {
 		$common_src = $use_global ? self::get_global_common() : $cfg;
 		$preset_src = $use_global ? self::get_global_preset($preset) : $cfg;
 
+		// Fallback for a non-numeric value: the preset's schema default.
+		$preset_fields = is_array($registry[$preset]['fields'] ?? null) ? $registry[$preset]['fields'] : [];
+		$def           = static function (string $key) use ($preset_fields) {
+			return $preset_fields[$key]['default'] ?? 0;
+		};
+
 		// Common fields.
-		self::apply_float($data, $common_src, $fields_ui, 'opacityFrom', 'data-wp-inview-opacity-from', 0.0);
-		self::apply_int($data, $common_src, $fields_ui, 'duration', 'data-wp-inview-duration', 650);
-		self::apply_int($data, $common_src, $fields_ui, 'delay', 'data-wp-inview-delay', 0);
-		self::apply_float($data, $common_src, $fields_ui, 'threshold', 'data-wp-inview-threshold', 0.15);
+		self::apply_float($data, $common_src, $fields_ui, 'opacityFrom', 'data-wp-inview-opacity-from', (float) $def('opacityFrom'));
+		self::apply_int($data, $common_src, $fields_ui, 'duration', 'data-wp-inview-duration', (int) $def('duration'));
+		self::apply_int($data, $common_src, $fields_ui, 'delay', 'data-wp-inview-delay', (int) $def('delay'));
+		self::apply_float($data, $common_src, $fields_ui, 'threshold', 'data-wp-inview-threshold', (float) $def('threshold'));
 
 		if (array_key_exists('easing', $common_src)) {
 			$easing = self::sanitize_easing($common_src['easing'], $easing_maxlen);
@@ -161,7 +167,7 @@ final class WP_InView_ViewHelpers {
 				}
 			}
 
-			self::apply_int($data, $preset_src, $fields_ui, 'distance', 'data-wp-inview-distance', 24);
+			self::apply_int($data, $preset_src, $fields_ui, 'distance', 'data-wp-inview-distance', (int) $def('distance'));
 		}
 
 		if ($preset === 'zoom') {
@@ -174,7 +180,7 @@ final class WP_InView_ViewHelpers {
 
 			if (array_key_exists('scaleFrom', $preset_src)) {
 				$range                             = self::ui_scale_range($fields_ui, $mode);
-				$val                               = self::clamp_float($preset_src['scaleFrom'], $range['min'], $range['max'], ($mode === 'in') ? 0.9 : 1.15);
+				$val                               = self::clamp_float($preset_src['scaleFrom'], $range['min'], $range['max'], ($mode === 'in') ? (float) $def('scaleFrom') : 1.15);
 				$data['data-wp-inview-scale-from'] = (string) $val;
 			}
 
@@ -196,13 +202,13 @@ final class WP_InView_ViewHelpers {
 
 			// rubberAmp — only meaningful when rubberMode === 'custom'
 			if (array_key_exists('rubberAmp', $preset_src)) {
-				$amp                               = self::clamp_float($preset_src['rubberAmp'], 0, 0.1, 0.035);
+				$amp                               = self::clamp_float($preset_src['rubberAmp'], 0, 0.1, (float) $def('rubberAmp'));
 				$data['data-wp-inview-rubber-amp'] = (string) $amp;
 			}
 		}
 
 		if ($preset === 'blur') {
-			self::apply_int($data, $preset_src, $fields_ui, 'blurFrom', 'data-wp-inview-blur-from', 25);
+			self::apply_int($data, $preset_src, $fields_ui, 'blurFrom', 'data-wp-inview-blur-from', (int) $def('blurFrom'));
 		}
 
 		if ($preset === 'mask') {
@@ -222,8 +228,8 @@ final class WP_InView_ViewHelpers {
 				}
 			}
 
-			self::apply_int($data, $preset_src, $fields_ui, 'maskFeather', 'data-wp-inview-mask-feather', 24);
-			self::apply_int($data, $preset_src, $fields_ui, 'maskInset', 'data-wp-inview-mask-inset', 20);
+			self::apply_int($data, $preset_src, $fields_ui, 'maskFeather', 'data-wp-inview-mask-feather', (int) $def('maskFeather'));
+			self::apply_int($data, $preset_src, $fields_ui, 'maskInset', 'data-wp-inview-mask-inset', (int) $def('maskInset'));
 		}
 
 		// If we cannot parse HTML safely, do nothing.

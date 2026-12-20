@@ -44,6 +44,18 @@ if (file_exists($__p)) {require $__p;}
 
 // ── Preset cards ─────────────────────────────────────────────────────────────
 
+// Default of every field, taken from the preset that defines it: used for the
+// fields a preset does not have (their inputs still get a value).
+$field_defaults = [];
+foreach ($registry as $_def) {
+	foreach ((is_array($_def['fields'] ?? null) ? $_def['fields'] : []) as $_fk => $_fd) {
+		if (! array_key_exists($_fk, $field_defaults) && is_array($_fd) && array_key_exists('default', $_fd)) {
+			$field_defaults[$_fk] = $_fd['default'];
+		}
+	}
+}
+unset($_def, $_fk, $_fd);
+
 foreach ($keys as $preset_key_raw) {
 	$preset_key = is_string($preset_key_raw) ? $preset_key_raw : (string) $preset_key_raw;
 	if ($preset_key === '') {continue;}
@@ -59,91 +71,43 @@ foreach ($keys as $preset_key_raw) {
 
 	$desc = (string) ($presetDef['description'] ?? '');
 
-	// ── Resolve all field values (saved → default) ───────────────────────────
-	$once = array_key_exists('once', $p)
-		? (bool) $p['once']
-		: (bool) ($defaults_preset['once'] ?? true);
+	// ── Resolve all field values (saved → preset default → field default) ────
+	$val = static function (string $key) use ($p, $defaults_preset, $field_defaults) {
+		if (array_key_exists($key, $p)) {
+			return $p[$key];
+		}
+		return $defaults_preset[$key] ?? ($field_defaults[$key] ?? null);
+	};
 
-	$triggerPreset = array_key_exists('triggerPreset', $p)
-		? (string) $p['triggerPreset']
-		: (string) ($defaults_preset['triggerPreset'] ?? 'natural');
+	$once          = (bool) $val('once');
+	$triggerPreset = (string) $val('triggerPreset');
 	if ($triggerPreset === '') {$triggerPreset = 'natural';}
-
-	$opacityFrom = array_key_exists('opacityFrom', $p)
-		? (string) $p['opacityFrom']
-		: (string) ($defaults_preset['opacityFrom'] ?? '0');
-
-	$duration = array_key_exists('duration', $p)
-		? (int) $p['duration']
-		: (int) ($defaults_preset['duration'] ?? 650);
-
-	$delay = array_key_exists('delay', $p)
-		? (int) $p['delay']
-		: (int) ($defaults_preset['delay'] ?? 0);
-
-	$easing = array_key_exists('easing', $p)
-		? (string) $p['easing']
-		: (string) ($defaults_preset['easing'] ?? 'cubic-bezier(0.22, 1, 0.36, 1)');
-
-	$threshold = array_key_exists('threshold', $p)
-		? (float) $p['threshold']
-		: (float) ($defaults_preset['threshold'] ?? 0.4);
-
-	$rootMargin = array_key_exists('rootMargin', $p)
-		? (string) $p['rootMargin']
-		: (string) ($defaults_preset['rootMargin'] ?? '0px 0px -4% 0px');
+	$opacityFrom = (string) $val('opacityFrom');
+	$duration    = (int) $val('duration');
+	$delay       = (int) $val('delay');
+	$easing      = (string) $val('easing');
+	$threshold   = (float) $val('threshold');
+	$rootMargin  = (string) $val('rootMargin');
 
 	// move
-	$direction = array_key_exists('direction', $p)
-		? (string) $p['direction']
-		: (string) ($defaults_preset['direction'] ?? 'up');
-
-	$distance = array_key_exists('distance', $p)
-		? (int) $p['distance']
-		: (int) ($defaults_preset['distance'] ?? 24);
+	$direction = (string) $val('direction');
+	$distance  = (int) $val('distance');
 
 	// zoom
-	$zoomMode = array_key_exists('zoomMode', $p)
-		? (string) $p['zoomMode']
-		: (string) ($defaults_preset['zoomMode'] ?? 'in');
-
-	$scaleFrom = array_key_exists('scaleFrom', $p)
-		? (float) $p['scaleFrom']
-		: (float) ($defaults_preset['scaleFrom'] ?? 0.95);
-
-	$rubberMode = array_key_exists('rubberMode', $p)
-		? (string) $p['rubberMode']
-		: (string) ($defaults_preset['rubberMode'] ?? 'off');
-
-	$rubberAmp = array_key_exists('rubberAmp', $p)
-		? (float) $p['rubberAmp']
-		: (float) ($defaults_preset['rubberAmp'] ?? 0.035);
-
-	$rubberBool = ($preset_key === 'zoom')
-		? ($rubberMode !== 'off')
-		: (array_key_exists('rubber', $p) ? (bool) $p['rubber'] : (bool) ($defaults_preset['rubber'] ?? false));
+	$zoomMode   = (string) $val('zoomMode');
+	$scaleFrom  = (float) $val('scaleFrom');
+	$rubberMode = (string) $val('rubberMode');
+	$rubberAmp  = (float) $val('rubberAmp');
+	$rubberBool = ($preset_key === 'zoom') ? ($rubberMode !== 'off') : (bool) $val('rubber');
 
 	// blur
-	$blurFrom = array_key_exists('blurFrom', $p)
-		? (float) $p['blurFrom']
-		: (float) ($defaults_preset['blurFrom'] ?? 10);
+	$blurFrom = (float) $val('blurFrom');
 
 	// mask
-	$maskVariant = array_key_exists('maskVariant', $p)
-		? (string) $p['maskVariant']
-		: (string) ($defaults_preset['maskVariant'] ?? 'wipe');
-
-	$maskDirection = array_key_exists('maskDirection', $p)
-		? (string) $p['maskDirection']
-		: (string) ($defaults_preset['maskDirection'] ?? 'up');
-
-	$maskFeather = array_key_exists('maskFeather', $p)
-		? (int) $p['maskFeather']
-		: (int) ($defaults_preset['maskFeather'] ?? 24);
-
-	$maskInset = array_key_exists('maskInset', $p)
-		? (int) $p['maskInset']
-		: (int) ($defaults_preset['maskInset'] ?? 20);
+	$maskVariant   = (string) $val('maskVariant');
+	$maskDirection = (string) $val('maskDirection');
+	$maskFeather   = (int) $val('maskFeather');
+	$maskInset     = (int) $val('maskInset');
 
 	// ── Render ───────────────────────────────────────────────────────────────
 

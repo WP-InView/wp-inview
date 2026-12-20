@@ -124,205 +124,106 @@ final class WP_InView_ViewHelpers {
 		$easing_maxlen = self::ui_maxlen($fields_ui, 'easing', 120);
 
 		/**
-		 * Apply parameters either from:
-		 * - block overrides ($cfg) when useGlobal = false
+		 * Parameters come either from:
 		 * - global settings (animation common + preset) when useGlobal = true
+		 * - block overrides ($cfg) for both when useGlobal = false
 		 */
-		if ($use_global) {
-			$global_common = self::get_global_common();
-			$global_preset = self::get_global_preset($preset);
+		$common_src = $use_global ? self::get_global_common() : $cfg;
+		$preset_src = $use_global ? self::get_global_preset($preset) : $cfg;
 
-			// Common fields.
-			self::apply_float($data, $global_common, $fields_ui, 'opacityFrom', 'data-wp-inview-opacity-from', 0.0);
-			self::apply_int($data, $global_common, $fields_ui, 'duration', 'data-wp-inview-duration', 650);
-			self::apply_int($data, $global_common, $fields_ui, 'delay', 'data-wp-inview-delay', 0);
-			self::apply_float($data, $global_common, $fields_ui, 'threshold', 'data-wp-inview-threshold', 0.15);
+		// Common fields.
+		self::apply_float($data, $common_src, $fields_ui, 'opacityFrom', 'data-wp-inview-opacity-from', 0.0);
+		self::apply_int($data, $common_src, $fields_ui, 'duration', 'data-wp-inview-duration', 650);
+		self::apply_int($data, $common_src, $fields_ui, 'delay', 'data-wp-inview-delay', 0);
+		self::apply_float($data, $common_src, $fields_ui, 'threshold', 'data-wp-inview-threshold', 0.15);
 
-			if (array_key_exists('easing', $global_common)) {
-				$easing = self::sanitize_easing($global_common['easing'], $easing_maxlen);
-				if ($easing !== '') {
-					$data['data-wp-inview-easing'] = $easing;
+		if (array_key_exists('easing', $common_src)) {
+			$easing = self::sanitize_easing($common_src['easing'], $easing_maxlen);
+			if ($easing !== '') {
+				$data['data-wp-inview-easing'] = $easing;
+			}
+		}
+
+		if (array_key_exists('rootMargin', $common_src)) {
+			$rm = self::sanitize_rootmargin($common_src['rootMargin']);
+			if ($rm !== '') {
+				$data['data-wp-inview-rootmargin'] = $rm;
+			}
+		}
+
+		// Preset-specific fields.
+		if ($preset === 'move') {
+			if (array_key_exists('direction', $preset_src)) {
+				$dir     = self::sanitize_key((string) $preset_src['direction']);
+				$allowed = self::ui_allowed($fields_ui, 'direction', ['up', 'down', 'left', 'right']);
+				if (in_array($dir, $allowed, true)) {
+					$data['data-wp-inview-direction'] = $dir;
 				}
 			}
 
-			if (array_key_exists('rootMargin', $global_common)) {
-				$rm = self::sanitize_rootmargin($global_common['rootMargin']);
-				if ($rm !== '') {
-					$data['data-wp-inview-rootmargin'] = $rm;
+			self::apply_int($data, $preset_src, $fields_ui, 'distance', 'data-wp-inview-distance', 24);
+		}
+
+		if ($preset === 'zoom') {
+			$allowed_modes = self::ui_allowed($fields_ui, 'zoomMode', ['in', 'out']);
+			$mode          = array_key_exists('zoomMode', $preset_src) ? self::sanitize_key((string) $preset_src['zoomMode']) : 'in';
+			if (! in_array($mode, $allowed_modes, true)) {
+				$mode = 'in';
+			}
+			$data['data-wp-inview-zoom-mode'] = $mode;
+
+			if (array_key_exists('scaleFrom', $preset_src)) {
+				$range                             = self::ui_scale_range($fields_ui, $mode);
+				$val                               = self::clamp_float($preset_src['scaleFrom'], $range['min'], $range['max'], ($mode === 'in') ? 0.9 : 1.15);
+				$data['data-wp-inview-scale-from'] = (string) $val;
+			}
+
+			// rubberMode (new, preferred) — off|soft|medium|hard|custom
+			if (array_key_exists('rubberMode', $preset_src)) {
+				$allowed_rubber = self::ui_allowed($fields_ui, 'rubberMode', ['off', 'soft', 'medium', 'hard', 'custom']);
+				$rubber_mode    = self::sanitize_key((string) $preset_src['rubberMode']);
+				if (in_array($rubber_mode, $allowed_rubber, true)) {
+					$data['data-wp-inview-rubber-mode'] = $rubber_mode;
+					// Sync legacy bool attr — runtime uses it for CSS class
+					$data['data-wp-inview-rubber'] = ($rubber_mode !== 'off') ? '1' : '0';
+				}
+			} elseif (array_key_exists('rubber', $preset_src)) {
+				// Legacy bool fallback
+				$rubber_bool                        = self::sanitize_bool($preset_src['rubber'], false);
+				$data['data-wp-inview-rubber']      = $rubber_bool ? '1' : '0';
+				$data['data-wp-inview-rubber-mode'] = $rubber_bool ? 'soft' : 'off';
+			}
+
+			// rubberAmp — only meaningful when rubberMode === 'custom'
+			if (array_key_exists('rubberAmp', $preset_src)) {
+				$amp                               = self::clamp_float($preset_src['rubberAmp'], 0, 0.1, 0.035);
+				$data['data-wp-inview-rubber-amp'] = (string) $amp;
+			}
+		}
+
+		if ($preset === 'blur') {
+			self::apply_int($data, $preset_src, $fields_ui, 'blurFrom', 'data-wp-inview-blur-from', 25);
+		}
+
+		if ($preset === 'mask') {
+			if (array_key_exists('maskVariant', $preset_src)) {
+				$allowed = self::ui_allowed($fields_ui, 'maskVariant', ['wipe']);
+				$v       = self::sanitize_key((string) $preset_src['maskVariant']);
+				if (in_array($v, $allowed, true)) {
+					$data['data-wp-inview-mask-variant'] = $v;
 				}
 			}
 
-			// Preset-specific fields from global preset settings.
-			if ($preset === 'move') {
-				if (array_key_exists('direction', $global_preset)) {
-					$dir     = self::sanitize_key((string) $global_preset['direction']);
-					$allowed = self::ui_allowed($fields_ui, 'direction', ['up', 'down', 'left', 'right']);
-					if (in_array($dir, $allowed, true)) {
-						$data['data-wp-inview-direction'] = $dir;
-					}
-				}
-
-				self::apply_int($data, $global_preset, $fields_ui, 'distance', 'data-wp-inview-distance', 24);
-			}
-
-			if ($preset === 'zoom') {
-				$allowed_modes = self::ui_allowed($fields_ui, 'zoomMode', ['in', 'out']);
-				$mode          = array_key_exists('zoomMode', $global_preset) ? self::sanitize_key((string) $global_preset['zoomMode']) : 'in';
-				if (! in_array($mode, $allowed_modes, true)) {
-					$mode = 'in';
-				}
-				$data['data-wp-inview-zoom-mode'] = $mode;
-
-				if (array_key_exists('scaleFrom', $global_preset)) {
-					$range                             = self::ui_scale_range($fields_ui, $mode);
-					$val                               = self::clamp_float($global_preset['scaleFrom'], $range['min'], $range['max'], ($mode === 'in') ? 0.9 : 1.15);
-					$data['data-wp-inview-scale-from'] = (string) $val;
-				}
-
-				// rubberMode (new, preferred) — off|soft|medium|hard|custom
-				if (array_key_exists('rubberMode', $global_preset)) {
-					$allowed_rubber = self::ui_allowed($fields_ui, 'rubberMode', ['off', 'soft', 'medium', 'hard', 'custom']);
-					$rubber_mode    = self::sanitize_key((string) $global_preset['rubberMode']);
-					if (in_array($rubber_mode, $allowed_rubber, true)) {
-						$data['data-wp-inview-rubber-mode'] = $rubber_mode;
-						// Sync legacy bool attr — runtime uses it for CSS class
-						$data['data-wp-inview-rubber'] = ($rubber_mode !== 'off') ? '1' : '0';
-					}
-				} elseif (array_key_exists('rubber', $global_preset)) {
-					// Legacy bool fallback
-					$rubber_bool                        = self::sanitize_bool($global_preset['rubber'], false);
-					$data['data-wp-inview-rubber']      = $rubber_bool ? '1' : '0';
-					$data['data-wp-inview-rubber-mode'] = $rubber_bool ? 'soft' : 'off';
-				}
-
-				// rubberAmp — only meaningful when rubberMode === 'custom'
-				if (array_key_exists('rubberAmp', $global_preset)) {
-					$amp                               = self::clamp_float($global_preset['rubberAmp'], 0, 0.1, 0.035);
-					$data['data-wp-inview-rubber-amp'] = (string) $amp;
+			if (array_key_exists('maskDirection', $preset_src)) {
+				$allowed = self::ui_allowed($fields_ui, 'maskDirection', self::MASK_DIRECTIONS);
+				$v       = self::sanitize_key((string) $preset_src['maskDirection']);
+				if (in_array($v, $allowed, true)) {
+					$data['data-wp-inview-mask-direction'] = $v;
 				}
 			}
 
-			if ($preset === 'blur') {
-				self::apply_int($data, $global_preset, $fields_ui, 'blurFrom', 'data-wp-inview-blur-from', 25);
-			}
-
-			if ($preset === 'mask') {
-				if (array_key_exists('maskVariant', $global_preset)) {
-					$allowed = self::ui_allowed($fields_ui, 'maskVariant', ['wipe']);
-					$v       = self::sanitize_key((string) $global_preset['maskVariant']);
-					if (in_array($v, $allowed, true)) {
-						$data['data-wp-inview-mask-variant'] = $v;
-					}
-				}
-
-				if (array_key_exists('maskDirection', $global_preset)) {
-					$allowed = self::ui_allowed($fields_ui, 'maskDirection', self::MASK_DIRECTIONS);
-					$v       = self::sanitize_key((string) $global_preset['maskDirection']);
-					if (in_array($v, $allowed, true)) {
-						$data['data-wp-inview-mask-direction'] = $v;
-					}
-				}
-
-				self::apply_int($data, $global_preset, $fields_ui, 'maskFeather', 'data-wp-inview-mask-feather', 24);
-				self::apply_int($data, $global_preset, $fields_ui, 'maskInset', 'data-wp-inview-mask-inset', 20);
-			}
-		} else {
-			// Block-level overrides.
-
-			self::apply_float($data, $cfg, $fields_ui, 'opacityFrom', 'data-wp-inview-opacity-from', 0.0);
-			self::apply_int($data, $cfg, $fields_ui, 'duration', 'data-wp-inview-duration', 650);
-			self::apply_int($data, $cfg, $fields_ui, 'delay', 'data-wp-inview-delay', 0);
-			self::apply_float($data, $cfg, $fields_ui, 'threshold', 'data-wp-inview-threshold', 0.15);
-
-			if (array_key_exists('easing', $cfg)) {
-				$easing = self::sanitize_easing($cfg['easing'], $easing_maxlen);
-				if ($easing !== '') {
-					$data['data-wp-inview-easing'] = $easing;
-				}
-			}
-
-			if (array_key_exists('rootMargin', $cfg)) {
-				// Unified validation across branches.
-				$rm = self::sanitize_rootmargin($cfg['rootMargin']);
-				if ($rm !== '') {
-					$data['data-wp-inview-rootmargin'] = $rm;
-				}
-			}
-
-			// Preset-specific fields.
-			if ($preset === 'move') {
-				if (array_key_exists('direction', $cfg)) {
-					$dir     = self::sanitize_key((string) $cfg['direction']);
-					$allowed = self::ui_allowed($fields_ui, 'direction', ['up', 'down', 'left', 'right']);
-					if (in_array($dir, $allowed, true)) {
-						$data['data-wp-inview-direction'] = $dir;
-					}
-				}
-
-				self::apply_int($data, $cfg, $fields_ui, 'distance', 'data-wp-inview-distance', 24);
-			}
-
-			if ($preset === 'zoom') {
-				$allowed_modes = self::ui_allowed($fields_ui, 'zoomMode', ['in', 'out']);
-				$mode          = array_key_exists('zoomMode', $cfg) ? self::sanitize_key((string) $cfg['zoomMode']) : 'in';
-				if (! in_array($mode, $allowed_modes, true)) {
-					$mode = 'in';
-				}
-				$data['data-wp-inview-zoom-mode'] = $mode;
-
-				if (array_key_exists('scaleFrom', $cfg)) {
-					$range                             = self::ui_scale_range($fields_ui, $mode);
-					$val                               = self::clamp_float($cfg['scaleFrom'], $range['min'], $range['max'], ($mode === 'in') ? 0.9 : 1.15);
-					$data['data-wp-inview-scale-from'] = (string) $val;
-				}
-
-				// rubberMode (new, preferred) — off|soft|medium|hard|custom
-				if (array_key_exists('rubberMode', $cfg)) {
-					$allowed_rubber = self::ui_allowed($fields_ui, 'rubberMode', ['off', 'soft', 'medium', 'hard', 'custom']);
-					$rubber_mode    = self::sanitize_key((string) $cfg['rubberMode']);
-					if (in_array($rubber_mode, $allowed_rubber, true)) {
-						$data['data-wp-inview-rubber-mode'] = $rubber_mode;
-						// Sync legacy bool attr — runtime uses it for CSS class
-						$data['data-wp-inview-rubber'] = ($rubber_mode !== 'off') ? '1' : '0';
-					}
-				} elseif (array_key_exists('rubber', $cfg)) {
-					// Legacy bool fallback
-					$rubber_bool                        = self::sanitize_bool($cfg['rubber'], false);
-					$data['data-wp-inview-rubber']      = $rubber_bool ? '1' : '0';
-					$data['data-wp-inview-rubber-mode'] = $rubber_bool ? 'soft' : 'off';
-				}
-
-				// rubberAmp — only meaningful when rubberMode === 'custom'
-				if (array_key_exists('rubberAmp', $cfg)) {
-					$amp                               = self::clamp_float($cfg['rubberAmp'], 0, 0.1, 0.035);
-					$data['data-wp-inview-rubber-amp'] = (string) $amp;
-				}
-			}
-
-			if ($preset === 'blur') {
-				self::apply_int($data, $cfg, $fields_ui, 'blurFrom', 'data-wp-inview-blur-from', 25);
-			}
-
-			if ($preset === 'mask') {
-				if (array_key_exists('maskVariant', $cfg)) {
-					$allowed = self::ui_allowed($fields_ui, 'maskVariant', ['wipe']);
-					$v       = self::sanitize_key((string) $cfg['maskVariant']);
-					if (in_array($v, $allowed, true)) {
-						$data['data-wp-inview-mask-variant'] = $v;
-					}
-				}
-
-				if (array_key_exists('maskDirection', $cfg)) {
-					$allowed = self::ui_allowed($fields_ui, 'maskDirection', self::MASK_DIRECTIONS);
-					$v       = self::sanitize_key((string) $cfg['maskDirection']);
-					if (in_array($v, $allowed, true)) {
-						$data['data-wp-inview-mask-direction'] = $v;
-					}
-				}
-
-				self::apply_int($data, $cfg, $fields_ui, 'maskFeather', 'data-wp-inview-mask-feather', 24);
-				self::apply_int($data, $cfg, $fields_ui, 'maskInset', 'data-wp-inview-mask-inset', 20);
-			}
+			self::apply_int($data, $preset_src, $fields_ui, 'maskFeather', 'data-wp-inview-mask-feather', 24);
+			self::apply_int($data, $preset_src, $fields_ui, 'maskInset', 'data-wp-inview-mask-inset', 20);
 		}
 
 		// If we cannot parse HTML safely, do nothing.
